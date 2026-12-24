@@ -443,6 +443,7 @@ HOTELS.bne2 = HOTELS.bne.map(function(h){ return Object.assign({}, h); });
 
 /* ---------- 渡轮 / 旅行团途经点（示意） ---------- */
 var FERRY_WATSONS = [[-33.8555,151.2140],[-33.8550,151.2255],[-33.8545,151.2520],[-33.8500,151.2700],[-33.8455,151.2790]];
+var SEALINK = [[-27.5322,153.2885],[-27.5343,153.2947],[-27.5416,153.3051],[-27.5248,153.3570],[-27.5048,153.4003]];
 var CITYCAT = [[-27.4745,153.0185],[-27.4785,153.0225],[-27.4800,153.0285],[-27.4745,153.0325],[-27.4680,153.0315],[-27.4640,153.0345]];
 
 /* ---------- 车站和码头（交通段的上下车点，坐标 [纬度, 经度]） ---------- */
@@ -456,6 +457,8 @@ var STN = {
   belgrave:[-37.9090,145.3553], belgravePB:[-37.9077,145.3566], lakeside:[-37.9304,145.4597],
   homeGL:[-27.9726,153.4156], whaleMarina:[-27.9682,153.4252], mcBus:[-27.9687,153.4272], surfers705:[-28.0040,153.4270], naturalBridge:[-28.2307,153.2435], cavill:[-28.0010,153.4285], burleighLR:[-28.0921,153.4521], cwsBus:[-28.1365,153.4860], currumbinN:[-28.1345,153.4872],
   helensvale:[-27.9217,153.3337],
+  helensvaleRail:[-27.9254,153.3390], boggoRoad:[-27.4937,153.0307], cleveland:[-27.5242,153.2652], clevelandBus:[-27.5245,153.2659], toondahBus:[-27.5287,153.2841], toondahFerry:[-27.5287,153.2845],
+  dunwichFerry:[-27.5035,153.4009], junnerBus:[-27.5033,153.4012], cylinderBus:[-27.4274,153.5335], gorgeBus:[-27.4341,153.5437],
   romaSt:[-27.4659,153.0193]
 };
 
@@ -521,6 +524,21 @@ var TX = {
     {mode:'lrt', line:'G:link', dir:'往 Helensvale', on:'Southport South 站', off:'Helensvale 站（终点）', a:STN.homeGL, b:STN.helensvale, time:'约 25 分钟', osm:{route:'light_rail|tram'}}],
   citycat:{mode:'ferry', line:'CityCat', dir:'往 Northshore Hamilton', on:'North Quay', off:'Howard Smith Wharves', time:'约 15–20 分钟', note:'一程 50 分，刷 go card 或银行卡。', osm:{route:'ferry'}},
   kpTaxi:{mode:'taxi', line:'打车', on:'Kangaroo Point', off:'Roma St 一带的寄存点', time:'约 10 分钟', note:'取了行李走到车站；也可以叫 Uber。'},
+  // 12/25 北斯特拉德布鲁克岛：火车、271 路刷 go card 或银行卡；SeaLink 船票另买；岛上 880 路不能刷卡，上车买纸票。时刻是按 Translink 12/25 的时刻表查的
+  toStraddie:[
+    {mode:'train', line:'T5', dir:'往 Brisbane Airport', on:'Helensvale 站 2 号站台', off:'Boggo Road 站 6 号站台', a:STN.helensvaleRail, b:STN.boggoRoad, time:'06:21 → 07:17', freq:'圣诞节约每 30 分钟一班', osm:{route:'train', ref:'T5'}},
+    {mode:'train', line:'T4', dir:'往 Cleveland', on:'Boggo Road 站 8 号站台', off:'Cleveland 站（终点）', a:STN.boggoRoad, b:STN.cleveland, time:'07:30 → 08:20', freq:'每 30 分钟一班', note:'换乘有 13 分钟，从 6 号站台走到 8 号站台。到 Cleveland 出站走约 3 分钟到巴士站。', osm:{route:'train', ref:'T4'}},
+    {mode:'bus', line:'271', dir:'往 Toondah Harbour', on:'Cleveland station', off:'Emmett Drive at Toondah Harbour Ferry', a:STN.clevelandBus, b:STN.toondahBus, time:'08:34 → 08:41', note:'下车走约 3 分钟到 SeaLink 客船码头（12 Emmett Dr）。', osm:{route:'bus', ref:'271'}},
+    {mode:'ferry', line:'SeaLink', dir:'往 Dunwich', on:'Toondah Harbour 客船码头', off:'Dunwich 码头（Junner St）', a:STN.toondahFerry, b:STN.dunwichFerry, via:SEALINK, time:'09:00 → 约 09:30', freq:'圣诞节客船减班，Cleveland 上午发船：5:45、6:45、7:45、9:00、10:15、11:30', note:'8:44 左右到码头，只剩十几分钟，直接去登船。船票提前在官网买，船上不卖票。'},
+    {mode:'bus', line:'880', dir:'往 Point Lookout', on:'Junner St Ferry Terminal', off:'Mooloomba Rd near Cylinder Beach', a:STN.junnerBus, b:STN.cylinderBus, time:'09:35 → 10:14 或 09:40 → 10:19', note:'上车跟司机说去 Cylinder Beach，用现金或 EFTPOS 买 A$1 一日票（不能刷 go card）。这一段是招手停靠，过了酒店那站记得按铃。', osm:{route:'bus', ref:'880'}}],
+  gorgeDunwich:[
+    {mode:'walk', b:STN.gorgeBus, time:'14:40 往回走，15:00 前到车站', note:'沿 Kennedy Dr 走回村口，在 Mooloomba Rd at Gorge Walk（站号 870014）排队。'},
+    {mode:'bus', line:'880', dir:'往 Dunwich', on:'Mooloomba Rd at Gorge Walk', off:'Junner St Ferry Terminal（终点）', a:STN.gorgeBus, b:STN.junnerBus, time:'15:20 → 15:59', freq:'满员就等下一辆：15:23、15:25、15:28、15:30 也有车', note:'坐到终点，别在 One Mile Ferry Terminal 下车。', osm:{route:'bus', ref:'880'}}],
+  straddieHome:[
+    {mode:'ferry', line:'SeaLink', dir:'往 Cleveland', on:'Dunwich 码头（Junner St）', off:'Toondah Harbour 客船码头', a:STN.dunwichFerry, b:STN.toondahFerry, via:SEALINK.slice().reverse(), time:'17:30 → 约 18:00', freq:'圣诞节 Dunwich 下午发船：14:30、16:15、17:30、18:45、19:45（末班）', note:'下船走约 3 分钟回 Emmett Drive 巴士站。'},
+    {mode:'bus', line:'271', dir:'往 Redland Hospital', on:'Emmett Drive at Toondah Harbour Ferry', off:'Cleveland station', a:STN.toondahBus, b:STN.clevelandBus, time:'18:19 → 18:25（末班）', note:'圣诞节 17:00 以后只有 17:27 和 18:19 两班。', osm:{route:'bus', ref:'271'}},
+    {mode:'train', line:'T4', dir:'往 Shorncliffe', on:'Cleveland 站', off:'Boggo Road 站', a:STN.cleveland, b:STN.boggoRoad, time:'18:39 → 19:29', freq:'每 30 分钟一班', osm:{route:'train', ref:'T4'}},
+    {mode:'train', line:'T5', dir:'往 Varsity Lakes', on:'Boggo Road 站 8 号站台', off:'Helensvale 站', a:STN.boggoRoad, b:STN.helensvaleRail, time:'19:42 → 20:41', freq:'约每 30 分钟一班', osm:{route:'train', ref:'T5'}}],
   airtrain:{mode:'train', line:'Airtrain', dir:'往机场', on:'Roma St 站', off:'International 站', a:STN.romaSt, time:'约 25 分钟', freq:'约每 15–30 分钟', note:'私营机场快线，单程约 A$23，不在 50 分票价内；末班约 22:00。', osm:{route:'train', name:'Airport|Airtrain'}}
 };
 
@@ -729,7 +747,28 @@ var DAYS = [
     {n:'布里斯班机场国际', en:'BNE International', ll:[-27.4027,153.1087], t:'08:00 前', kind:'air', mode:'train', tx:TX.airtrain, nofit:true, note:'Airtrain 约 20–25 分钟。国际航班建议提前 3 小时到。', q:'Brisbane International Airport', img:'Brisbane Airport'}
   ],
   after:[{who:'朋友', code:'航班待补', dep:'BNE 11/4 11:00', arr:'济南', note:'改签后的航班，航班号和到达时间待补'}],
-  tips:['Airtrain 不在 50 分票价内，单程约 A$23。']}
+  tips:['Airtrain 不在 50 分票价内，单程约 A$23。']},
+
+ {id:'d1225', date:'2026-12-25', wd:'周五', city:'gc', region:'str', extra:true, chip:'北岛一日游', night:null, nightTag:'回家', nightNote:'20:41 回到 Helensvale，回自己的住处。', sunAt:{n:'Point Lookout ', ll:[-27.4271,153.5357]},
+  tag:'北斯特拉德布鲁克岛 · 圣诞一日游', title:'北岛 Point Lookout：海滩 + 峡谷步道',
+  lede:'圣诞节一早从 Helensvale 坐火车到 Cleveland，坐 SeaLink 客船上北斯特拉德布鲁克岛（Minjerribah），再坐 880 路到 Point Lookout。从 Cylinder Beach 沿海边往东走到 North Gorge 峡谷步道，下午坐 17:30 的船回大陆，20:41 回到 Helensvale。',
+  start:{n:'Helensvale 站', en:'Helensvale Station · 2 号站台', ll:STN.helensvaleRail, t:'06:21', note:'坐 T5 往 Brisbane Airport 方向的车。', img:'Helensvale railway station'},
+  end:{n:'Helensvale 站', en:'Helensvale Station', ll:STN.helensvaleRail, t:'20:41', tx:TX.straddieHome},
+  stops:[
+    {n:'Cylinder Beach', en:'Cylinder Beach', ll:[-27.4254,153.5326], t:'约 10:15', mode:'bus', tx:TX.toStraddie, note:'下车顺着公共入口走 5–10 分钟到海边。有救生员巡逻，只在红黄旗之间下水。约 11:00 离开。', q:'Cylinder Beach Point Lookout', img:['search:Cylinder Beach Point Lookout', 'Point Lookout, Queensland']},
+    {n:'Deadmans Beach', en:'Cylinder Headland → Deadmans Beach', ll:[-27.4247,153.5384], t:'约 11:00', note:'面朝大海往右，走东头上坡的步道上岬角，再往 Cutter St 走，15–20 分钟到野餐区，走支路看一眼沙滩再回步道。这里不建议下水，也别从水边翻礁石。', q:'Deadmans Beach picnic area Cutter Street Point Lookout', img:['search:Deadmans Beach Point Lookout']},
+    {n:'Frenchmans Beach', en:'Whale Track → Frenchmans Stairs', ll:[-27.4289,153.5430], t:'约 11:40', note:'从 Cutter St 走 Whale Track 往 Snapper St 方向，约 20–25 分钟，经观景台接 Panorama Coastal Walk，沿崖顶看海到 Frenchmans Stairs。这里也不建议下水。', q:'Frenchmans Stairs Point Lookout', img:['search:Frenchmans Beach Point Lookout']},
+    {n:'午饭 · Gorge Walk 北入口', en:'Headland Park picnic area', ll:[-27.4331,153.5440], t:'约 12:25', note:'沿海岸步道往南走到 Gorge Walk 北入口，在野餐区吃自带的午饭，13:05 左右开始走峡谷。', q:'North Gorge Walk Point Lookout', img:['search:Point Lookout headland Stradbroke']},
+    {n:'North Gorge Walk', en:'North Gorge Walk · Headland Park', ll:[-27.4348,153.5461], t:'约 13:05', note:'一圈约 1.2 km 的木栈道，经 North Gorge、South Gorge 到 Headland Park，留 60–75 分钟找海龟、看浪。走完沿 Kennedy Dr 往冲浪救生俱乐部方向，从高处看 Main Beach，14:40 前往回走。', q:'North Gorge Walk Point Lookout', img:['search:North Gorge Walk Point Lookout', 'Point Lookout, Queensland']},
+    {n:'Dunwich 码头', en:'Junner St Ferry Terminal', ll:STN.dunwichFerry, t:'15:59 到 · 17:30 开船', mode:'bus', tx:TX.gorgeDunwich, note:'先看 SeaLink 排队的人多不多。人少可以沿海边走到 Ron Stark Oval Waterfront Park 坐坐，16:30 往回走，16:45 回码头候船；人多就直接排队。', q:'SeaLink Dunwich Junner Street', img:['search:Dunwich North Stradbroke Island', 'Dunwich, Queensland']}
+  ],
+  gm:{mode:'walking', list:[0,1,2,3,4]},
+  tips:['船票：SeaLink 客船往返约 A$23，出发前在官网买好（最好 12/24 晚上就买），船上不卖票，买了不锁班次。880 路不能刷 go card，上车用现金或 EFTPOS 买 A$1 一日票。火车和 271 路照常刷 go card 或银行卡。',
+    '圣诞节 SeaLink 客船走减班时刻表，880 路按周日 / 公众假日时刻表开；Translink 提醒假期岛上巴士人多，会加车，多留时间。出发前在 SeaLink 渡轮公告和 Translink 上再看一眼。',
+    '赶不上 9:00 的船（满员或停止登船）：坐 10:15 的船，10:45 到 Dunwich，接 10:45–10:55 之间的 880 路，11:24–11:34 到 Cylinder Beach。海滩看 15 分钟，11:45 出发，沿岬角和崖顶走，跳过下沙滩的支路和长楼梯；12:45 左右午饭，13:15 走峡谷，时间紧就不去看 Main Beach。回程不变。',
+    '想早点回家：15:59 到 Dunwich 直接排 16:15 的船（16:45 到 Cleveland）。赶上 16:50 的 271 路，坐 17:09 的 T4、18:12 的 T5，19:11 到 Helensvale；没赶上就坐 17:27 的 271，19:41 到。',
+    '班次没接上：16:38 的 880 到码头已经 17:17，离 17:30 的船只剩 13 分钟。改坐 18:45 的船（19:15 到）就赶不上末班 271，步行约 33 分钟或打车去 Cleveland 站，坐 20:09 的 T4，21:12 在 Boggo Road 换 T5，22:11 到 Helensvale。',
+    '12 月太阳很毒，大半天在没遮挡的海边和崖顶：帽子、防晒霜、墨镜，每人至少带 1.5 L 水。圣诞节岛上和码头的店可能不开或只接预订，午饭和零食头一天买好。']}
 ];
 
 var FLIGHTS = [
@@ -758,11 +797,16 @@ var PAY = [
   {c:'syd', t:'悉尼：火车、地铁、巴士、渡轮、轻轨都直接刷银行卡或手机（Opal 系统），进出站、上下车都要刷，每天自动封顶。机场两站进出另收站点费。'},
   {c:'mel', t:'墨尔本：2026 年起火车和电车也能直接刷银行卡或手机，但海外卡不一定每个读卡器都认，稳妥起见买张 myki 卡。市中心免费电车区内坐电车不用刷。SkyBus 单独买票。'},
   {c:'gc', t:'黄金海岸 · 布里斯班：Translink 全网一程 50 分（巴士、G:link 轻轨、火车、CityCat），刷 go card 或银行卡、手机都行。机场快线 Airtrain 不在内，单程约 A$23。'},
+  {c:'gc', t:'北斯特拉德布鲁克岛：岛上 880 路不在 go card 网络里，上车用现金或 EFTPOS 买纸票（单程 A$0.50、一日票 A$1）。SeaLink 渡轮单独买票，往返约 A$23，官网提前买。'},
   {c:'', t:'坐车前点每段交通下面的「实时查询」，用 Google 地图看实时班次。'}
 ];
 
 /* ---------- 版本记录：最新的写在最前。旧版本是 v/<号>/index.html 里冻结的整页副本（tools/snapshot.mjs 生成） ---------- */
 var VERSIONS = [
+  {v:7, date:'2026-12-24', title:'加 12/25 北斯特拉德布鲁克岛圣诞一日游', notes:[
+    '新加 12/25：06:21 从 Helensvale 坐 T5，Boggo Road 换 T4 到 Cleveland，271 路到 Toondah Harbour，9:00 的 SeaLink 客船上岛，880 路到 Point Lookout。Cylinder Beach → Deadmans Beach → Frenchmans Beach → North Gorge Walk，15:20 的 880 回 Dunwich，17:30 的船回大陆，20:41 到 Helensvale。',
+    '火车、巴士、渡轮的时刻按 Translink 上 12/25 的时刻表逐段核对过（圣诞节渡轮减班、880 按假日时刻表）。提醒里写了晚一班船、提早回家和没接上班次三种备选。',
+    '10/23–11/4 的行程和 v6 一样。']},
   {v:6, date:'2026-10-28', title:'10/29 一早上 Mariners Lookout，Sixt 下班后还车', notes:[
     '10/29：08:00 出发，先上 Mariners Lookout 看 Apollo Bay，往西经 Maits Rest、Lighthouse Rd（找野生考拉），11:00 到十二门徒石（已预约），Port Campbell 午饭后走内陆回墨尔本，约 17:45 到住处，18:05 前后还车。',
     '租车写明是 Sixt（Spencer St），可以下班后还车。两个加油站作为途经点画在地图上（标「油」）：Colac 的 7-Eleven，还车前在 Todd Road 出口进城方向的 United 加满。',
@@ -1138,7 +1182,7 @@ function buildRail(){
   var prev=null;
   DAYS.forEach(function(d){
     var c=CITY[d.city], md=d.date.slice(5).replace('-','/');
-    var ct = d.night && d.night!==d.city ? c.name+' → '+CITY[d.night].name : (d.night? c.name : c.name+' → 回国');
+    var ct = d.chip || (d.night && d.night!==d.city ? c.name+' → '+CITY[d.night].name : (d.night? c.name : c.name+' → 回国'));
     h += '<button class="chip'+(prev && prev!==d.city?' sep':'')+'" type="button" data-v="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+md+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="ct">'+esc(ct)+'</span>'+(d.date===TODAY?'<span class="today" title="今天"></span>':'')+'</button>';
     prev=d.city;
   });
@@ -1543,14 +1587,14 @@ function txHtml(leg){
 function renderDay(d){
   var c=CITY[d.city], idx=DAYS.indexOf(d), stops=dayStops(d), st=startPt(d), en=endPt(d), legs=dayLegs(d), legAt={};
   legs.forEach(function(l){ legAt[l.i]=l; });
-  var sunLL = c.sun, sun=sunTimes(d.date, sunLL[0], sunLL[1], c.tz);
+  var sunLL = d.sunAt ? d.sunAt.ll : c.sun, sun=sunTimes(d.date, sunLL[0], sunLL[1], c.tz);
   var md=d.date.slice(5).replace('-','/');
   var h='<div class="dayhead" style="--c:var(--'+d.city+')">'+
     '<div class="bigdate">'+md+'<small>'+d.wd+'</small></div>'+
     '<div class="tagline"><span class="ctag">'+esc(d.tag)+'</span></div>'+
     '<h2>'+esc(d.title)+'</h2></div>';
   h+='<p class="lede">'+esc(d.lede)+'</p>';
-  h+='<div class="meta"><span>'+c.name+'日出 <span class="mono">'+sun.rise+'</span></span><span>日落 <span class="mono">'+sun.set+'</span></span><span>'+(c.tz===11?'夏令时 UTC+11':'UTC+10，不用夏令时')+'</span></div>';
+  h+='<div class="meta"><span>'+(d.sunAt ? d.sunAt.n : c.name)+'日出 <span class="mono">'+sun.rise+'</span></span><span>日落 <span class="mono">'+sun.set+'</span></span><span>'+(c.tz===11?'夏令时 UTC+11':'UTC+10，不用夏令时')+'</span></div>';
   var seen={}, chips=[], wkm=dayWalkKm(d);
   legs.forEach(function(l){ legSegs(l).forEach(function(g){ if(!g.line || g.mode==='walk' || seen[g.mode+g.line]) return; seen[g.mode+g.line]=1; chips.push('<span class="ln '+g.mode+'">'+esc(g.line)+'</span>'); }); });
   h+='<div class="daysum"><div class="ds"><span class="lab">今天步行</span>'+(wkm<0.1 ? '<b>很少</b><span class="sub">坐车为主，景点里走的不算</span>' : '<b>'+wkm.toFixed(1)+'</b><span class="unit">km</span><span class="sub">约 '+fmtSteps(wkm)+' 步</span>')+'</div>'+
@@ -1615,7 +1659,9 @@ function renderOverview(){
   h+='<p class="lede">点下面任意一天、顶部日期，或者地图上的城市，查看当天路线和候选酒店。</p>';
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
   h+='<li><div class="drow static"><span class="md">10/23</span><span class="wd">五</span><span class="tt"><b>朋友济南出发</b><span>13:05 东航，武汉转机</span></span><span class="nt">飞机上</span></div></li>';
+  var extraHead=false;
   DAYS.forEach(function(d){
+    if(d.extra && !extraHead){ extraHead=true; h+='</ol><h3 class="sec">之后加的一日游</h3><ol class="dlist">'; }
     var c=CITY[d.city], night = d.night ? '住 '+CITY[d.night].name : (d.nightTag || '住 飞机上');
     h+='<li><button class="drow" type="button" data-go="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+d.date.slice(5).replace('-','/')+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="tt"><b><i class="dot-c"></i>'+esc(d.title)+'</b><span>'+esc(d.tag)+walkRange(d)+'</span></span><span class="nt">'+esc(night)+'</span></button></li>';
   });
