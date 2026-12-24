@@ -750,7 +750,7 @@ var DAYS = [
   after:[{who:'朋友', code:'航班待补', dep:'BNE 11/4 11:00', arr:'济南', note:'改签后的航班，航班号和到达时间待补'}],
   tips:['Airtrain 不在 50 分票价内，单程约 A$23。']},
 
- {id:'d1225', date:'2026-12-25', wd:'周五', city:'gc', region:'str', extra:true, chip:'北岛一日游', night:null, nightTag:'回家', nightNote:'20:41 回到 Helensvale，回自己的住处。', sunAt:{n:'Point Lookout ', ll:[-27.4271,153.5357]},
+ {id:'d1225', date:'2026-12-25', wd:'周五', city:'gc', region:'str', extra:true, chip:'北岛一日游', night:null, nightTag:'回家', nightNote:'20:41 回到 Helensvale，回自己的住处。', sunAt:{n:'Point Lookout ', ll:[-27.4271,153.5357]}, fit:[STN.boggoRoad],
   tag:'北斯特拉德布鲁克岛 · 圣诞一日游', title:'北岛 Point Lookout：海滩 + 峡谷步道',
   lede:'圣诞节一早从 Helensvale 坐火车到 Cleveland，坐 SeaLink 客船上北斯特拉德布鲁克岛（Minjerribah），再坐 880 路到 Point Lookout。从 Cylinder Beach 沿海边往东走到 North Gorge 峡谷步道，下午坐 17:30 的船回大陆，20:41 回到 Helensvale。',
   start:{n:'Helensvale 站', en:'Helensvale Station · 2 号站台', ll:STN.helensvaleRail, t:'06:21', note:'坐 T5 往 Brisbane Airport 方向的车。', img:'Helensvale railway station'},
@@ -1438,6 +1438,8 @@ function buildScene(){
       onActivate(mk, function(){ select(i, false); });
       addLabel(s.n, s.opt?'dim':'', s.ll, 12, 2);
     });
+    // 不是景点、但想让地图一起框进来的点（比如 12/25 在 Boggo Road 换车）
+    (d.fit||[]).forEach(function(p){ sc.fit.push(p); });
     badges.forEach(function(b){ addBadge(b[0], b[1], b[2]); });
     // 酒店：已订的始终显示、样式醒目；候选的跟随「酒店」开关
     if(onMap){
