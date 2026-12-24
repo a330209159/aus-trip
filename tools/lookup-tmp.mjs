@@ -15,13 +15,14 @@ function show(title, j, f = () => true) {
   for (const e of j.elements) { const t = e.tags || {}; if (!f(t)) continue;
     console.log('  ' + c(e), '|', e.type + '/' + e.id, '|', Object.entries(t).filter(([k]) => /^(name|ref|amenity|railway|public_transport|highway|natural|tourism|leisure|route|operator|platforms|platform|local_ref|translink|gtfs|bus|ferry|network|description)/.test(k)).map(([k, v]) => k + '=' + v).join(' ; ')); }
 }
-const PL = '(-27.445,153.515,-27.42,153.555)', DUN = '(-27.51,153.39,-27.49,153.415)', CLE = '(-27.54,153.26,-27.515,153.30)';
-show('Boggo Road / Cleveland / Helensvale stations', await op(`nwr["railway"="station"]["name"~"Boggo Road|Cleveland|Helensvale|Park Road"](-28.0,153.0,-27.4,153.4);out center tags;`));
-show('Cleveland bus stops near station & Toondah', await op(`node["highway"="bus_stop"]${CLE};out tags;`));
-show('Cleveland / Dunwich ferry terminals', await op(`(nwr["amenity"="ferry_terminal"]${CLE};nwr["amenity"="ferry_terminal"]${DUN};nwr["public_transport"]["ferry"="yes"]${CLE};nwr["public_transport"]["ferry"="yes"]${DUN};);out center tags;`));
-show('Dunwich bus stops', await op(`node["highway"="bus_stop"]${DUN};out tags;`));
-show('Point Lookout bus stops', await op(`node["highway"="bus_stop"]${PL};out tags;`));
-show('Point Lookout beaches, viewpoints, parks, named paths', await op(`(nwr["natural"="beach"]${PL};nwr["tourism"~"viewpoint|picnic_site|information"]["name"]${PL};nwr["leisure"~"park|picnic_table"]["name"]${PL};way["highway"~"footway|path|steps|track"]["name"]${PL};nwr["natural"~"cape|peak|cliff"]["name"]${PL};nwr["amenity"="toilets"]${PL};);out center tags;`));
-show('Dunwich waterfront parks', await op(`(nwr["leisure"~"park|pitch|recreation_ground"]["name"]${DUN};nwr["name"~"Ron Stark"](-27.52,153.38,-27.48,153.43););out center tags;`));
-show('Transit route relations on Straddie / Cleveland', await op(`(relation["route"~"ferry|bus"](-27.55,153.25,-27.40,153.56););out tags;`), t => /880|271|SeaLink|Stradbroke|Dunwich|Point Lookout|Cleveland|Toondah/i.test(Object.values(t).join(' ')));
-show('Varsity Lakes/Gold Coast & Cleveland train route relations', await op(`relation["route"="train"](-27.95,153.0,-27.45,153.35);out tags;`), t => /T4|T5|Cleveland|Gold Coast|Varsity|Airport/i.test(Object.values(t).join(' ')));
+const PL = '(-27.445,153.515,-27.42,153.555)', DUN = '(-27.52,153.385,-27.485,153.42)';
+show('Bus stops by Translink stop id', await op(`node["highway"="bus_stop"]["ref"~"^(310063|310393|870029|870010|870014|870018|870015)$"](-27.6,153.2,-27.4,153.6);out;`));
+show('Point Lookout named features', await op(`(nwr["name"]["highway"!~"residential|service|unclassified|tertiary|secondary|primary"]["building"!~"."]${PL};);out center tags;`));
+show('Dunwich named parks / waterfront', await op(`(nwr["name"~"Ron Stark|Oval|Waterfront|Foreshore|Park",i]${DUN};);out center tags;`));
+console.log('\n## Ferry ways in the bay (every 4th point)');
+for (const e of (await op(`way["route"="ferry"](-27.55,153.27,-27.48,153.42);out geom tags;`)).elements) {
+  const g = (e.geometry || []).filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map(p => p.lat.toFixed(4) + ',' + p.lon.toFixed(4));
+  console.log('  way/' + e.id, JSON.stringify(e.tags), (e.geometry || []).length + ' pts:', g.join(' '));
+}
+for (const e of (await op(`relation["route"="ferry"](-27.55,153.27,-27.48,153.42);out tags;`)).elements) console.log('  rel/' + e.id, JSON.stringify(e.tags));
+show('Train route relations Brisbane-Gold Coast-Cleveland', await op(`relation["route"="train"](-27.95,153.0,-27.45,153.35);out tags;`), t => true);
