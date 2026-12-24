@@ -51,6 +51,9 @@ button{font:inherit;color:inherit}
 .masthead .route{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
 .masthead .route b{font-weight:500;color:var(--ink)}
 .masthead .route i{font-style:normal;color:var(--muted)}
+.tripbtn{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin-left:4px;cursor:pointer;white-space:nowrap}
+.tripbtn:hover{border-color:var(--muted)}
+.tripbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* 版本：标题右边的小按钮，点开是版本列表 */
 .ver{position:relative;margin-left:auto;align-self:center}
 .ver>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:12.5px;white-space:nowrap;user-select:none}
@@ -344,9 +347,9 @@ h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
 <body>
 
 <div class="wrap masthead">
-  <h1>澳洲四城行程地图</h1>
+  <h1 id="ttl">澳洲四城行程地图</h1>
   <details class="ver" id="ver" hidden></details>
-  <div class="route"><b>10.23 济南</b><i>→</i><b>悉尼</b><i>→</i><b>墨尔本</b><i>→</i><b>黄金海岸</b><i>→</i><b>布里斯班</b><i>→</i><b>11.04 济南</b></div>
+  <div class="route" id="route"><b>10.23 济南</b><i>→</i><b>悉尼</b><i>→</i><b>墨尔本</b><i>→</i><b>黄金海岸</b><i>→</i><b>布里斯班</b><i>→</i><b>11.04 济南</b></div>
 </div>
 
 <div class="railbar">
@@ -750,7 +753,7 @@ var DAYS = [
   after:[{who:'朋友', code:'航班待补', dep:'BNE 11/4 11:00', arr:'济南', note:'改签后的航班，航班号和到达时间待补'}],
   tips:['Airtrain 不在 50 分票价内，单程约 A$23。']},
 
- {id:'d1225', date:'2026-12-25', wd:'周五', city:'gc', region:'str', extra:true, chip:'北岛一日游', night:null, nightTag:'回家', nightNote:'20:41 回到 Helensvale，回自己的住处。', sunAt:{n:'Point Lookout ', ll:[-27.4271,153.5357]}, fit:[STN.boggoRoad],
+ {id:'d1225', date:'2026-12-25', wd:'周五', city:'gc', region:'str', trip:{title:'北岛圣诞一日游', route:['12.25 Helensvale', 'Cleveland', '北斯特拉德布鲁克岛', 'Helensvale'], link:'12/25 北岛一日游'}, chip:'北岛一日游', night:null, nightTag:'回家', nightNote:'20:41 回到 Helensvale，回自己的住处。', sunAt:{n:'Point Lookout ', ll:[-27.4271,153.5357]}, fit:[STN.boggoRoad],
   tag:'北斯特拉德布鲁克岛 · 圣诞一日游', title:'北岛 Point Lookout：海滩 + 峡谷步道',
   lede:'圣诞节一早从 Helensvale 坐火车到 Cleveland，坐 SeaLink 客船上北斯特拉德布鲁克岛（Minjerribah），再坐 880 路到 Point Lookout。从 Cylinder Beach 沿海边往东走到 North Gorge 峡谷步道，下午坐 17:30 的船回大陆，20:41 回到 Helensvale。',
   start:{n:'Helensvale 站', en:'Helensvale Station · 2 号站台', ll:STN.helensvaleRail, t:'06:21', note:'坐 T5 往 Brisbane Airport 方向的车。', img:'Helensvale railway station'},
@@ -807,6 +810,7 @@ var VERSIONS = [
   {v:7, date:'2026-12-24', title:'加 12/25 北斯特拉德布鲁克岛圣诞一日游', notes:[
     '新加 12/25：06:21 从 Helensvale 坐 T5，Boggo Road 换 T4 到 Cleveland，271 路到 Toondah Harbour，9:00 的 SeaLink 客船上岛，880 路到 Point Lookout。Cylinder Beach → Deadmans Beach → Frenchmans Beach → North Gorge Walk，15:20 的 880 回 Dunwich，17:30 的船回大陆，20:41 到 Helensvale。',
     '火车、巴士、渡轮的时刻按 Translink 上 12/25 的时刻表逐段核对过（圣诞节渡轮减班、880 按假日时刻表）。提醒里写了晚一班船、提早回家和没接上班次三种备选。',
+    '12/25 单独显示：有自己的标题、路线和日期条，不混在 10/23–11/04 的日期条和前后翻页里；从顶部的「另外：12/25 北岛一日游」按钮或总览里的「另外的行程」进去。',
     '10/23–11/4 的行程和 v6 一样。']},
   {v:6, date:'2026-10-28', title:'10/29 一早上 Mariners Lookout，Sixt 下班后还车', notes:[
     '10/29：08:00 出发，先上 Mariners Lookout 看 Apollo Bay，往西经 Maits Rest、Lighthouse Rd（找野生考拉），11:00 到十二门徒石（已预约），Port Campbell 午饭后走内陆回墨尔本，约 17:45 到住处，18:05 前后还车。',
@@ -1202,17 +1206,36 @@ function haversine(a,b){ var R=6371, dLat=(b[0]-a[0])*D2R, dLon=(b[1]-a[1])*D2R;
 
 /* ---------- 日期条 ---------- */
 var rail = document.getElementById('rail');
+// 主行程（10/23–11/04）和单独的行程（写了 trip 的天，比如 12/25 北岛一日游）分开显示：各自的日期条、标题、前后翻页
+function isExtra(v){ var d=byId[v]; return !!(d && d.trip); }
+function tripDays(x){ return DAYS.filter(function(d){ return !!d.trip===x; }); }
+var railMode=null;
+rail.addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) setView(b.getAttribute('data-v')); });
 function buildRail(){
-  var h = '<button class="chip ov" type="button" data-v="overview"><span class="md">总览</span></button>';
+  var x=isExtra(S.view);
+  if(railMode===x) return;
+  railMode=x;
+  var h = '<button class="chip ov" type="button" data-v="overview"><span class="md">'+(x ? '‹ 澳洲四城' : '总览')+'</span></button>';
   var prev=null;
-  DAYS.forEach(function(d){
+  tripDays(x).forEach(function(d){
     var c=CITY[d.city], md=d.date.slice(5).replace('-','/');
     var ct = d.chip || (d.night && d.night!==d.city ? c.name+' → '+CITY[d.night].name : (d.night? c.name : c.name+' → 回国'));
     h += '<button class="chip'+(prev && prev!==d.city?' sep':'')+'" type="button" data-v="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+md+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="ct">'+esc(ct)+'</span>'+(d.date===TODAY?'<span class="today" title="今天"></span>':'')+'</button>';
     prev=d.city;
   });
   rail.innerHTML = h;
-  rail.addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) setView(b.getAttribute('data-v')); });
+}
+// 顶部标题：主行程显示四城路线，旁边一个按钮去单独的行程；单独的行程换成它自己的标题和路线
+var ttlEl=document.getElementById('ttl'), routeEl=document.getElementById('route'), HEAD0={t:ttlEl.innerHTML, r:routeEl.innerHTML, doc:document.title};
+function syncHead(){
+  var d=byId[S.view], x=d && d.trip;
+  ttlEl.textContent = x ? x.title : '';
+  if(!x) ttlEl.innerHTML = HEAD0.t;
+  document.title = x ? x.title+' · '+HEAD0.doc : HEAD0.doc;
+  if(x){ routeEl.innerHTML = x.route.map(function(r){ return '<b>'+esc(r)+'</b>'; }).join('<i>→</i>'); return; }
+  var extra = tripDays(true);
+  routeEl.innerHTML = HEAD0.r + extra.map(function(e){ return '<button class="tripbtn" type="button" data-go="'+e.id+'">另外：'+esc(e.trip.link)+' ›</button>'; }).join('');
+  routeEl.querySelectorAll('.tripbtn').forEach(function(b){ b.addEventListener('click', function(){ setView(b.getAttribute('data-go')); }); });
 }
 function syncRail(){
   var on=null;
@@ -1612,7 +1635,7 @@ function txHtml(leg){
   }).join('')+'<a class="lk txl" href="'+gmGo(leg.from, leg.to, drive?'car':'bus')+'" target="_blank" rel="noopener">'+(drive?'导航':'实时查询')+'</a></div>';
 }
 function renderDay(d){
-  var c=CITY[d.city], idx=DAYS.indexOf(d), stops=dayStops(d), st=startPt(d), en=endPt(d), legs=dayLegs(d), legAt={};
+  var c=CITY[d.city], list=tripDays(!!d.trip), idx=list.indexOf(d), stops=dayStops(d), st=startPt(d), en=endPt(d), legs=dayLegs(d), legAt={};
   legs.forEach(function(l){ legAt[l.i]=l; });
   var sunLL = d.sunAt ? d.sunAt.ll : c.sun, sun=sunTimes(d.date, sunLL[0], sunLL[1], c.tz);
   var md=d.date.slice(5).replace('-','/');
@@ -1626,7 +1649,7 @@ function renderDay(d){
   legs.forEach(function(l){ legSegs(l).forEach(function(g){ if(!g.line || g.mode==='walk' || seen[g.mode+g.line]) return; seen[g.mode+g.line]=1; chips.push('<span class="ln '+g.mode+'">'+esc(g.line)+'</span>'); }); });
   h+='<div class="daysum"><div class="ds"><span class="lab">今天步行</span>'+(wkm<0.1 ? '<b>很少</b><span class="sub">坐车为主，景点里走的不算</span>' : '<b>'+wkm.toFixed(1)+'</b><span class="unit">km</span><span class="sub">约 '+fmtSteps(wkm)+' 步</span>')+'</div>'+
     (chips.length ? '<div class="ds"><span class="lab">今天坐</span><span class="chips">'+chips.join('')+'</span></div>' : '')+'</div>';
-  h+='<div class="pager"><button class="pbtn" type="button" data-go="'+(idx>0?DAYS[idx-1].id:'overview')+'">‹ '+(idx>0?DAYS[idx-1].date.slice(5).replace('-','/'):'总览')+'</button><button class="pbtn" type="button" data-go="'+(idx<DAYS.length-1?DAYS[idx+1].id:'')+'"'+(idx<DAYS.length-1?'':' disabled')+'>'+(idx<DAYS.length-1?DAYS[idx+1].date.slice(5).replace('-','/'):'行程结束')+' ›</button></div>';
+  h+='<div class="pager"><button class="pbtn" type="button" data-go="'+(idx>0?list[idx-1].id:'overview')+'">‹ '+(idx>0?list[idx-1].date.slice(5).replace('-','/'):(d.trip?'澳洲四城':'总览'))+'</button><button class="pbtn" type="button" data-go="'+(idx<list.length-1?list[idx+1].id:'')+'"'+(idx<list.length-1?'':' disabled')+'>'+(idx<list.length-1?list[idx+1].date.slice(5).replace('-','/'):'行程结束')+' ›</button></div>';
   if(d.options){
     var cur=Math.min(S.opt[d.id]||0, d.options.length-1);
     h+='<div class="opts" style="--c:var(--'+d.city+')"><span class="lab">'+esc(d.optLabel||'白天选一个方向：')+'</span>'+d.options.map(function(o,i){ return '<button class="obtn" type="button" data-opt="'+i+'" aria-pressed="'+(i===cur)+'">'+esc(o.label)+'</button>'; }).join('')+'</div>';
@@ -1687,8 +1710,8 @@ function renderOverview(){
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
   h+='<li><div class="drow static"><span class="md">10/23</span><span class="wd">五</span><span class="tt"><b>朋友济南出发</b><span>13:05 东航，武汉转机</span></span><span class="nt">飞机上</span></div></li>';
   var extraHead=false;
-  DAYS.forEach(function(d){
-    if(d.extra && !extraHead){ extraHead=true; h+='</ol><h3 class="sec">之后加的一日游</h3><ol class="dlist">'; }
+  tripDays(false).concat(tripDays(true)).forEach(function(d){
+    if(d.trip && !extraHead){ extraHead=true; h+='</ol><h3 class="sec">另外的行程（单独显示）</h3><ol class="dlist">'; }
     var c=CITY[d.city], night = d.night ? '住 '+CITY[d.night].name : (d.nightTag || '住 飞机上');
     h+='<li><button class="drow" type="button" data-go="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+d.date.slice(5).replace('-','/')+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="tt"><b><i class="dot-c"></i>'+esc(d.title)+'</b><span>'+esc(d.tag)+walkRange(d)+'</span></span><span class="nt">'+esc(night)+'</span></button></li>';
   });
@@ -1725,7 +1748,7 @@ function md(date){ return +date.slice(5,7)+'/'+(+date.slice(8,10)); }
 /* ---------- 切换 ---------- */
 function render(){
   if(S.view==='overview') renderOverview(); else renderDay(byId[S.view]);
-  syncRail();
+  buildRail(); syncHead(); syncRail();
   drawMap(true);
 }
 function setView(v){
@@ -1737,13 +1760,12 @@ function setView(v){
 document.addEventListener('keydown', function(e){
   if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-    var ids=['overview'].concat(DAYS.map(function(d){return d.id;})); var i=ids.indexOf(S.view);
+    var ids=['overview'].concat(tripDays(isExtra(S.view)).map(function(d){return d.id;})); var i=ids.indexOf(S.view);
     var j = e.key==='ArrowRight'? Math.min(ids.length-1,i+1) : Math.max(0,i-1);
     if(j!==i){ e.preventDefault(); setView(ids[j]); }
   } else if(e.key==='Escape'){ hideCallout(); }
 });
 
-buildRail();
 var initial = (location.hash||'').replace('#','');
 if(!byId[initial] && initial!=='overview'){ initial = byId['d'+TODAY.slice(5).replace('-','')] ? 'd'+TODAY.slice(5).replace('-','') : load('view','overview'); }
 S.view = (initial==='overview'||byId[initial]) ? initial : 'overview';
