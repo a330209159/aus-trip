@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 把某一版的网页冻结成 v/<号>/index.html，网页上的「版本」菜单和总览页的「版本记录」会链接过去。
 //
-// 用法：node tools/snapshot.mjs <版本号> [git 版本，默认 origin/main]
+// 用法：node tools/snapshot.mjs <版本号> [git 版本，默认 origin/main] [--dir tas]
+//   --dir tas：塔州那页（tas/index.html），副本放在 tas/v/<号>/。
 //   例：要开始做 v3 之前，先在 index.html 的 VERSIONS 最前面加上 v3 的说明，
 //       再跑 node tools/snapshot.mjs 2 —— 把线上（main）现在的 v2 存成 v/2/。
 //
 // 副本是那一版 index.html 的原样拷贝（路线形状、照片都在里面），只多了三处：
 //   <html data-snapshot="号">、标题后面加「旧版本 vN」、页面最上面一条提示横幅（链接回最新版）。
-// 以后不会再改它；Update route shapes / Update photos 只改根目录的 index.html。
+// 以后不会再改它；Update route shapes / Update photos 只改 index.html 和 tas/index.html。
 // 只用 Node 18+ 自带的功能，不需要 npm install。
 
 import fs from 'node:fs';
@@ -52,17 +53,22 @@ export function makeSnapshot(html, ver) {
 }
 
 export function main(argv = process.argv.slice(2)) {
-  const n = +argv[0], ref = argv[1] || 'origin/main';
-  if (!n) throw new Error('用法：node tools/snapshot.mjs <版本号> [git 版本]');
-  const cur = fs.readFileSync(new URL('index.html', ROOT), 'utf8');
+  const di = argv.indexOf('--dir');
+  const dir = di >= 0 ? String(argv[di + 1] || '').replace(/^\/+|\/+$/g, '') : '';
+  if (di >= 0 && !dir) throw new Error('--dir 后面要写目录，比如 --dir tas');
+  const args = di >= 0 ? argv.filter((_, i) => i !== di && i !== di + 1) : argv;
+  const n = +args[0], ref = args[1] || 'origin/main';
+  if (!n) throw new Error('用法：node tools/snapshot.mjs <版本号> [git 版本] [--dir tas]');
+  const base = dir ? dir + '/' : '', page = base + 'index.html';
+  const cur = fs.readFileSync(new URL(page, ROOT), 'utf8');
   const ver = versionsOf(cur).find(x => x.v === n);
-  if (!ver) throw new Error(`index.html 的 VERSIONS 里没有 v${n}，先把它写进去`);
-  const html = execFileSync('git', ['show', `${ref}:index.html`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
-  const out = new URL(`v/${n}/index.html`, ROOT);
-  if (fs.existsSync(out)) throw new Error(`v/${n}/index.html 已经存在；旧版本不要覆盖`);
-  fs.mkdirSync(new URL(`v/${n}/`, ROOT), { recursive: true });
+  if (!ver) throw new Error(`${page} 的 VERSIONS 里没有 v${n}，先把它写进去`);
+  const html = execFileSync('git', ['show', `${ref}:${page}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const out = new URL(`${base}v/${n}/index.html`, ROOT);
+  if (fs.existsSync(out)) throw new Error(`${base}v/${n}/index.html 已经存在；旧版本不要覆盖`);
+  fs.mkdirSync(new URL(`${base}v/${n}/`, ROOT), { recursive: true });
   fs.writeFileSync(out, makeSnapshot(html, ver));
-  console.log(`已把 ${ref} 的 index.html 存成 v/${n}/index.html（${ver.date} · ${ver.title}）`);
+  console.log(`已把 ${ref} 的 ${page} 存成 ${base}v/${n}/index.html（${ver.date} · ${ver.title}）`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

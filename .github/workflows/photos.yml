@@ -1,5 +1,6 @@
 # Pick a photo for every place (from Wikipedia / Wikimedia Commons, freely licensed only)
-# and write it into index.html (the PHOTO block).
+# and write it into the PHOTO block of both pages: index.html (the Australia trip) and
+# tas/index.html (Tasmania).
 # Run it from the Actions tab after adding places or changing their `img`; on main it also
 # redeploys the site. It runs by itself when the photo script changes on a claude/ branch.
 name: Update photos
@@ -27,18 +28,29 @@ jobs:
         with:
           fetch-depth: 0
       - name: Pick photos from Wikimedia Commons
-        run: node tools/fetch-photos.mjs
+        id: fetch
+        # One page failing shouldn't lose the other page's results: commit what we got,
+        # then fail the job at the end.
+        run: |
+          for page in index.html tas/index.html; do
+            echo "::group::$page"
+            if ! node tools/fetch-photos.mjs "$page"; then
+              echo "::error::fetch-photos.mjs failed for $page"
+              echo "failed=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "::endgroup::"
+          done
       - name: Commit changes
         id: commit
         run: |
-          if git diff --quiet -- index.html; then
+          if git diff --quiet -- index.html tas/index.html; then
             echo "No photo changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update place photos from Wikimedia Commons" -- index.html
+          git commit -m "Update place photos from Wikimedia Commons" -- index.html tas/index.html
           # someone may have pushed while photos were being picked
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
@@ -49,3 +61,6 @@ jobs:
         run: gh workflow run pages.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Report a failed page
+        if: steps.fetch.outputs.failed == 'true'
+        run: exit 1

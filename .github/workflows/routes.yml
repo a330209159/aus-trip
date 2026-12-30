@@ -1,5 +1,6 @@
 # Fetch real route shapes from OpenStreetMap (bus / tram / train / ferry lines and
-# walking paths) and write them into index.html (the GEO block).
+# walking paths) and write them into the GEO block of both pages: index.html (the
+# Australia trip) and tas/index.html (Tasmania).
 # Run it from the Actions tab after changing stops or transport legs; on main it also
 # redeploys the site. It runs by itself when the generator script changes on a claude/ branch.
 name: Update route shapes
@@ -27,18 +28,29 @@ jobs:
         with:
           fetch-depth: 0
       - name: Fetch shapes from OpenStreetMap
-        run: node tools/fetch-routes.mjs
+        id: fetch
+        # One page failing shouldn't lose the other page's results: commit what we got,
+        # then fail the job at the end.
+        run: |
+          for page in index.html tas/index.html; do
+            echo "::group::$page"
+            if ! node tools/fetch-routes.mjs "$page"; then
+              echo "::error::fetch-routes.mjs failed for $page"
+              echo "failed=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "::endgroup::"
+          done
       - name: Commit changes
         id: commit
         run: |
-          if git diff --quiet -- index.html; then
+          if git diff --quiet -- index.html tas/index.html; then
             echo "No shape changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update route shapes from OpenStreetMap" -- index.html
+          git commit -m "Update route shapes from OpenStreetMap" -- index.html tas/index.html
           # someone may have pushed while shapes were being fetched
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
@@ -49,3 +61,6 @@ jobs:
         run: gh workflow run pages.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Report a failed page
+        if: steps.fetch.outputs.failed == 'true'
+        run: exit 1

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// 从 OpenStreetMap 取每段路线的实际走向，写进 index.html 的 GEO（@geo-begin … @geo-end）。
+// 从 OpenStreetMap 取每段路线的实际走向，写进网页的 GEO（@geo-begin … @geo-end）。
 //
 // - 公共交通（有 osm 提示的段）：用 Overpass API 找这条线路的 relation，拼成一条线，
 //   截取上车点到下车点之间那一段（方向要对）。找不到时巴士 / 电车 / 轻轨退回按公路规划。
 // - 步行、打车、自驾、旅行团：用 FOSSGIS 提供的 OSRM 路线规划（routing.openstreetmap.de）。
 // - 已经有形状的步行 / 公路段直接沿用（坐标变了就是新的段，会重新取）；公共交通每次都重新查，
 //   查不到就沿用旧的。都没有的段，网页按直线画。设环境变量 FORCE=1 可以全部重取。
+//   自驾 / 打车段还存 OSRM 估的开车时间（分钟），GEO 里这种段的值是 [形状, 分钟]。
 //
-// 用法：node tools/fetch-routes.mjs
+// 用法：node tools/fetch-routes.mjs [网页，默认 index.html；塔州那页是 tas/index.html]
 // 一般不用手动跑：GitHub Actions 里的 “Update route shapes” 会跑它并提交结果。
 // 只用 Node 18+ 自带的功能，不需要 npm install。
 
@@ -15,7 +16,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
-const FILE = new URL('../index.html', import.meta.url);
+const FILE = new URL('../' + (process.argv[2] || 'index.html'), import.meta.url);
 const UA = 'aus-trip-route-builder/1.0 (+https://github.com/a330209159/aus-trip)';
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
@@ -160,7 +161,7 @@ async function osrm(profile, pts) {
   const j = await request(url, {}, 2, 25000);
   await sleep(400);
   if (j.code !== 'Ok' || !j.routes || !j.routes.length) return null;
-  return { line: j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]), meters: j.routes[0].distance };
+  return { line: j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]), meters: j.routes[0].distance, sec: j.routes[0].duration };
 }
 
 // ---------- 公共交通：Overpass ----------
@@ -224,7 +225,7 @@ async function roadShape(g, profile) {
   const line = r.line.slice();
   if (dist(line[0], g.A) > 5) line.unshift(g.A);
   if (dist(line[line.length - 1], g.B) > 5) line.push(g.B);
-  return { part: line, info: `OSRM ${profile} ${(r.meters / 1000).toFixed(2)} km` };
+  return { part: line, sec: profile === 'car' ? r.sec : 0, info: `OSRM ${profile} ${(r.meters / 1000).toFixed(2)} km${profile === 'car' ? ' · ' + Math.round(r.sec / 60) + ' 分钟' : ''}` };
 }
 
 // ---------- 主流程 ----------
@@ -251,7 +252,8 @@ for (const [k, { g, day }] of todo) {
   } catch (e) { res = { reject: '请求失败：' + e.message }; }
   if (res && res.part) {
     const simple = simplify(res.part, TOL[g.mode] || 5);
-    geo[k] = encode(simple); ok++;
+    // 自驾 / 打车段多存一个 OSRM 估的开车分钟数：[形状, 分钟]
+    geo[k] = res.sec && /^(car|taxi)$/.test(g.mode) ? [encode(simple), Math.round(res.sec / 60)] : encode(simple); ok++;
     report.push(`✔ ${day} ${g.mode} ${g.line || ''} ${how}${res.info} · ${simple.length} 点（${elapsed()}）`);
   } else if (oldGeo[k]) {
     geo[k] = oldGeo[k]; kept++;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 给每个地点找一张风景小图，写进 index.html 的 PHOTO（@photo-begin … @photo-end）。
+// 给每个地点找一张风景小图，写进网页的 PHOTO（@photo-begin … @photo-end）。
 //
 // - 每站的 img 写维基百科（英文）条目名，可以写几个备选；按顺序找第一张合适的图。
 //   先看条目的主图，不合适再看条目里的其他图片；跳过地图、标志、示意图和 SVG。
@@ -10,14 +10,15 @@
 //   记下作者和授权，网页上显示署名并链接到图片页。
 // - 这次没找到、但以前找到过的沿用旧的。
 //
-// 用法：node tools/fetch-photos.mjs（GitHub Actions 的 “Update photos” 会跑它并提交结果）
+// 用法：node tools/fetch-photos.mjs [网页，默认 index.html；塔州那页是 tas/index.html]
+//（GitHub Actions 的 “Update photos” 会跑它并提交结果）
 // 只用 Node 18+ 自带的功能，不需要 npm install。
 
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
-const FILE = new URL('../index.html', import.meta.url);
+const FILE = new URL('../' + (process.argv[2] || 'index.html'), import.meta.url);
 const UA = 'aus-trip-photo-picker/1.0 (+https://github.com/a330209159/aus-trip)';
 const WIKI = 'https://en.wikipedia.org/api/rest_v1/page/';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
