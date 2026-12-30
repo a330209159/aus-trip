@@ -444,6 +444,7 @@ var STN = {
   wgCar:[-42.14539,148.28945], wgLookout:[-42.15494,148.29357], wgBeach:[-42.16584,148.29680], hazards:[-42.17413,148.27904], binalong:[-41.25204,148.30594],
   gardens:[-41.16339,148.28270], fuelStH:[-41.32358,148.24980], columba:[-41.32086,147.92118],
   basinCar:[-41.44608,147.12343], alexBridge:[-41.44698,147.11825], cataractMid:[-41.44317,147.12162], kingsBridge:[-41.44025,147.12707],
+  b14:[-41.38742,146.38034], a10:[-41.24979,145.60502],   // 自驾途经点：让路线走 B14 / A10，不抄 C 级小路
   sheffield:[-41.38313,146.32527], fuelShef:[-41.38242,146.32484], cradleVC:[-41.58346,145.93691], cradleBus:[-41.58400,145.93598], doveBus:[-41.65006,145.96152], glacier:[-41.65356,145.96361], boatshed:[-41.65366,145.95954],
   nutBase:[-40.76190,145.29834], pinmatik:[-40.76265,145.30614], fishLk:[-40.76622,145.30433], highfieldLk:[-40.76297,145.29903], churchSt:[-40.76336,145.29644],
   fuelLst:[-41.53692,147.19557], lstReturn:[-41.54446,147.20633],
@@ -479,7 +480,7 @@ var TX = {
   cradleOut:[
     {mode:'walk', b:STN.doveBus},
     {mode:'bus', line:'摆渡车', dir:'回游客中心', on:'Dove Lake', off:'游客中心', a:STN.doveBus, b:STN.cradleBus, time:'约 20 分钟', note:'14:00 前后坐回去。'},
-    {mode:'car', a:STN.cradleVC}
+    {mode:'car', a:STN.cradleVC, via:[STN.a10], note:'走 C132 下山接 A10 Murchison Hwy，再经 B26 到 Bass Hwy（A2）往西'}
   ]
 };
 
@@ -558,7 +559,7 @@ var DAYS = [
   lede:'早上从朗塞斯顿往西，先到 Sheffield 看满街的壁画，加满油后上摇篮山。在游客中心换摆渡车到鸽子湖，绕湖走一圈约 6 km（2–3 小时），看摇篮山倒影。下午开到北海岸，住 Stanley 附近的 Crayfish Creek。',
   start:{n:'朗塞斯顿出发', en:'退房', ll:CITY.lst.base, t:'07:30'},
   stops:[
-    {n:'Sheffield 壁画小镇', en:'Sheffield · Mural Park', ll:STN.sheffield, t:'约 08:45', mode:'car', note:'小镇的墙上画了 100 多幅壁画，讲开拓者和摇篮山的故事。车停游客中心（Pioneer Crescent），沿 Main St 走一圈约 40 分钟。', q:'Sheffield Visitor Information Centre Tasmania', img:'Sheffield, Tasmania'},
+    {n:'Sheffield 壁画小镇', en:'Sheffield · Mural Park', ll:STN.sheffield, t:'约 08:45', mode:'car', via:[STN.b14], note:'小镇的墙上画了 100 多幅壁画，讲开拓者和摇篮山的故事。车停游客中心（Pioneer Crescent），沿 Main St 走一圈约 40 分钟。', q:'Sheffield Visitor Information Centre Tasmania', img:'Sheffield, Tasmania'},
     {n:'加油 · Sheffield', en:'Ampol · 54 Main St', ll:STN.fuelShef, kind:'fuel', t:'约 09:30', mode:'car', note:'上山前加满：从这里到 Crayfish Creek、明天再到朗塞斯顿机场，一路还要开约 450 km。', q:'Ampol Sheffield 54 Main Street'},
     {n:'摇篮山游客中心', en:'Cradle Mountain Visitor Centre', ll:STN.cradleVC, t:'约 10:30', mode:'car', note:'车停游客中心，在这里换摆渡车进山（夏天白天私家车不能开到湖边）。公园通票照样要有。', q:'Cradle Mountain Visitor Centre', img:'Cradle Mountain'},
     {n:'冰川岩', en:'Glacier Rock · Dove Lake', ll:STN.glacier, t:'约 10:55', tx:TX.cradleIn, note:'鸽子湖停车场下车往东走几分钟，站在大石头上看湖和摇篮山，最经典的机位。', q:'Glacier Rock Dove Lake', img:['Dove Lake (Tasmania)','search:Dove Lake Tasmania','Cradle Mountain-Lake St Clair National Park']},
@@ -566,7 +567,7 @@ var DAYS = [
   ],
   end:{n:'入住 · Crayfish Creek', tx:TX.cradleOut, t:'约 16:15'},
   gm:{mode:'driving', list:['start',0,2,'end']},
-  tips:['摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
+  tips:['路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
 
  {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'从朗塞斯顿飞回黄金海岸 / 布里斯班。', chip:'Stanley → 飞回', tag:'Stanley → 朗塞斯顿机场', title:'Stanley 的 The Nut 和小镇，下午朗塞斯顿机场还车飞回',
   lede:'早上开 25 分钟到 Stanley，走上 The Nut（也可以坐缆车）绕山顶一圈，看两边的海和小镇；下山后逛 Church St、吃午饭。中午出发开约 2 小时 45 分钟到朗塞斯顿机场，加满油还车，飞回。',
@@ -1367,7 +1368,7 @@ function money(v){ return v==null ? '—' : 'A$'+(Math.round(v*100)/100).toLocal
 function renderOverview(){
   var nights=Object.keys(CITY).reduce(function(n,k){ return n+CITY[k].nights; }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
   var h='<div class="dayhead" style="--c:var(--hob)"><div class="bigdate">'+nights+'<small>晚 · 3 人自驾</small></div><div class="tagline"><span class="ctag" style="--c:var(--ink)">'+first.replace(/-/g,'.')+' – '+last.slice(5).replace('-','.')+'</span></div><h2>全程总览</h2></div>';
-  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾、火焰湾、朗塞斯顿的 Cataract Gorge、Sheffield 壁画小镇、摇篮山鸽子湖、Stanley 的 The Nut。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
+  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾、火焰湾、朗塞斯顿的 Cataract Gorge、Sheffield 壁画小镇、摇篮山鸽子湖、Stanley 的 The Nut。路线尽量走 A 级公路，全程都是柏油路、没有砂石路；B/C 级路只在进出景点的那几段（惠灵顿山、里奇蒙、菲欣纳、火焰湾、Sheffield、摇篮山、Stanley）。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
   var dk=0, dm=0; DAYS.forEach(function(d){ var x=driveOf(d); dk+=x.km; dm+=x.min; });
   h+='<div class="daysum"><div class="ds"><span class="lab">全程开车</span><b>'+(Math.round(dk/10)*10).toLocaleString('zh-CN')+'</b><span class="unit">km</span><span class="sub">纯开车约 '+fmtMin(dm)+'</span></div></div>';
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
