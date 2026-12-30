@@ -8,6 +8,9 @@ on:
       extra:
         description: alternatives JSON
         default: '[]'
+      refs:
+        description: road refs
+        default: ''
 jobs:
   look:
     runs-on: ubuntu-latest
@@ -17,3 +20,6 @@ jobs:
       - run: node tools/lookup-tmp.mjs
         env:
           EXTRA: ${{ inputs.extra || '[]' }}
+          REFS: ${{ inputs.refs || '' }}
+          ONLY: ${{ inputs.extra && '1' || '0' }}
+          SKIPSURF: '1'

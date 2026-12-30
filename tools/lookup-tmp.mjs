@@ -9,7 +9,8 @@ async function overpass(q) { for (let i = 0; i < 6; i++) { const u = OVERPASS[i 
 const html = fs.readFileSync('tas/index.html', 'utf8');
 const { segs } = readPage(html);
 const extra = JSON.parse(process.env.EXTRA || '[]');   // [[label, [[lat,lng],...]], ...] alternatives to test
-const jobs = [...segs].filter(([, { g }]) => g.mode === 'car').map(([k, { g, day }]) => [day + ' ' + k.slice(0, 60), [g.A, ...(g.via || []), g.B]]).concat(extra);
+const ONLY = process.env.ONLY === '1';
+const jobs = ONLY ? extra : [...segs].filter(([, { g }]) => g.mode === 'car').map(([k, { g, day }]) => [day + ' ' + k.slice(0, 60), [g.A, ...(g.via || []), g.B]]).concat(extra);
 for (const [label, pts] of jobs) {
   const coords = pts.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
   const j = await get(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${coords}?overview=false&steps=true&annotations=nodes`);
@@ -22,6 +23,7 @@ for (const [label, pts] of jobs) {
   }
   console.log(`# ${label} — ${(rt.distance / 1000).toFixed(1)} km, ${Math.round(rt.duration / 60)} min`);
   console.log('  ' + seq.filter(s => s[1] > 300).map(s => `${s[0]}${s[2] && s[2] !== s[0] ? ' (' + s[2] + ')' : ''} ${(s[1] / 1000).toFixed(1)}`).join(' → '));
+  if (process.env.SKIPSURF === '1') continue;
   const nodes = [...new Set(rt.legs.flatMap(l => l.annotation.nodes))].filter((_, i) => i % 6 === 0);
   const o = await overpass(`[out:json][timeout:60];node(id:${nodes.join(',')});way(bn)[highway];out tags;`);
   await sleep(1500);
@@ -30,4 +32,13 @@ for (const [label, pts] of jobs) {
   for (const w of o.elements) { const t = w.tags || {}, s = t.surface || '';
     if (/unpaved|gravel|dirt|compacted|fine_gravel|ground|earth/.test(s) || (!s && /track|unclassified/.test(t.highway))) { const n = `${t.ref || t.name || 'way ' + w.id} [${t.highway}${s ? ', ' + s : ''}]`; bad.set(n, (bad.get(n) || 0) + 1); } }
   console.log('  unsealed/unknown: ' + (bad.size ? [...bad].map(([n, c]) => n + ' ×' + c).join('; ') : 'none'));
+}
+
+// surfaces of the numbered roads the legs use
+const refs = (process.env.REFS || '').split(',').filter(Boolean);
+if (refs.length) {
+  const o = await overpass(`[out:json][timeout:90];way["ref"~"^(${refs.join('|')})$"](-43.7,144.5,-40.6,148.5);out tags;`);
+  const by = {};
+  for (const w of (o && o.elements) || []) { const t = w.tags; const r = t.ref; by[r] = by[r] || {}; const k = t.surface || '(no tag)'; by[r][k] = (by[r][k] || 0) + 1; }
+  for (const r of refs) console.log(`# surface ${r}: ` + JSON.stringify(by[r] || {}));
 }
