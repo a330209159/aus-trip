@@ -1342,7 +1342,7 @@ function money(v){ return v==null ? '—' : 'A$'+(Math.round(v*100)/100).toLocal
 function renderOverview(){
   var nights=Object.keys(CITY).reduce(function(n,k){ return n+CITY[k].nights; }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
   var h='<div class="dayhead" style="--c:var(--hob)"><div class="bigdate">'+nights+'<small>晚 · 3 人自驾</small></div><div class="tagline"><span class="ctag" style="--c:var(--ink)">'+first.replace(/-/g,'.')+' – '+last.slice(5).replace('-','.')+'</span></div><h2>全程总览</h2></div>';
-  h+='<p class="lede">我 + 一位妈妈和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。点下面任意一天、顶部日期，或者地图上的住处，看当天的路线。</p>';
+  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。点下面任意一天、顶部日期，或者地图上的住处，看当天的路线。</p>';
   var dk=0, dm=0; DAYS.forEach(function(d){ var x=driveOf(d); dk+=x.km; dm+=x.min; });
   h+='<div class="daysum"><div class="ds"><span class="lab">全程开车</span><b>'+(Math.round(dk/10)*10).toLocaleString('zh-CN')+'</b><span class="unit">km</span><span class="sub">纯开车约 '+fmtMin(dm)+'</span></div></div>';
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
