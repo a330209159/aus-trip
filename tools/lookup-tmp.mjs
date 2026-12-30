@@ -1,17 +1,10 @@
-// Temporary: which roads the changed 1/16 and 1/18 drive legs use (OSRM steps).
-import fs from 'node:fs';
-import { readPage } from './fetch-routes.mjs';
+// Temporary: surface of the roads into the lavender farm.
 const UA = 'aus-trip-route-check/1.0 (+https://github.com/a330209159/aus-trip)';
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const { segs } = readPage(fs.readFileSync('tas/index.html', 'utf8'));
-for (const [k, { g, day }] of segs) {
-  if (g.mode !== 'car' || !/d0116|d0118/.test(day)) continue;
-  const pts = [g.A, ...(g.via || []), g.B], coords = pts.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
-  const r = await fetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${coords}?overview=false&steps=true`, { headers: { 'User-Agent': UA } });
-  const j = await r.json(); await sleep(600);
-  if (j.code !== 'Ok') { console.log('# ' + day + ' ' + k + ' — no route'); continue; }
-  const rt = j.routes[0], seq = [];
-  for (const leg of rt.legs) for (const st of leg.steps) { const key = (st.ref || '').split(';')[0] || st.name || '(unnamed)'; if (seq.length && seq[seq.length - 1][0] === key) seq[seq.length - 1][1] += st.distance; else seq.push([key, st.distance, st.name]); }
-  console.log(`# ${day} ${k.slice(0, 50)} — ${(rt.distance / 1000).toFixed(1)} km, ${Math.round(rt.duration / 60)} min`);
-  console.log('  ' + seq.filter(x => x[1] > 300).map(x => `${x[0]}${x[2] && x[2] !== x[0] ? ' (' + x[2] + ')' : ''} ${(x[1] / 1000).toFixed(1)}`).join(' → '));
+const q = '[out:json][timeout:60];(way["name"="Gillespies Road"](-41.2,147.2,-41.0,147.5);way["ref"="B81"](-41.5,147.0,-41.0,147.6);way["ref"="A8"](-41.5,147.0,-41.0,147.3););out tags;';
+for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+  try { const r = await fetch(u, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
+    if (!r.ok) { console.log('http', r.status); continue; }
+    const by = {}; for (const w of (await r.json()).elements) { const k = (w.tags.ref || w.tags.name); by[k] = by[k] || {}; const s = w.tags.surface || '(no tag)'; by[k][s] = (by[k][s] || 0) + 1; }
+    for (const [k, v] of Object.entries(by)) console.log('# surface ' + k + ': ' + JSON.stringify(v)); break;
+  } catch (e) { console.log('err', e.message); }
 }

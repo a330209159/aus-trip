@@ -480,7 +480,7 @@ var TX = {
   cradleIn:{mode:'bus', line:'摆渡车', dir:'往 Dove Lake', on:'游客中心', off:'Dove Lake', a:STN.cradleBus, b:STN.doveBus, time:'约 20 分钟', freq:'夏季约 8:00–18:00，几分钟到十几分钟一班', note:'A$15.50，儿童免费，72 小时内随便坐。'},
   cradleOut:[
     {mode:'walk', b:STN.doveBus},
-    {mode:'bus', line:'摆渡车', dir:'回游客中心', on:'Dove Lake', off:'游客中心', a:STN.doveBus, b:STN.cradleBus, time:'约 20 分钟', note:'16:30 前后坐回去，夏天摆渡车开到 18:00 左右。'},
+    {mode:'bus', line:'摆渡车', dir:'回游客中心', on:'Dove Lake', off:'游客中心', a:STN.doveBus, b:STN.cradleBus, time:'约 20 分钟', note:'16:45 前后坐回去，夏天摆渡车开到 18:00 左右。'},
     {mode:'car', a:STN.cradleVC, via:[STN.a10], note:'走 C132 下山接 A10 Murchison Hwy，再经 B26 到 Bass Hwy（A2）往西'}
   ]
 };
@@ -560,17 +560,17 @@ var DAYS = [
 
  {id:'d0118', date:'2027-01-18', wd:'周一', city:'sty', night:'sty', chip:'薰衣草 · 摇篮山', tag:'薰衣草园 · 摇篮山', title:'开门就去薰衣草园，下午摇篮山鸽子湖，住 Stanley 附近',
   lede:'早上 9 点开门就到 Bridestowe 薰衣草园，1 月正是花期。之后开回朗塞斯顿、沿 Bass Hwy 往西，在 Sheffield 加满油、吃午饭，上摇篮山。下午在游客中心换摆渡车到鸽子湖，绕湖走一圈约 6 km（2–3 小时），看摇篮山倒影。傍晚开到北海岸，住 Stanley 附近的 Crayfish Creek。今天开车最多。',
-  start:{n:'朗塞斯顿出发', en:'退房', ll:CITY.lst.base, t:'08:10'},
+  start:{n:'朗塞斯顿出发', en:'退房', ll:CITY.lst.base, t:'08:00'},
   stops:[
     {n:'Bridestowe 薰衣草园', en:'Bridestowe Lavender Estate', ll:STN.lavender, t:'09:00 开门', mode:'car', note:'296 Gillespies Rd, Nabowla，9:00–17:00。12 月到 1 月是花期，一整片紫色的花田；1 月中下旬可能已经开始收割一部分，2 月就收完了。花期要门票：16 岁以上 A$20（儿子 15 岁免费），可以先在官网买。咖啡馆有薰衣草冰淇淋，商店卖薰衣草熊 Bobbie。待 1 小时左右，10:00 出发。', q:'Bridestowe Lavender Estate', img:['Bridestowe Lavender Estate','search:Bridestowe lavender']},
     {n:'加油 · Sheffield', en:'Ampol · 54 Main St', ll:STN.fuelShef, kind:'fuel', t:'约 12:00', mode:'car', via:[STN.b14], note:'午饭在镇上的咖啡馆简单吃。上山前加满：从这里到 Crayfish Creek、明天再到朗塞斯顿机场，一路还要开约 450 km。', q:'Ampol Sheffield 54 Main Street'},
-    {n:'摇篮山游客中心', en:'Cradle Mountain Visitor Centre', ll:STN.cradleVC, t:'约 13:15', mode:'car', note:'车停游客中心，在这里换摆渡车进山（夏天白天私家车不能开到湖边）。公园通票照样要有。', q:'Cradle Mountain Visitor Centre', img:'Cradle Mountain'},
-    {n:'冰川岩', en:'Glacier Rock · Dove Lake', ll:STN.glacier, t:'约 13:40', tx:TX.cradleIn, note:'鸽子湖停车场下车往东走几分钟，站在大石头上看湖和摇篮山，最经典的机位。', q:'Glacier Rock Dove Lake', img:['Dove Lake (Tasmania)','search:Dove Lake Tasmania','Cradle Mountain-Lake St Clair National Park']},
-    {n:'鸽子湖船屋', en:'Dove Lake Boatshed', ll:STN.boatshed, mode:'walk', via:DOVE_SOUTH, t:'约 16:10', note:'顺着 Dove Lake Circuit 绕湖一圈，木栈道为主，有几段上下坡，约 2–3 小时。终点前的老船屋是另一个经典画面。', q:'Dove Lake Boatshed', img:['File:Dove Lake Boatshed.jpg','Cradle Mountain-Lake St Clair National Park']}
+    {n:'摇篮山游客中心', en:'Cradle Mountain Visitor Centre', ll:STN.cradleVC, t:'约 13:35', mode:'car', note:'车停游客中心，在这里换摆渡车进山（夏天白天私家车不能开到湖边）。公园通票照样要有。', q:'Cradle Mountain Visitor Centre', img:'Cradle Mountain'},
+    {n:'冰川岩', en:'Glacier Rock · Dove Lake', ll:STN.glacier, t:'约 14:00', tx:TX.cradleIn, note:'鸽子湖停车场下车往东走几分钟，站在大石头上看湖和摇篮山，最经典的机位。', q:'Glacier Rock Dove Lake', img:['Dove Lake (Tasmania)','search:Dove Lake Tasmania','Cradle Mountain-Lake St Clair National Park']},
+    {n:'鸽子湖船屋', en:'Dove Lake Boatshed', ll:STN.boatshed, mode:'walk', via:DOVE_SOUTH, t:'约 16:30', note:'顺着 Dove Lake Circuit 绕湖一圈，木栈道为主，有几段上下坡，约 2–3 小时。终点前的老船屋是另一个经典画面。', q:'Dove Lake Boatshed', img:['File:Dove Lake Boatshed.jpg','Cradle Mountain-Lake St Clair National Park']}
   ],
-  end:{n:'入住 · Crayfish Creek', tx:TX.cradleOut, t:'约 19:00'},
+  end:{n:'入住 · Crayfish Creek', tx:TX.cradleOut, t:'约 19:30'},
   gm:{mode:'driving', list:['start',0,1,2,'end']},
-  tips:['今天开车最多：约 400 km、6 个多小时，再加上绕湖 2–3 小时。累了就只走冰川岩和船屋（各 10–15 分钟），早点下山，天黑前到住处。','路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
+  tips:['今天开车最多：约 400 km、将近 6 小时，再加上绕湖 2–3 小时。累了就只走冰川岩和船屋（各 10–15 分钟），早点下山，天黑前到住处。','路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
 
  {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'从朗塞斯顿飞回黄金海岸 / 布里斯班。', chip:'Stanley → 飞回', tag:'Stanley → 朗塞斯顿机场', title:'Stanley 的 The Nut 和小镇，下午朗塞斯顿机场还车飞回',
   lede:'早上开 25 分钟到 Stanley，走上 The Nut（也可以坐缆车）绕山顶一圈，看两边的海和小镇；下山后逛 Church St、吃午饭。中午出发开约 2 小时 45 分钟到朗塞斯顿机场，加满油还车，飞回。',
@@ -639,7 +639,7 @@ var COSTS = {
 /* ---------- 版本记录：最新的写在最前。旧版本是 v/<号>/index.html 里冻结的整页副本（tools/snapshot.mjs 生成） ---------- */
 var VERSIONS = [
   {v:2, date:'2026-12-30', title:'1/18 开门就去薰衣草园；1/16 加蜜月湾和比舍诺', notes:[
-    '1/18 去掉 Sheffield 壁画小镇，改成 9:00 开门就到 Bridestowe 薰衣草园，再回朗塞斯顿往西上摇篮山；Sheffield 只加油、吃午饭。这天开车约 400 km，到 Crayfish Creek 约 19:00。',
+    '1/18 去掉 Sheffield 壁画小镇，改成 9:00 开门就到 Bridestowe 薰衣草园，再回朗塞斯顿往西上摇篮山；Sheffield 只加油、吃午饭。这天开车约 400 km、将近 6 小时，到 Crayfish Creek 约 19:30。',
     '1/16 走完 Hazards 环线后在蜜月湾停一下，往北路过比舍诺看喷水洞、在 IGA 买晚饭，再到火焰湾。',
     '费用加薰衣草园门票（16 岁以上 A$20）。']},
   {v:1, date:'2026-12-30', title:'第一版：按计划排好 6 晚的路线', notes:[
