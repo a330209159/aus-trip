@@ -500,18 +500,18 @@ var DAYS = [
   gm:{mode:'driving', list:['start','end']},
   tips:['中国驾照要带英文翻译件（或国际驾照），和护照一起给租车公司看；只有我一个人开车，取车时只登记我。','塔州 1 月是夏令时，比黄金海岸 / 布里斯班快 1 小时，落地把手机时间核对一下。','靠左行驶。天黑后路上袋鼠、袋熊、负鼠很多，第一晚只开到住处，别赶夜路。','租车 6 天约 A$1,008（含 0 免赔），霍巴特取、朗塞斯顿还；3 个人按人头平分。']},
 
- {id:'d0114', date:'2027-01-14', wd:'周四', city:'hob', night:'hob', chip:'惠灵顿山 · 亚瑟港', tag:'霍巴特 · 塔斯曼半岛', title:'惠灵顿山、里奇蒙古镇、亚瑟港，下午出海塔斯曼岛',
-  lede:'一早先开上 kunanyi / 惠灵顿山顶看霍巴特全景，再到里奇蒙看澳洲最老的石桥，11 点前后到亚瑟港历史遗址。13:15 在遗址旁边的游船中心签到，14:00–17:00 塔斯曼岛巡游，傍晚开回住处。',
-  start:true,
+ {id:'d0114', date:'2027-01-14', wd:'周四', city:'hob', night:'hob', chip:'巡游 · 惠灵顿山日落', tag:'塔斯曼半岛 · 霍巴特', title:'上午塔斯曼岛巡游、亚瑟港，傍晚里奇蒙，惠灵顿山顶看日落',
+  lede:'一早开到塔斯曼半岛，9:15 签到，10:00–13:00 坐船看塔斯曼岛的海崖和海豹。下午逛亚瑟港历史遗址，傍晚到里奇蒙看老石桥、吃晚饭，最后开上 kunanyi / 惠灵顿山顶看 20:50 的日落和霍巴特夜景，回到住处约 22:00。',
+  start:{t:'07:45'},
   stops:[
-    {n:'惠灵顿山顶', en:'kunanyi / Mt Wellington · Pinnacle', ll:STN.kunanyi, t:'约 07:40', mode:'car', note:'海拔 1,271 m，车开到山顶观景台，俯瞰霍巴特和德文特河。山顶夏天也常只有几度、风很大，带外套。山路弯多，下雪结冰会封路，出发前看 Pinnacle Road 的路况。8:20 下山。', q:'Pinnacle Observation Shelter kunanyi', img:['Mount Wellington (Tasmania)','search:kunanyi Mount Wellington summit']},
-    {n:'里奇蒙古镇', en:'Richmond Bridge', ll:STN.richmond, t:'约 09:20', mode:'car', note:'1823 年建的砂岩桥，澳洲现存最老的桥。桥边有停车场，沿 Bridge St 看看老房子。10:00 出发。', q:'Richmond Bridge Tasmania', img:'Richmond Bridge, Tasmania'},
-    {n:'亚瑟港历史遗址', en:'Port Arthur Historic Site', ll:STN.portArthur, t:'约 11:10', mode:'car', note:'19 世纪的流放犯监狱，世界遗产。门票成人 A$55、儿童 A$27.50，含 20 分钟港湾游船和导览，园区 9:00–17:00。重点看大监狱（Penitentiary）、隔离监狱和教堂废墟；游客中心有餐厅，午饭在这里吃。13:05 回到车上。', q:'Port Arthur Historic Site Visitor Centre', img:['Port Arthur, Tasmania','Port Arthur Historic Site']},
-    {n:'塔斯曼岛巡游', en:'Tasman Island Cruises · Booking Centre', ll:STN.tasmanCruise, t:'13:15 签到 · 14:00–17:00', mode:'car', note:'游船中心在 Arthur Hwy 边上、遗址入口前约 100 m 的左手边，开车 2 分钟，车停这里。13:15 签到听说明，再坐大巴去当天出发的码头（看海况定），14:00 出海看海崖、海豹和塔斯曼岛，约 17:00 回来。成人 A$190、儿童 A$115。船快浪大，容易晕船的提前吃药；船上发防风雨衣。', q:'Tasman Island Cruises Port Arthur', img:['Tasman Island','Cape Pillar']}
+    {n:'塔斯曼岛巡游', en:'Tasman Island Cruises · Booking Centre', ll:STN.tasmanCruise, t:'09:15 签到 · 10:00–13:00', mode:'car', note:'游船中心在 Arthur Hwy 边上、亚瑟港遗址入口前约 100 m 的左手边，车停这里。9:15 签到听说明，再坐大巴去当天出发的码头（看海况定），10:00 出海看海崖、海豹和塔斯曼岛，约 13:00 回来；海况不好时可能在 Eaglehawk Neck 靠岸，再坐大巴回游船中心。成人 A$190、儿童 A$115。船快浪大，容易晕船的提前吃药；船上发防风雨衣。', q:'Tasman Island Cruises Port Arthur', img:['Tasman Island','Cape Pillar']},
+    {n:'亚瑟港历史遗址', en:'Port Arthur Historic Site', ll:STN.portArthur, t:'约 13:15', mode:'car', note:'19 世纪的流放犯监狱，世界遗产。开车 2 分钟。门票成人 A$55、儿童 A$27.50，含 20 分钟港湾游船和导览，园区 9:00–17:00。先在游客中心的餐厅吃午饭，再看大监狱（Penitentiary）、隔离监狱和教堂废墟。16:30 回到车上。', q:'Port Arthur Historic Site Visitor Centre', img:['Port Arthur, Tasmania','Port Arthur Historic Site']},
+    {n:'里奇蒙古镇', en:'Richmond Bridge', ll:STN.richmond, t:'约 17:45', mode:'car', note:'1823 年建的砂岩桥，澳洲现存最老的桥，傍晚的光照在桥上很好看。桥边有停车场，沿 Bridge St 看看老房子，在镇上吃晚饭（小镇餐馆不多，早点吃）。19:15 出发上山。', q:'Richmond Bridge Tasmania', img:'Richmond Bridge, Tasmania'},
+    {n:'惠灵顿山顶 · 看日落', en:'kunanyi / Mt Wellington · Pinnacle', ll:STN.kunanyi, t:'约 20:10 · 日落 20:50', mode:'car', note:'海拔 1,271 m，车开到山顶观景台，看太阳落到西边的群山后面，回头是霍巴特和德文特河，天黑后城市亮灯。山顶夏天晚上也常只有几度、风很大，羽绒服和帽子都带上。观景台全天开放，避风的观景室和厕所夏天开到 22:00。看完日落约 21:15 下山。', q:'Pinnacle Observation Shelter kunanyi', img:['Mount Wellington (Tasmania)','search:kunanyi Mount Wellington summit']}
   ],
-  end:{mode:'car', t:'约 18:30'},
+  end:{mode:'car', t:'约 22:00'},
   gm:{mode:'driving', list:['start',0,1,2,3,'end']},
-  tips:['塔斯曼岛巡游和渡轮一样提前在官网订；下午 14:00 这班只在 12 月到 4 月有，签到 13:15，别迟到。','亚瑟港门票两天有效，但我们不会再回来，重点放在出海前的两个小时。','惠灵顿山和半岛的路弯多，今天是一路山路加海边公路。回程经过 Sorell，有 Coles、Woolworths 和加油站。']},
+  tips:['塔斯曼岛巡游提前在官网订上午 10:00 那班（全年都有，圣诞节除外），9:15 签到，别迟到：从住处开过去约 1 小时 20 分钟，7:45 出发留了余量。','Pinnacle Road 没有关门时间，只在天气不好（冰雪、大风、山火）时临时封路。下午出发上山前看一眼 City of Hobart 的 Pinnacle Road 路况页和山顶摄像头：封路或者山顶被云裹住，就改去住处附近的 Rosny Hill 观景台看日落。','下山是天黑后的山路，弯多，路上常有袋鼠、负鼠，慢慢开。','明天 06:45 就要出发去玛利亚岛：今晚回到住处约 22:00，行李提前收好，早点睡。','半岛的路弯多，今天一路山路加海边公路。路过 Sorell 有 Coles、Woolworths 和加油站。']},
 
  {id:'d0115', date:'2027-01-15', wd:'周五', city:'tri', night:'tri', chip:'玛利亚岛', tag:'玛利亚岛 · Triabunna', title:'玛利亚岛一日游',
   lede:'一早退房开到 Triabunna，坐 8:30 的渡轮上玛利亚岛。岛上没有车也没有商店：看 Darlington 的流放犯旧址、化石崖和彩绘崖，路上到处是不怕人的袋熊。16:15 坐船回来，在 Triabunna 加满油后入住。',
@@ -638,6 +638,10 @@ var COSTS = {
 
 /* ---------- 版本记录：最新的写在最前。旧版本是 v/<号>/index.html 里冻结的整页副本（tools/snapshot.mjs 生成） ---------- */
 var VERSIONS = [
+  {v:3, date:'2026-12-30', title:'1/14 改成上午巡游，傍晚惠灵顿山看日落', notes:[
+    '塔斯曼岛巡游改坐上午 10:00 那班（9:15 签到，约 13:00 回来），下午逛亚瑟港遗址。',
+    '傍晚到里奇蒙看石桥、吃晚饭，再开上惠灵顿山顶看 20:50 的日落，约 22:00 回到住处。',
+    '早上 7:45 从住处出发。']},
   {v:2, date:'2026-12-30', title:'1/18 开门就去薰衣草园；1/16 加蜜月湾和比舍诺', notes:[
     '1/18 去掉 Sheffield 壁画小镇，改成 9:00 开门就到 Bridestowe 薰衣草园，再回朗塞斯顿往西上摇篮山；Sheffield 只加油、吃午饭。这天开车约 400 km、将近 6 小时，到 Crayfish Creek 约 19:30。',
     '1/16 走完 Hazards 环线后在蜜月湾停一下，往北路过比舍诺看喷水洞、在 IGA 买晚饭，再到火焰湾。',
@@ -660,7 +664,7 @@ function stopsFor(d, oi){
   var all = (d.head||[]).concat(op ? op.stops : d.stops, tail), b = bookedHotel(d.city);
   return b ? all.map(function(s){ return s.kind==='stay' ? Object.assign({}, s, {en:b.n, ll:b.ll, q:b.q}) : s; }) : all;
 }
-function startPt(d){ if(!d.start) return null; return d.start===true ? Object.assign({n:'住处出发', base:true}, home(d.city)) : Object.assign({base:true}, d.start); }
+function startPt(d){ if(!d.start) return null; return d.start===true ? Object.assign({n:'住处出发', base:true}, home(d.city)) : d.start.ll ? Object.assign({base:true}, d.start) : Object.assign({n:'住处出发', base:true}, home(d.city), d.start); }
 function endPt(d){ if(!d.end) return null; return d.end.ll ? Object.assign({base:true}, d.end) : Object.assign({n:'回住处', base:true}, home(d.city), d.end); }
 // 一天里的每一段路：from → to；s 是这段到达的站（或终点），i 是站的序号或 'end'
 function legsFor(d, oi){
