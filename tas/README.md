@@ -152,7 +152,7 @@ Triabunna、Falmouth、朗塞斯顿三处是整租房，订单确认后才有门
 
 路线形状和开车时间来自 OpenStreetMap，由仓库的 `tools/fetch-routes.mjs` 生成（本地跑是 `node tools/fetch-routes.mjs tas/index.html`），写在 `tas/index.html` 里 `@geo-begin` 和 `@geo-end` 之间，**不要手改**。自驾段存的是 `[形状, 分钟]`。
 
-改了景点坐标或交通段之后，跑一次 **Actions → Update route shapes → Run workflow**（分支选 `main`），澳洲那页和这页一起更新。它会：
+改了景点坐标或交通段之后，跑一次 **Actions → Update route shapes → Run workflow**（分支选 `main`，page 默认就是 `tas/index.html`）。它会：
 
 1. 重新取形状；
 2. 提交到 `main`；
@@ -167,7 +167,7 @@ Triabunna、Falmouth、朗塞斯顿三处是整租房，订单确认后才有门
 
 小图和地图弹窗里的照片来自维基百科条目里的 Wikimedia Commons 图片，只用自由授权的。它们由仓库的 `tools/fetch-photos.mjs` 按每站的 `img` 挑选（本地跑是 `node tools/fetch-photos.mjs tas/index.html`），写在 `@photo-begin` 和 `@photo-end` 之间，**不要手改**。
 
-新加了地点或改了 `img` 之后，跑一次 **Actions → Update photos → Run workflow**（分支选 `main`），两页一起更新。
+新加了地点或改了 `img` 之后，跑一次 **Actions → Update photos → Run workflow**（分支选 `main`，page 默认就是 `tas/index.html`）。每次跑都会按 `img` 重新搜图，搜索结果会变，改完看一眼日志。
 
 某张图不满意，可以：
 

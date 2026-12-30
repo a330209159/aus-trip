@@ -1,12 +1,19 @@
 # Pick a photo for every place (from Wikipedia / Wikimedia Commons, freely licensed only)
-# and write it into the PHOTO block of both pages: index.html (the Australia trip) and
-# tas/index.html (Tasmania).
-# Run it from the Actions tab after adding places or changing their `img`; on main it also
-# redeploys the site. It runs by itself when the photo script changes on a claude/ branch.
+# and write it into the PHOTO block of index.html (the Australia trip) or tas/index.html
+# (Tasmania).
+# Run it from the Actions tab after adding places or changing their `img` and pick the
+# page (Tasmania by default); on main it also redeploys the site. It runs by itself, for
+# the Tasmania page, when the photo script changes on a claude/ branch.
 name: Update photos
 
 on:
   workflow_dispatch:
+    inputs:
+      page:
+        description: 'Which page (the Australia trip is over, so Tasmania is the default)'
+        type: choice
+        options: ['tas/index.html', 'index.html', 'both']
+        default: 'tas/index.html'
   push:
     branches: ['claude/**']
     paths: ['tools/fetch-photos.mjs', '.github/workflows/photos.yml']
@@ -31,8 +38,12 @@ jobs:
         id: fetch
         # One page failing shouldn't lose the other page's results: commit what we got,
         # then fail the job at the end.
+        env:
+          # runs started by a push (the script changed) only update the Tasmania page
+          PAGE: ${{ inputs.page || 'tas/index.html' }}
         run: |
-          for page in index.html tas/index.html; do
+          if [ "$PAGE" = both ]; then pages="index.html tas/index.html"; else pages="$PAGE"; fi
+          for page in $pages; do
             echo "::group::$page"
             if ! node tools/fetch-photos.mjs "$page"; then
               echo "::error::fetch-photos.mjs failed for $page"

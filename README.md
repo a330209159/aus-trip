@@ -6,7 +6,7 @@
 
 整个网页就是根目录的一个 `index.html`（样式和脚本都写在里面），没有构建步骤。地图用 [Leaflet](https://leafletjs.com) 加 OpenStreetMap 底图；景点和酒店按真实坐标放，公交、电车、渡轮和步行路线沿 OpenStreetMap 里的实际线路和道路画（见下面「路线形状」）。底图或地图组件加载不出来时，行程列表照常能用。
 
-另外，2027/1/13 – 1/19 的塔斯马尼亚自驾单独一页，在 `tas/` 目录：<https://a330209159.github.io/aus-trip/tas/>，说明见 [tas/README.md](tas/README.md)。它和这页共用发布流程、两个工作流和 `tools/` 里的脚本。
+另外，2027/1/13 – 1/19 的塔斯马尼亚自驾单独一页，在 `tas/` 目录：<https://a330209159.github.io/aus-trip/tas/>，说明见 [tas/README.md](tas/README.md)。它和这页共用发布流程、两个工作流和 `tools/` 里的脚本；工作流默认只更新塔州那页。
 
 ## 发布
 
@@ -138,7 +138,7 @@ var CARTO_KEY = '你的 key';
 
 地图上的路线形状来自 OpenStreetMap，由 `tools/fetch-routes.mjs` 生成，写在 `index.html` 里 `@geo-begin` 和 `@geo-end` 之间，**不要手改**。
 
-改了景点坐标、交通段，或者标了已订酒店之后，到仓库的 **Actions → Update route shapes → Run workflow**（分支选 `main`）跑一次。它会重新取形状（这页和塔州那页 `tas/index.html` 一起）、提交到 `main`，再自动重新发布网页，几分钟后生效。本地跑是 `node tools/fetch-routes.mjs`，后面可以跟网页路径，比如 `tas/index.html`。自驾 / 打车段在 `GEO` 里存成 `[形状, 开车分钟]`，这页只用形状。不跑也没关系：取不到形状的段会按直线画，其他功能不受影响。
+改了景点坐标、交通段，或者标了已订酒店之后，到仓库的 **Actions → Update route shapes → Run workflow**（分支选 `main`）跑一次。**page 要选 `index.html`**（默认是塔州那页 `tas/index.html`，选 `both` 两页都更新）。它会重新取形状、提交到 `main`，再自动重新发布网页，几分钟后生效。本地跑是 `node tools/fetch-routes.mjs`，后面可以跟网页路径，比如 `tas/index.html`。自驾 / 打车段在 `GEO` 里存成 `[形状, 开车分钟]`，这页只用形状。不跑也没关系：取不到形状的段会按直线画，其他功能不受影响。
 
 ### 地点照片（`PHOTO`）
 
@@ -148,7 +148,7 @@ var CARTO_KEY = '你的 key';
 - 作者和授权写在地图弹窗的照片下面，点开是 Commons 上的图片页。
 - 图片直接从 Wikimedia 的图片服务器加载，只取 320 px 宽的缩略图；加载不了（比如网络限制）就显示灰色占位图标，不影响其他功能。
 
-新加了地点或改了 `img` 之后，到 **Actions → Update photos → Run workflow**（分支选 `main`）跑一次，它会把这页和塔州那页一起更新、提交到 `main` 并自动重新发布网页。某张图不满意，可以：
+新加了地点或改了 `img` 之后，到 **Actions → Update photos → Run workflow**（分支选 `main`）跑一次，**page 同样选 `index.html`**，它会提交到 `main` 并自动重新发布网页。每次跑都会按 `img` 重新搜图，Commons 上的搜索结果会变，以前选好的图可能被换掉，改完看一眼日志。某张图不满意，可以：
 
 - 换一个更具体的条目名（比如用海滩条目代替所在城镇的条目）；
 - 写 `'search:关键词'` 在 Commons 搜图，用第一张合适的。加 `intitle:` 只搜文件名，比如 `'search:intitle:"Royal Arcade" Melbourne'`；
