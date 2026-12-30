@@ -432,8 +432,8 @@ var REGION = {
 /* ---------- 住处：都选好了（st 是预订状态，明天一起订）；分房睡，母子一间、我一间，每人有自己的床位 ---------- */
 var HOTELS = {
   h12:[
-    {n:'Lutana 民宿', s:'Lutana', area:'Lutana · 霍巴特北边（位置是估的）', ll:STN.lutana, tags:['1/12 一晚','A$73','我一个人','二选一'], note:'霍巴特北边、德文特河西岸的住宅区。第二天坐公交或打车进城。', q:'Lutana TAS 7009'},
-    {n:'Kingston Beach 民宿', s:'Kingston Beach', area:'Kingston Beach · 霍巴特南边（位置是估的）', ll:STN.kingston, tags:['1/12 一晚','A$85','我一个人','二选一'], note:'霍巴特南边的海滩小镇，早上可以在海边走走。第二天坐公交或打车进城。', q:'Kingston Beach TAS 7050'}
+    {n:'Lutana 民宿', s:'Lutana', area:'Lutana · 霍巴特北边（位置是估的）', ll:[-42.83885,147.31040], tags:['1/12 一晚','A$73','我一个人','二选一'], note:'霍巴特北边、德文特河西岸的住宅区。第二天坐公交或打车进城。', q:'Lutana TAS 7009'},
+    {n:'Kingston Beach 民宿', s:'Kingston Beach', area:'Kingston Beach · 霍巴特南边（位置是估的）', ll:[-42.98066,147.32425], tags:['1/12 一晚','A$85','我一个人','二选一'], note:'霍巴特南边的海滩小镇，早上可以在海边走走。第二天坐公交或打车进城。', q:'Kingston Beach TAS 7050'}
   ],
   hob:[
     {n:'Discovery Parks – Mornington Hobart', s:'Discovery Parks', booked:true, st:'待订', area:'346 Cambridge Rd, Mornington', ll:CITY.hob.base, tags:['住 1/13–14 两晚','A$329 Agoda 不可退','A$426 Booking 免费取消','两卧小屋'], note:'两卧小屋：主卧一张大双人床，母子睡；次卧是双层床，我睡下铺。Agoda（A$329，不可退）还是 Booking（A$426，免费取消）还没定，费用按 A$329 算。在霍巴特东岸，离机场约 15 分钟、市中心约 10 分钟。免费停车；入住 14:00 起，退房 10:00。', q:'Discovery Parks Mornington Hobart', link:{u:'https://www.booking.com/hotel/au/discovery-holiday-parks-mornington-hobart.zh-cn.html?checkin=2027-01-13&checkout=2027-01-15&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
@@ -525,8 +525,8 @@ var DAYS = [
     {n:'Salamanca', en:'Salamanca Place', ll:STN.salamanca, t:'上午', note:'民宿退房后坐公交或打车进城。一排 19 世纪的砂岩老仓库，现在是咖啡馆、画廊和小店（周六的大集市这天没有）。行李不多就背着逛。', q:'Salamanca Place Hobart', img:['Salamanca Place','Hobart']},
     {n:'Battery Point · Arthur Circus', en:'Battery Point', ll:STN.arthurCircus, mode:'walk', note:'从 Salamanca 后面的 Kelly’s Steps 爬上去就是 Battery Point：老街、殖民时期的小房子，Arthur Circus 是一圈围着小草地的老屋。', q:'Arthur Circus Battery Point', img:['Battery Point, Tasmania','Hobart']},
     {n:'海边码头 · 午饭', en:'Constitution Dock', ll:STN.condock, mode:'walk', note:'沿海边走到 Constitution Dock 和 Elizabeth St Pier 一带，看渔船和游艇，午饭在码头边吃炸鱼薯条。', q:'Constitution Dock Hobart', img:['Constitution Dock','Hobart']},
-    {n:'霍巴特机场', en:'Hobart Airport · SkyBus', ll:STN.hba, t:'约 13:30', tx:[{mode:'bus', line:'SkyBus', dir:'去机场', on:'市区', off:'霍巴特机场', a:STN.condock, b:STN.hba, time:'约 30 分钟', note:'Hobart Express 机场大巴，单程 A$22，网上、App 或上车刷卡买；市区上车点和班次看官网。也可以直接打车 / Uber 到 Apex 门店。'}], note:'到了机场打电话（订单上的号码）叫 Apex 的免费接驳车，在航站楼外的接驳车等候区等。', q:'Hobart Airport'},
-    {n:'Apex 取车', en:'Apex Car Rentals · 66 Kennedy Dr, Cambridge', ll:STN.hbaApex, t:'约 14:15', tx:[{mode:'bus', line:'Apex 接驳车', dir:'去门店', on:'霍巴特机场', off:'Apex 门店', a:STN.hba, b:STN.hbaApex, time:'几分钟', note:'免费，打电话叫车。'}], note:'门店在机场外的 Cambridge（Unit C3/66 Kennedy Drive）。Toyota Corolla 级自动挡，柜台买 0 免赔保险，无限里程，朗塞斯顿还车不加钱；押金大概率 A$0，取车时问清楚。开走前绕车拍一圈照片。取完车就用车牌在网上买国家公园车辆通票（A$98.35）。', q:'Apex Car Rentals Hobart 66 Kennedy Drive Cambridge'},
+    {n:'霍巴特机场', en:'Hobart Airport · SkyBus', ll:STN.hba, t:'约 13:30', tx:[{mode:'bus', ml:'机场大巴', line:'SkyBus', dir:'去机场', on:'市区', off:'霍巴特机场', a:STN.condock, b:STN.hba, time:'约 30 分钟', note:'Hobart Express 机场大巴，单程 A$22，网上、App 或上车刷卡买；市区上车点和班次看官网。也可以直接打车 / Uber 到 Apex 门店。'}], note:'到了机场打电话（订单上的号码）叫 Apex 的免费接驳车，在航站楼外的接驳车等候区等。', q:'Hobart Airport'},
+    {n:'Apex 取车', en:'Apex Car Rentals · 66 Kennedy Dr, Cambridge', ll:STN.hbaApex, t:'约 14:15', tx:[{mode:'bus', ml:'接驳车', line:'Apex', dir:'去门店', on:'霍巴特机场', off:'Apex 门店', a:STN.hba, b:STN.hbaApex, time:'几分钟', note:'免费，打电话叫车。'}], note:'门店在机场外的 Cambridge（Unit C3/66 Kennedy Drive）。Toyota Corolla 级自动挡，柜台买 0 免赔保险，无限里程，朗塞斯顿还车不加钱；押金大概率 A$0，取车时问清楚。开走前绕车拍一圈照片。取完车就用车牌在网上买国家公园车辆通票（A$98.35）。', q:'Apex Car Rentals Hobart 66 Kennedy Drive Cambridge'},
     {n:'入住 · Discovery Parks', en:'Mornington', ll:CITY.hob.base, t:'约 14:45', mode:'car', note:'先入住、放行李（14:00 起可以入住）。', q:'Discovery Parks Mornington Hobart'},
     {n:'（可选）Rosny Park 超市', en:'Woolworths · Eastlands, Rosny Park', ll:STN.rosnyShop, opt:true, mode:'car', t:'开到 22:00', note:'Eastlands 购物中心里的 Woolworths 和 Coles 都开到 22:00，买早饭、水和明天路上吃的。从住处开过去约 5 分钟。', q:'Woolworths Rosny Park 26 Bligh St'},
     {n:'霍巴特机场 · 接机', en:'Hobart Airport · 到达', ll:STN.hba, t:'晚上', mode:'car', note:'母子俩晚上到（航班还没订，订好把时间写上）。车停航站楼前的短时停车场，到达口接人。', q:'Hobart Airport'}
@@ -608,21 +608,21 @@ var DAYS = [
   tips:['路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约，在游客中心现场买。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
 
  {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'母子从朗塞斯顿飞墨尔本，我飞回黄金海岸。', chip:'The Nut → 还车飞回', tag:'Stanley → 朗塞斯顿机场', title:'一早走 The Nut，中午前开回朗塞斯顿还车，飞回',
-  lede:'13:00 前要在朗塞斯顿机场还车，所以早点出发：开 25 分钟到 Stanley，走上 The Nut 绕山顶一圈，看两边的海和小镇，下山在 Church St 走走。09:40 出发，开约 2 小时 45 分钟到机场旁边加满油，到 Apex 还车，坐接驳车去航站楼。母子坐 17:25 的捷星飞墨尔本，我飞回黄金海岸。',
+  lede:'13:00 前要在朗塞斯顿机场还车，所以早点出发：开 25 分钟到 Stanley，走上 The Nut 绕山顶一圈，看两边的海和小镇，下山在 Church St 走走。09:30 出发，开约 2 小时 50 分钟到机场旁边加满油，到 Apex 还车，坐接驳车去航站楼。母子坐 17:25 的捷星飞墨尔本，我飞回黄金海岸。',
   start:{n:'Crayfish Creek 出发', en:'退房', ll:CITY.sty.base, t:'07:30', booked:true},
   stops:[
-    {n:'The Nut 缆车站', en:'The Nut Chairlift · 山脚', ll:STN.nutBase, t:'约 07:55', mode:'car', note:'车停山脚。缆车一般 9:30 前后才开，今天赶时间，走旁边的 Nut Access Track 上去，很陡，约 15–20 分钟。', q:'The Nut Chairlift Stanley', img:'The Nut (Tasmania)'},
+    {n:'The Nut 缆车站', en:'The Nut Chairlift · 山脚', ll:STN.nutBase, t:'约 07:50', mode:'car', note:'车停山脚。缆车一般 9:30 前后才开，今天赶时间，走旁边的 Nut Access Track 上去，很陡，约 15–20 分钟。', q:'The Nut Chairlift Stanley', img:'The Nut (Tasmania)'},
     {n:'Rocky Cape 观景点', en:'Pinmatik / Rocky Cape Lookout', ll:STN.pinmatik, mode:'walk', note:'山顶是一片平台，沿 The Nut Summit Circuit（约 2 km）绕一圈，先往东看海岸线。', q:'The Nut State Reserve Stanley', img:['search:The Nut Stanley Tasmania summit','The Nut (Tasmania)']},
     {n:'渔港观景点', en:"Fisherman's Wharf Lookout", ll:STN.fishLk, mode:'walk', note:'往南看 Stanley 渔港和小镇的屋顶。', q:'The Nut Stanley', img:['File:Port stanley tasmania.jpg','Stanley, Tasmania']},
-    {n:'Highfield 观景点', en:'Highfield Lookout', ll:STN.highfieldLk, mode:'walk', t:'约 08:55', note:'山顶西北边，看 Godfreys Beach 和远处的 Highfield 庄园。看完下山。', q:'The Nut Stanley', img:['File:Highfield House, Stanley (6279727441).jpg','Stanley, Tasmania']},
-    {n:'Stanley 小镇', en:'Church St', ll:STN.churchSt, mode:'walk', t:'约 09:10', note:'Church St 一条街的老房子、咖啡馆和小店，买杯咖啡和路上吃的。09:40 回到车上出发。', q:'Church Street Stanley Tasmania', img:'Stanley, Tasmania'},
-    {n:'加油 · 机场旁', en:'United · 1 Translink Ave', ll:STN.fuelLst, kind:'fuel', t:'约 12:25', mode:'car', note:'从 Stanley 开过来约 2 小时 45 分钟，大部分是 Bass Hwy，路况好。还车前在这里加满，离 Apex 几分钟。', q:'United Translink Avenue Western Junction'},
-    {n:'Apex 还车', en:'Apex Car Rentals · Evandale Rd, Western Junction', ll:STN.lstApex, t:'约 12:40 · 13:00 前', mode:'car', note:'门店在机场外的 Evandale Rd 上（位置是估的，地址以订单为准）。还车前把车里垃圾清掉，绕车拍一圈照片，再让店员用接驳车送到航站楼。', q:'Apex Car Rentals Launceston Airport'}
+    {n:'Highfield 观景点', en:'Highfield Lookout', ll:STN.highfieldLk, mode:'walk', t:'约 08:50', note:'山顶西北边，看 Godfreys Beach 和远处的 Highfield 庄园。看完下山。', q:'The Nut Stanley', img:['File:Highfield House, Stanley (6279727441).jpg','Stanley, Tasmania']},
+    {n:'Stanley 小镇', en:'Church St', ll:STN.churchSt, mode:'walk', t:'约 09:05', note:'Church St 一条街的老房子、咖啡馆和小店，买杯咖啡和路上吃的。09:30 回到车上出发。', q:'Church Street Stanley Tasmania', img:'Stanley, Tasmania'},
+    {n:'加油 · 机场旁', en:'United · 1 Translink Ave', ll:STN.fuelLst, kind:'fuel', t:'约 12:20', mode:'car', note:'从 Stanley 开过来约 2 小时 50 分钟，大部分是 Bass Hwy，路况好。还车前在这里加满，离 Apex 几分钟。', q:'United Translink Avenue Western Junction'},
+    {n:'Apex 还车', en:'Apex Car Rentals · Evandale Rd, Western Junction', ll:STN.lstApex, t:'约 12:35 · 13:00 前', mode:'car', note:'门店在机场外的 Evandale Rd 上（位置是估的，地址以订单为准）。还车前把车里垃圾清掉，绕车拍一圈照片，再让店员用接驳车送到航站楼。', q:'Apex Car Rentals Launceston Airport'}
   ],
-  end:{n:'朗塞斯顿机场', en:'Launceston Airport', ll:STN.lst, t:'约 13:00', tx:[{mode:'bus', line:'Apex 接驳车', dir:'去航站楼', on:'Apex 门店', off:'航站楼', a:STN.lstApex, b:STN.lst, time:'几分钟', note:'免费，还完车店员送过去。'}], q:'Launceston Airport', img:'Launceston Airport'},
+  end:{n:'朗塞斯顿机场', en:'Launceston Airport', ll:STN.lst, t:'约 12:50', tx:[{mode:'bus', ml:'接驳车', line:'Apex', dir:'去航站楼', on:'Apex 门店', off:'航站楼', a:STN.lstApex, b:STN.lst, time:'几分钟', note:'免费，还完车店员送过去。'}], q:'Launceston Airport', img:'Launceston Airport'},
   after:[{who:'母子', code:'捷星 17:25', dep:'朗塞斯顿 LST', arr:'墨尔本 MEL', note:'还没订（明天第 5 步）。还车后要在机场等 4 个多小时，午饭在机场吃。'},{who:'我', code:'待订', dep:'朗塞斯顿 LST', arr:'黄金海岸 OOL', note:'航班还没订（明天第 5 步）。'}],
   gm:{mode:'driving', list:['start',0,5,6]},
-  tips:['今天的关键是 13:00 前还车：Stanley 09:40 一定要出发。来不及就少走一段山顶环线。','违章罚款（超速、停车）会寄给租车公司再转过来，3 个人平摊。塔州测速摄像头不少，按限速开。']}
+  tips:['今天的关键是 13:00 前还车：Stanley 09:30 一定要出发，路上留了约 25 分钟余量。来不及就少走一段山顶环线。','违章罚款（超速、停车）会寄给租车公司再转过来，3 个人平摊。塔州测速摄像头不少，按限速开。']}
 ];
 
 /* ---------- 总览：交通、费用 ---------- */
@@ -699,7 +699,7 @@ var VERSIONS = [
   {v:5, date:'2026-12-30', title:'定版：我 1/12 先到，Apex 租车，住宿和价格全部更新', notes:[
     '新加 1/12：我一个人晚上先到霍巴特，住一晚民宿（Lutana A$73 或 Kingston Beach A$85，未定）。',
     '1/13 我白天逛霍巴特，下午坐 SkyBus 到机场、坐接驳车去 Apex 取车，晚上接母子俩。',
-    '租车改成 Apex：A$1,112，1/19 13:00 前在朗塞斯顿机场还；1/19 改成一早走 The Nut、09:40 出发。母子 17:25 捷星飞墨尔本，我飞回黄金海岸。',
+    '租车改成 Apex：A$1,112，1/19 13:00 前在朗塞斯顿机场还；1/19 改成一早走 The Nut、09:30 从 Stanley 出发。母子 17:25 捷星飞墨尔本，我飞回黄金海岸。',
     '住宿定版（分房睡）：Mornington 两卧小屋、Triabunna Tandara Motor Inn、Beaumaris The Surfside（1/16 从 Falmouth 改到这里）、朗塞斯顿 Hygge、Crayfish Creek 三卧小屋，6 晚 A$1,264，每人 A$632。',
     '门票和费用按最新价格；新加「明天一起订」清单，标出待订、未定、到时候买；去掉看小企鹅。']},
   {v:4, date:'2026-12-30', title:'薰衣草园挪到 1/17 顺路去', notes:[
@@ -1099,13 +1099,13 @@ function addBadge(g, pts, dim){
   if(scene.marks.some(function(m){ return m.badge===txt && Math.abs(m.ll[0]-ll[0])<0.002 && Math.abs(m.ll[1]-ll[1])<0.002; })) return;
   var w=Math.round(12+txt.length*7.2);
   var mk=LF.marker(ll, {icon:LF.divIcon({className:'lnbm'+(dim?' opt':''), html:'<span class="ln '+g.mode+'">'+esc(txt)+'</span>', iconSize:[w,20]}), zIndexOffset:280, riseOnHover:true});
-  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', txt+' '+TXMODE[g.mode]); });
+  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', txt+' '+(g.ml||TXMODE[g.mode])); });
   mk.addTo(scene.group);
   var m={mk:mk, ll:ll, r:w/2, badge:txt}; scene.marks.push(m);
   onActivate(mk, function(){ openPop(segPop(g), ll, 10); markSel(m); S.sel={type:'t'}; });
 }
 function segPop(g){
-  return {n:(g.line?g.line+' ':'')+TXMODE[g.mode]+(g.dir?' · '+g.dir:''), en:(g.on||g.off)?(g.on||'')+' → '+(g.off||''):'',
+  return {n:(g.line?g.line+' ':'')+(g.ml||TXMODE[g.mode])+(g.dir?' · '+g.dir:''), en:(g.on||g.off)?(g.on||'')+' → '+(g.off||''):'',
     note:[g.time, g.freq, g.note].filter(Boolean).join('；'), links:'<a class="lk" href="'+gmGo(g.A, g.B, g.mode)+'" target="_blank" rel="noopener">实时查询</a>'};
 }
 // 标签是挂在锚点上的零尺寸 marker，位置由 placeLabels 避让后再定
@@ -1374,7 +1374,7 @@ function txHtml(leg){
     if(g.mode==='car') return '<div class="txr"><span class="ln car">自驾</span><span class="tn">'+esc([driveText(segKm(g), segMin(g)), g.note].filter(Boolean).join(' · '))+'</span></div>';
     var info=[g.time, g.freq].filter(Boolean).join(' · ');
     return '<div class="txr"><span class="ln '+g.mode+'">'+esc(g.line||TXMODE[g.mode])+'</span>'+
-      '<span class="tk">'+esc(TXMODE[g.mode]+(g.dir?' · '+g.dir:''))+'</span>'+
+      '<span class="tk">'+esc((g.ml||TXMODE[g.mode])+(g.dir?' · '+g.dir:''))+'</span>'+
       (g.on||g.off ? '<span class="tw">'+esc((g.on||'')+' → '+(g.off||''))+'</span>' : '')+
       (info ? '<span class="tm">'+esc(info)+'</span>' : '')+
       (g.note ? '<span class="tn">'+esc(g.note)+'</span>' : '')+'</div>';
