@@ -10,6 +10,13 @@ const html = fs.readFileSync('tas/index.html', 'utf8');
 const { segs } = readPage(html);
 const extra = JSON.parse(process.env.EXTRA || '[]');   // [[label, [[lat,lng],...]], ...] alternatives to test
 const ONLY = process.env.ONLY === '1';
+// "A10@-41.20" in EXTRA = the point on the A10 nearest that latitude
+if (/A10@/.test(process.env.EXTRA || '')) {
+  const o = await overpass('[out:json][timeout:60];way["ref"="A10"](-41.45,145.5,-41.0,145.9);out geom;');
+  const pts = ((o && o.elements) || []).flatMap(w => (w.geometry || []).map(g => [g.lat, g.lon]));
+  console.log('A10 points', pts.length);
+  for (const job of extra) job[1] = job[1].map(p => typeof p === 'string' ? (() => { const lat = +p.split('@')[1]; const best = pts.reduce((a, b) => Math.abs(b[0] - lat) < Math.abs(a[0] - lat) ? b : a); console.log('  ' + p + ' -> ' + best.join(',')); return best; })() : p);
+}
 const jobs = ONLY ? extra : [...segs].filter(([, { g }]) => g.mode === 'car').map(([k, { g, day }]) => [day + ' ' + k.slice(0, 60), [g.A, ...(g.via || []), g.B]]).concat(extra);
 for (const [label, pts] of jobs) {
   const coords = pts.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
