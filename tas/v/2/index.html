@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="zh-CN" data-snapshot="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>塔州自驾行程地图 · 旧版本 v2</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+/* Layout: date rail pinned on top; wide screens keep the map pinned on the left while the day's itinerary scrolls on the right; phones stack map over itinerary.
+   The map is Leaflet (loaded at runtime from a CDN) on OpenStreetMap tiles (CARTO if a key is set); its stylesheet is inserted before this one so the rules below win. */
+:root{
+  --bg:#EDF1F3; --surface:#FFFFFF; --ink:#16232B; --muted:#5B6B75; --line:#D3DDE2; --soft:#E4EBEF;
+  --land:#F7F6F2; --sea:#CADCE4; --coast:#9AB5C1; --sea-ink:#477A8E; --grid:rgba(22,35,43,.075); --halo:rgba(247,246,242,.92);
+  --syd:#1E5EA8; --hob:#1E5EA8; --tri:#0B7A78; --fal:#C0501E; --lst:#7347AE; --sty:#2E7A52; --air:#3B4A53;
+  --walk:#46535B; --l-train:#C2571A; --l-metro:#0B7A78; --l-tram:#2F8A3A; --l-lrt:#C0263B; --l-bus:#1D63A6; --l-ferry:#0A7EA3; --l-car:#7A6450;
+  --warn-bg:#FFF1CC; --warn-line:#E3BE5C;
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rail:64px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1519; --surface:#162027; --ink:#E2E9EC; --muted:#93A4AD; --line:#2A3941; --soft:#1C2930;
+    --land:#18232A; --sea:#0C1D25; --coast:#2D4C5A; --sea-ink:#7BB0C3; --grid:rgba(226,233,236,.06); --halo:rgba(24,35,42,.9);
+    --syd:#74ABEE; --hob:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
+    --walk:#D3DDE2; --l-train:#F28C4E; --l-metro:#37B9B4; --l-tram:#6BCB77; --l-lrt:#F2667A; --l-bus:#64A2EC; --l-ferry:#4CC6E6; --l-car:#C9B49C;
+    --warn-bg:#3A3016; --warn-line:#7A6426;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1519; --surface:#162027; --ink:#E2E9EC; --muted:#93A4AD; --line:#2A3941; --soft:#1C2930;
+  --land:#18232A; --sea:#0C1D25; --coast:#2D4C5A; --sea-ink:#7BB0C3; --grid:rgba(226,233,236,.06); --halo:rgba(24,35,42,.9);
+  --syd:#74ABEE; --hob:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
+  --walk:#D3DDE2; --l-train:#F28C4E; --l-metro:#37B9B4; --l-tram:#6BCB77; --l-lrt:#F2667A; --l-bus:#64A2EC; --l-ferry:#4CC6E6; --l-car:#C9B49C;
+  --warn-bg:#3A3016; --warn-line:#7A6426;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--syd);outline-offset:2px;border-radius:6px}
+
+.wrap{padding-inline:16px;max-width:1440px;margin-inline:auto}
+.masthead{padding-block:18px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.masthead h1{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,4.6vw,30px);line-height:1.2;margin:0;letter-spacing:.02em;text-wrap:balance}
+.masthead .route{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+.masthead .route b{font-weight:500;color:var(--ink)}
+.masthead .route i{font-style:normal;color:var(--muted)}
+.tripbtn{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin-left:4px;cursor:pointer;white-space:nowrap}
+.tripbtn:hover{border-color:var(--muted)}
+.tripbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* 版本：标题右边的小按钮，点开是版本列表 */
+.ver{position:relative;margin-left:auto;align-self:center}
+.ver>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:12.5px;white-space:nowrap;user-select:none}
+.ver>summary::-webkit-details-marker{display:none}
+.ver>summary b{font-family:var(--f-mono);font-weight:600}
+.ver>summary span{color:var(--muted)}
+.ver>summary::after{content:'';width:6px;height:6px;margin-left:1px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg)}
+.ver[open]>summary::after{transform:translateY(1px) rotate(225deg)}
+.ver>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ver.old>summary{background:var(--warn-bg);border-color:var(--warn-line)}
+.vpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(360px, calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:10px 12px 8px}
+.vpop h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:500}
+.vpop ol{list-style:none;margin:0;padding:0}
+.vpop li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.vpop li:first-child{border-top:0}
+.vpop .vn{font-family:var(--f-mono);font-weight:600;font-size:13px}
+.vpop .vt{font-size:13px;line-height:1.45;min-width:0}
+.vpop .vt small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:11.5px}
+.vpop .va{font-size:12.5px;white-space:nowrap}
+.vpop .va a{color:var(--ink)}
+.vpop .va .cur{color:var(--muted)}
+.vpop p{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+@media (min-width: 600px){ .ver{order:3} }
+/* 总览页底部的版本记录 */
+.vlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.vlist li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.vlist .vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vlist .vh b{font-family:var(--f-mono);font-weight:600}
+.vlist .vh .d{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.vlist .vh .tt{font-weight:500;flex:1 1 200px;min-width:0}
+.vlist .vh a,.vlist .vh .cur{font-size:13px;white-space:nowrap}
+.vlist .vh a{color:var(--ink)}
+.vlist .vh .cur{color:var(--muted)}
+.vlist ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.vlist ul li{background:none;border:0;padding:0;border-radius:0}
+
+/* date rail */
+.railbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:9px;scroll-padding-inline:16px}
+.rail::-webkit-scrollbar{display:none}
+.chip{flex:none;display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:5px;row-gap:0;min-width:66px;padding:5px 10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;position:relative;line-height:1.25}
+.chip::before{content:"";position:absolute;left:9px;right:9px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--c,var(--muted))}
+.chip .md{font-family:var(--f-mono);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.chip .wd{font-size:12px;color:var(--muted)}
+.chip .ct{grid-column:1 / -1;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.chip.ov{grid-template-columns:auto;align-content:center}
+.chip.ov .md{font-family:var(--f-body);font-weight:700;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"] .wd,.chip[aria-pressed="true"] .ct{color:var(--bg);opacity:.8}
+.chip .today{position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--c,var(--syd));box-shadow:0 0 0 2px var(--surface)}
+.chip.sep{margin-left:8px}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-block:14px 40px}
+.map{position:relative;isolation:isolate;scroll-margin-top:calc(var(--rail) + 8px);height:min(58svh,540px);min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--land);touch-action:none;user-select:none;-webkit-user-select:none}
+.lmap{position:absolute;inset:0}
+.map:not(.ready) .tools,.map:not(.ready) .mapnote{display:none}
+.map.nomap{height:auto;min-height:0;touch-action:auto;user-select:auto;-webkit-user-select:auto}
+.map.nomap .lmap{display:none}
+.mapmsg{position:absolute;inset:0;z-index:500;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:14px 16px;text-align:center;font-size:13px;color:var(--muted)}
+.mapmsg p{margin:0;max-width:44ch}
+.map.nomap .mapmsg{position:static;justify-content:flex-start;text-align:left}
+.tools{position:absolute;z-index:500;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-size:13px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tgroup{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tgroup .tbtn{border:0;border-radius:0;box-shadow:none;font-family:var(--f-mono);font-size:17px;width:34px;padding:0}
+.tgroup .tbtn+.tbtn{border-top:1px solid var(--line)}
+.mapnote{position:absolute;z-index:500;pointer-events:none;left:10px;top:10px;max-width:calc(100% - 140px);font-size:11.5px;line-height:1.4;color:var(--muted);background:var(--halo);padding:4px 8px;border-radius:7px}
+.mapnote .tw{display:none}
+.mapnote.warn .tw{display:block;margin-top:3px;padding-top:3px;border-top:1px solid var(--line);color:var(--ink)}
+/* Leaflet 外观跟随页面主题 */
+.lmap.leaflet-container{background:var(--land);font-family:var(--f-body);font-size:13px;line-height:1.5}
+/* OSM 瓦片：浅色时略降饱和度，让路线更显眼；深色时反色调暗 */
+.lmap.tiles-osm .leaflet-tile-pane{filter:saturate(.7)}
+.lmap.tiles-osm.tiles-dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.55)}
+.lmap .leaflet-control-attribution{background:var(--halo);color:var(--muted);font-size:10.5px;line-height:1.5;padding:1px 6px;border-top-left-radius:6px}
+.lmap .leaflet-control-attribution a{color:var(--ink);text-decoration:none}
+.lmap .leaflet-control-scale{margin:0 0 8px 10px}
+.lmap .leaflet-control-scale-line{background:var(--halo);border-color:var(--ink);color:var(--ink);font:500 10.5px/1.5 var(--f-mono)}
+.lmap .leaflet-popup-content-wrapper{background:var(--surface);color:var(--ink);border-radius:12px;padding:0;box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(10,20,26,.22)}
+.lmap .leaflet-popup-tip{background:var(--surface);box-shadow:none}
+.lmap .leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.5}
+.lmap a.leaflet-popup-close-button{top:4px;right:4px;width:26px;height:26px;font:18px/26px var(--f-body);color:var(--muted)}
+.pop h4{margin:0 22px 2px 0;font-size:14.5px;line-height:1.35}
+.pop .pim{margin:-10px -12px 9px;height:128px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--soft)}
+.pop .pim img{display:block;width:100%;height:100%;object-fit:cover}
+.pop .pim + h4{margin-right:0}
+.pop .pcr{margin-top:7px;font-size:11px;line-height:1.4;color:var(--muted)}
+.lmap .pop .pcr a{color:var(--muted);text-decoration:none}
+.lmap a.leaflet-popup-close-button{background:var(--halo);border-radius:7px}
+.pop .en{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.lmap .pop p{margin:6px 0 8px;color:var(--ink)}
+.pop .links{display:flex;flex-wrap:wrap;gap:6px}
+.lmap .pop .lk{color:var(--ink)}
+/* 路线（Leaflet 的 SVG 路径，className 带过来） */
+.ctx{fill:var(--muted);fill-opacity:.4}
+.rt{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--lc2,var(--muted))}
+/* 步行：灰色圆点线；坐车：实线，颜色和线路号标签一致 */
+.rt.md-walk{--lc2:var(--walk)} .rt.md-train{--lc2:var(--l-train)} .rt.md-metro{--lc2:var(--l-metro)} .rt.md-tram{--lc2:var(--l-tram)}
+.rt.md-lrt{--lc2:var(--l-lrt)} .rt.md-bus{--lc2:var(--l-bus)} .rt.md-ferry{--lc2:var(--l-ferry)} .rt.md-taxi,.rt.md-car,.rt.md-tour{--lc2:var(--l-car)}
+.rt.m-walk{stroke-width:3.6;stroke-dasharray:.1 6.5}
+.rt.m-transit{stroke-width:4.5}
+.rt.m-ferry{stroke-width:4;stroke-dasharray:10 6}
+.rt.m-tour{stroke-width:3.2;stroke-dasharray:14 5 3 5}
+.rt.m-car{stroke-width:4}
+.rt.m-flight{stroke-width:2;stroke-dasharray:9 6;stroke:var(--air)}
+.rt.opt{opacity:.45}
+/* 点标记（divIcon；尺寸由 iconSize 决定，里面的元素铺满） */
+.mk{cursor:pointer}
+.mk.hob{--c:var(--hob)} .mk.tri{--c:var(--tri)} .mk.fal{--c:var(--fal)} .mk.lst{--c:var(--lst)} .mk.sty{--c:var(--sty)}
+.mk .ring{position:absolute;inset:-6px;border:2px solid var(--ink);border-radius:50%;opacity:0;pointer-events:none}
+.mk.sel .ring{opacity:1}
+.mk .dot{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--c);border:2px solid var(--surface);color:var(--surface);font:600 11px/1 var(--f-mono);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mk.opt .dot{background:var(--surface);color:var(--c);border-color:var(--c)}
+.mk.stay .dot,.mk.air .dot,.mk.fuel .dot{font:700 11.5px/1 var(--f-body)}
+.mk.city .dot{border-width:3px;font-size:12px}
+.mk.sight .dot{background:var(--surface);border:3px solid var(--c)}
+.mk .box{display:block;width:100%;height:100%;border-radius:5px;background:var(--ink);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mk .box svg{display:block;width:100%;height:100%;fill:none;stroke:var(--surface);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mk.htl .ring{border-radius:10px}
+.mk.htl.area .box{background:var(--surface);border:1.5px dashed var(--ink)}
+.mk.htl.area .box svg{stroke:var(--ink)}
+.mk.base .box{background:var(--surface);border:1.6px solid var(--muted)}
+.mk.base .box svg{stroke:var(--muted)}
+.mk.base .ring{border-radius:9px}
+.mk.htl.booked .box{background:var(--c);border-width:2.5px;box-shadow:0 0 0 2px var(--c),0 2px 8px rgba(0,0,0,.35)}
+.mk.htl.booked .ring{inset:-7px;border-radius:12px}
+.mk.htl.booked .ck{position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--surface);border:1.5px solid var(--surface);font:700 10px/13px var(--f-body);text-align:center}
+/* 标签：零尺寸锚点里的文字，位置由脚本避让后决定 */
+.lbm .lb{position:absolute;left:0;top:0;padding:0 2px;white-space:nowrap;font:500 12px/16px var(--f-body);color:var(--ink);visibility:hidden;text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo),0 0 6px var(--halo)}
+.lbm .lb.h{font-size:11.5px;font-weight:400}
+.lbm .lb.c{font-size:13.5px;font-weight:700;line-height:18px}
+.lbm .lb.f{font:500 10.5px/14px var(--f-mono);color:var(--muted)}
+.lbm .lb.dim{color:var(--muted);font-weight:400}
+.lbm .lb.bk{font-weight:700;color:var(--c)}
+.lbm .lb.s{font-weight:600;color:var(--c)}
+/* 交通：线路号标签（列表和地图共用），颜色按交通方式 */
+.ln{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:5px;font:600 11.5px/1 var(--f-mono);color:#fff;background:var(--lc,#4B5563);white-space:nowrap}
+.ln.train{--lc:#C2571A} .ln.metro{--lc:#0B7A78} .ln.tram{--lc:#2F8A3A} .ln.lrt{--lc:#C0263B} .ln.bus{--lc:#1D63A6} .ln.ferry{--lc:#0A7EA3} .ln.taxi,.ln.car,.ln.tour{--lc:#6E5A47}
+.ln.walk{background:transparent;color:var(--walk);border:1.5px dashed var(--walk);font:500 11.5px/1 var(--f-body)}
+.lnbm{cursor:pointer}
+.lnbm .ln{width:100%;height:100%;padding:0;box-shadow:0 0 0 2px var(--surface),0 1px 4px rgba(0,0,0,.3)}
+.lnbm.opt{opacity:.6}
+.lnbm.sel .ln{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.xdot{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.lbm .lb.hob{--c:var(--hob)} .lbm .lb.tri{--c:var(--tri)} .lbm .lb.fal{--c:var(--fal)} .lbm .lb.lst{--c:var(--lst)} .lbm .lb.sty{--c:var(--sty)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);padding:8px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:8px;overflow:visible}
+.legend line{stroke-linecap:round;stroke-width:4}
+.legend .md-walk{stroke:var(--walk);stroke-width:3.4;stroke-dasharray:.1 5.5}
+.legend .md-train{stroke:var(--l-train)} .legend .md-metro{stroke:var(--l-metro)} .legend .md-tram{stroke:var(--l-tram)} .legend .md-lrt{stroke:var(--l-lrt)} .legend .md-bus{stroke:var(--l-bus)}
+.legend .md-ferry{stroke:var(--l-ferry);stroke-width:3.4;stroke-dasharray:7 4}
+.legend .md-car{stroke:var(--l-car);stroke-width:3.2}
+.legend .md-flight{stroke:var(--air);stroke-width:2;stroke-dasharray:6 4}
+
+/* panel */
+.panel{min-width:0}
+.dayhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bigdate{grid-row:span 2;font-family:var(--f-mono);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bigdate small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;letter-spacing:0;color:var(--muted);margin-top:6px}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ctag{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.ctag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.dayhead h2{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,3.6vw,28px);line-height:1.25;margin:0;text-wrap:balance}
+.lede{margin:12px 0 0;color:var(--ink);max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.meta .mono{font-family:var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.pager{display:flex;gap:8px;margin-top:12px}
+.pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13.5px}
+.pbtn:disabled{opacity:.4;cursor:default}
+
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.opts .lab{width:100%;font-size:12.5px;color:var(--muted)}
+.obtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:13.5px;cursor:pointer}
+.obtn[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--surface)}
+
+h3.sec{font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.xfers{display:grid;gap:8px}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.xfer .who{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted)}
+.xfer .who b{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
+.xfer .end{font-family:var(--f-mono);font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.xfer .end.r{text-align:right}
+.xfer .arrow{color:var(--muted);font-family:var(--f-mono)}
+.xfer .nt{grid-column:1 / -1;font-size:12.5px;color:var(--muted)}
+
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stop{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;position:relative;padding-bottom:14px;cursor:pointer;border-radius:10px}
+.stop::before{content:"";position:absolute;left:14px;top:26px;bottom:-2px;width:2px;background:var(--c);opacity:.28}
+.stop:last-child::before{display:none}
+.stop .n{width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--surface);font-family:var(--f-mono);font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px;position:relative;z-index:1}
+.stop.opt .n{background:var(--surface);color:var(--c);border:2px solid var(--c)}
+.stop.stay .n,.stop.air .n,.stop.fuel .n{font-size:14px}
+.stop .body{min-width:0;padding:2px 8px 6px;margin-left:-8px;border-radius:10px;transition:background .2s}
+.stop.on .body{background:var(--soft)}
+.stop .ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.stop .hd{display:flex;align-items:center;gap:11px;min-width:0}
+.stop .hdt{flex:1;min-width:0}
+.thumb{flex:none;position:relative;width:58px;height:58px;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.thumb i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.thumb i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.thumb i svg.fill{fill:currentColor;stroke:none;width:22px;height:22px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stop.opt .thumb{opacity:.75}
+.stop .nm{font-weight:700;font-size:15.5px}
+.stop .t{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stop .en{font-family:var(--f-mono);font-size:12px;color:var(--muted);line-height:1.4}
+.stop .via{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-bottom:4px;background:var(--surface)}
+.stop .note{margin:4px 0 0;font-size:13.5px;color:var(--ink);max-width:60ch}
+.stop .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tx{display:grid;gap:8px;margin:6px 0 4px;padding:9px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.txr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:start;font-size:13px;line-height:1.45}
+.txr>.ln{grid-row:span 4;margin-top:1px}
+.txr>span:not(.ln){grid-column:2;min-width:0}
+.txr .tk{font-weight:600}
+.txr .tm{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.txr .tn{font-size:12.5px;color:var(--muted)}
+.txr.walk{align-items:center}
+.tx .txl{justify-self:start}
+.daysum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.daysum .ds{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
+.daysum .lab{color:var(--muted);font-size:12.5px}
+.daysum b{font:600 17px/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.daysum .sub{color:var(--muted);font-variant-numeric:tabular-nums}
+.daysum .unit{margin-left:-5px;font-weight:600}
+.daysum .chips{display:flex;flex-wrap:wrap;gap:5px}
+.txw{display:flex;align-items:center;gap:8px;margin:5px 0 3px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tips.pay li{list-style:none;margin-left:-1.1em}
+.lk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:2px 9px;background:var(--surface);color:var(--ink);white-space:nowrap}
+.lk:hover{border-color:var(--muted)}
+.lk.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.routebtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;height:42px;border-radius:11px;text-decoration:none;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+
+.tips{margin:0;padding-left:1.1em;display:grid;gap:6px;font-size:13.5px;max-width:64ch}
+.tips li::marker{color:var(--muted)}
+
+.hotels{display:grid;gap:8px}
+.hstay{font-size:13px;color:var(--muted);margin:-2px 0 4px}
+.hstay b{font-family:var(--f-mono);font-weight:500;color:var(--ink)}
+.hotel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.hotel.on{border-color:var(--ink)}
+.hotel.booked{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c)}
+.hotel .hn .bk{font-size:11.5px;font-weight:700;line-height:1.6;padding:0 7px;border-radius:5px;background:var(--c);color:var(--surface);align-self:center}
+.hstay .bkn{font-weight:700;color:var(--ink)}
+.hotel .hn{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.hotel .hn b{font-size:14.5px}
+.hotel .hn span{font-size:12.5px;color:var(--muted)}
+.hotel .tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}
+.tag{font-size:12px;border-radius:5px;padding:1px 7px;background:var(--soft);color:var(--ink)}
+.tag.d{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hotel p{margin:2px 0 6px;font-size:13px}
+.hotel .links{display:flex;flex-wrap:wrap;gap:6px}
+
+/* overview */
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.drow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);cursor:pointer;width:100%;text-align:left}
+.drow.static{cursor:default;background:transparent;border-style:dashed}
+.drow .md{font-family:var(--f-mono);font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums}
+.drow .wd{font-size:12.5px;color:var(--muted)}
+.drow .tt{min-width:0}
+.drow .tt b{font-weight:500;font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .tt span{font-size:12px;color:var(--muted)}
+.drow .nt{font-size:12px;color:var(--muted);white-space:nowrap}
+.drow .bar{grid-column:1 / -1;display:none}
+.dot-c{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.ftable{width:100%;border-collapse:collapse;font-size:13px}
+.ftable td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ftable td:first-child{padding-left:0;white-space:nowrap;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.ftable .r{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.ftable .sub{display:block;color:var(--muted);font-size:12px}
+.tblwrap{overflow-x:auto}
+.ftable.cost th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:4px 6px 6px;border-bottom:1px solid var(--line)}
+.ftable.cost th:first-child,.ftable.cost td:first-child{padding-left:0;white-space:normal;font-family:var(--f-body)}
+.ftable.cost .r{text-align:right;white-space:nowrap}
+.ftable.cost .tot td{border-bottom:0;padding-top:10px}
+.stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stays div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stays b{display:block;font-size:14px}
+.stays .n{font-family:var(--f-mono);font-size:22px;font-weight:600;line-height:1.2}
+.stays span{font-size:12.5px;color:var(--muted)}
+.stays .bkd{display:block;margin-top:4px;color:var(--ink);font-weight:500}
+.fine{font-size:12.5px;color:var(--muted);max-width:64ch;margin:18px 0 0}
+
+@media (min-width: 900px){
+  .wrap{padding-inline:24px}
+  .thumb{width:66px;height:66px}
+  .stage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+  .mapcol{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--rail) + 14px)}
+  .map{height:calc(100vh - var(--rail) - 80px);height:calc(100dvh - var(--rail) - 80px);max-height:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+<!-- 旧版本副本（tools/snapshot.mjs 生成，不再更新） -->
+<style>
+.snapbar{--sb-bg:#FFF1CC;--sb-line:#E3BE5C;--sb-ink:#3D2E05;background:var(--sb-bg);border-bottom:1px solid var(--sb-line);color:var(--sb-ink);font-size:13.5px;line-height:1.5}
+.snapbar .in{max-width:1440px;margin:0 auto;padding:9px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.snapbar b{font-weight:600}
+.snapbar a{color:inherit;font-weight:600;white-space:nowrap}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .snapbar{--sb-bg:#3A3016;--sb-line:#7A6426;--sb-ink:#F3E2B3} }
+:root[data-theme="dark"] .snapbar{--sb-bg:#3A3016;--sb-line:#7A6426;--sb-ink:#F3E2B3}
+</style>
+<div class="snapbar" role="note"><div class="in"><span><b>旧版本 v2</b> · 2026-12-30 · 1/18 开门就去薰衣草园；1/16 加蜜月湾和比舍诺</span><span>这是之前的计划，只用来对照，不再更新。</span><a href="../../">看最新版 →</a></div></div>
+
+
+<div class="wrap masthead">
+  <h1 id="ttl">塔州自驾行程地图</h1>
+  <details class="ver" id="ver" hidden></details>
+  <div class="route" id="route"><b>1.13 飞霍巴特</b><i>→</i><b>亚瑟港</b><i>→</i><b>玛利亚岛</b><i>→</i><b>酒杯湾</b><i>→</i><b>火焰湾</b><i>→</i><b>朗塞斯顿</b><i>→</i><b>薰衣草园</b><i>→</i><b>摇篮山</b><i>→</i><b>Stanley</b><i>→</i><b>1.19 朗塞斯顿飞回</b></div>
+</div>
+
+<div class="railbar">
+  <nav class="wrap rail" id="rail" aria-label="选择日期"></nav>
+</div>
+
+<main class="wrap stage">
+  <div class="mapcol">
+    <div class="map" id="map">
+      <div class="lmap" id="lmap" role="region" aria-label="行程路线地图"></div>
+      <div class="mapmsg" id="mapmsg" aria-live="polite"><p>地图加载中…</p></div>
+      <div class="mapnote" id="mapnote"></div>
+      <div class="tools">
+        <button class="tbtn" id="btnHotels" type="button" aria-pressed="true" title="显示或隐藏候选酒店">酒店</button>
+        <div class="tgroup">
+          <button class="tbtn" id="btnIn" type="button" aria-label="放大">+</button>
+          <button class="tbtn" id="btnOut" type="button" aria-label="缩小">−</button>
+        </div>
+        <button class="tbtn" id="btnFit" type="button" title="回到整天视图">复位</button>
+      </div>
+    </div>
+    <div class="legend" aria-label="图例">
+      <span><svg viewBox="0 0 30 8"><line class="md-car" x1="3" y1="4" x2="27" y2="4"/></svg>自驾</span>
+      <span><svg viewBox="0 0 30 8"><line class="md-walk" x1="3" y1="4" x2="27" y2="4"/></svg>步行</span>
+      <span><svg viewBox="0 0 30 8"><line class="md-ferry" x1="3" y1="4" x2="27" y2="4"/></svg>渡轮</span>
+      <span><svg viewBox="0 0 30 8"><line class="md-bus" x1="3" y1="4" x2="27" y2="4"/></svg>摆渡车</span>
+      <span><svg viewBox="0 0 30 8"><line class="md-flight" x1="3" y1="4" x2="27" y2="4"/></svg>飞机</span>
+    </div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var D2R = Math.PI/180;
+function proj(ll){ return [ll[1], -Math.log(Math.tan(Math.PI/4 + ll[0]*D2R/2))/D2R]; }
+function unprojY(y){ return (2*Math.atan(Math.exp(-y*D2R)) - Math.PI/2)/D2R; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* @data-begin（tools/fetch-routes.mjs 会读取这段，到 @data-end 为止） */
+/* ---------- 住处所在地（每晚一处） ----------
+   base：住处位置；sun：算日出日落用的点；anchor：酒店卡片上「距 … km」的参照点。
+   Triabunna、Falmouth、朗塞斯顿三处订的是整租房（Booking / Airbnb），订单确认后才有门牌号，位置先按镇上估，拿到地址再改 base。 */
+var CITY = {
+  hob:{name:'霍巴特', en:'Hobart', baseQ:'Discovery Parks Mornington Hobart, 346 Cambridge Rd, Mornington TAS 7018', tz:11, sun:[-42.8821,147.3272], base:[-42.8556,147.3973], anchor:{n:'霍巴特市中心', ll:[-42.8821,147.3272]}, cin:'2027-01-13', cout:'2027-01-15', nights:2, stayNote:'1/13 晚上才到，晚到怎么拿钥匙提前跟营地确认。'},
+  tri:{name:'Triabunna', en:'Triabunna', baseQ:'Triabunna TAS 7190', tz:11, sun:[-42.5085,147.9140], base:[-42.5079,147.9128], anchor:{n:'玛利亚岛渡轮码头', ll:[-42.50983,147.91536]}, cin:'2027-01-15', cout:'2027-01-16', nights:1},
+  fal:{name:'Falmouth', en:'Falmouth', baseQ:'Falmouth TAS 7215', tz:11, sun:[-41.5063,148.2717], base:[-41.5063,148.2717], anchor:{n:'火焰湾 Binalong Bay', ll:[-41.2520,148.3059]}, cin:'2027-01-16', cout:'2027-01-17', nights:1},
+  lst:{name:'朗塞斯顿', en:'Launceston', baseQ:'Launceston TAS 7250', tz:11, sun:[-41.4341,147.1374], base:[-41.4380,147.1385], anchor:{n:'Cataract Gorge 峡谷', ll:[-41.44608,147.12343]}, cin:'2027-01-17', cout:'2027-01-18', nights:1},
+  sty:{name:'Crayfish Creek', en:'Crayfish Creek', baseQ:'Crayfish Creek Van & Cabin Park, 20049 Bass Hwy, Crayfish Creek TAS 7321', tz:11, sun:[-40.7606,145.2950], base:[-40.85806,145.39889], anchor:{n:'Stanley 镇上', ll:[-40.7634,145.2964]}, cin:'2027-01-18', cout:'2027-01-19', nights:1}
+};
+var MODE = { walk:'步行', bus:'摆渡车', ferry:'渡轮', car:'自驾', taxi:'打车', flight:'飞机' };
+var MCLS = { walk:'m-walk', bus:'m-transit', taxi:'m-transit', ferry:'m-ferry', tour:'m-tour', car:'m-car', flight:'m-flight' };
+var TXMODE = { walk:'步行', bus:'摆渡车', ferry:'渡轮', taxi:'打车', car:'自驾', flight:'飞机' };
+
+/* ---------- 地图左上角的说明 ---------- */
+var REGION = {
+  ov:{note:'棕色是自驾路线，虚线是航线。数字是住处，空心圆点是大景点，点了看那一天。'}
+};
+
+/* ---------- 住处（都已订好，整租两居室：她和儿子一间，我一间） ---------- */
+var HOTELS = {
+  hob:[
+    {n:'Discovery Parks – Mornington Hobart', s:'Discovery Parks', booked:true, area:'346 Cambridge Rd, Mornington', ll:CITY.hob.base, tags:['住 1/13–14 两晚','约 A$426','两居室'], note:'在霍巴特东岸，离机场约 15 分钟、市中心约 10 分钟。免费停车；入住 14:00 起，退房 10:00。', q:'Discovery Parks Mornington Hobart', link:{u:'https://www.booking.com/hotel/au/discovery-holiday-parks-mornington-hobart.zh-cn.html?checkin=2027-01-13&checkout=2027-01-15&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
+  ],
+  tri:[
+    {n:'Triabunna indigenous for meeting place of native hens', s:'Triabunna 整租', booked:true, area:'Triabunna 镇上（地址以订单为准）', ll:CITY.tri.base, tags:['住 1/15 一晚','约 A$324','两居室','位置是估的'], note:'Booking.com 上搜这个名字。Triabunna 是去玛利亚岛的渡轮码头所在的小镇，镇上有 IGA 超市（8:00–18:00）和加油站。', q:'Triabunna TAS 7190', link:{u:'https://www.booking.com/searchresults.zh-cn.html?ss='+encodeURIComponent('Triabunna indigenous for meeting place of native hens')+'&checkin=2027-01-15&checkout=2027-01-16&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 搜索'}}
+  ],
+  fal:[
+    {n:'The Island', s:'The Island', booked:true, area:'Falmouth（地址以订单为准）', ll:CITY.fal.base, tags:['住 1/16 一晚','约 A$373','两居室','位置是估的'], note:'Airbnb。Falmouth 在火焰湾南边约 40 分钟车程的海边小村，没有商店，晚饭和第二天早饭提前在 Bicheno 或 St Helens 买好。', q:'Falmouth TAS 7215', link:{u:'https://www.airbnb.com.au/rooms/1185076493693992040?adults=3&check_in=2027-01-16&check_out=2027-01-17', l:'Airbnb 页面'}}
+  ],
+  lst:[
+    {n:'Hygge Art Haus Experience Tasmania', s:'Hygge Art Haus', booked:true, area:'朗塞斯顿（地址以订单为准）', ll:CITY.lst.base, tags:['住 1/17 一晚','约 A$209','两居室','位置是估的'], note:'Airbnb。朗塞斯顿是塔州第二大城市，晚饭选择多；市区 Wellington St 有 Woolworths 和 Coles。', q:'Launceston TAS 7250', link:{u:'https://www.airbnb.com.au/rooms/1554550788158518436?adults=3&check_in=2027-01-17&check_out=2027-01-18', l:'Airbnb 页面'}}
+  ],
+  sty:[
+    {n:'Crayfish Creek Van & Cabin Park', s:'Crayfish Creek', booked:true, area:'20049 Bass Hwy, Crayfish Creek', ll:CITY.sty.base, tags:['住 1/18 一晚','约 A$204','小木屋'], note:'在 Bass Hwy 边上，开到 Stanley 约 25 分钟。附近没有商店，晚饭在路上（Wynyard / Smithton）买好。', q:'Crayfish Creek Van and Cabin Park', link:{u:'https://www.booking.com/hotel/au/crayfish-creek-van-amp-cabin-park.zh-cn.html?checkin=2027-01-18&checkout=2027-01-19&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
+  ]
+};
+
+/* ---------- 地点坐标（OpenStreetMap） ---------- */
+var STN = {
+  hbaRental:[-42.83726,147.50379], rosnyShop:[-42.86525,147.36889],
+  kunanyi:[-42.89544,147.23836], richmond:[-42.73384,147.43998], portArthur:[-43.14581,147.85048], tasmanCruise:[-43.13999,147.85106],
+  triFerry:[-42.50983,147.91536], darlington:[-42.57795,148.06298], commissariat:[-42.57833,148.06529], fossil:[-42.57385,148.07856], kilns:[-42.58099,148.07682], painted:[-42.59253,148.05170], fuelTri:[-42.50143,147.91433],
+  wgCar:[-42.14539,148.28945], wgLookout:[-42.15494,148.29357], wgBeach:[-42.16584,148.29680], hazards:[-42.17413,148.27904], binalong:[-41.25204,148.30594],
+  gardens:[-41.16339,148.28270], fuelStH:[-41.32358,148.24980], columba:[-41.32086,147.92118],
+  basinCar:[-41.44608,147.12343], alexBridge:[-41.44698,147.11825], cataractMid:[-41.44317,147.12162], kingsBridge:[-41.44025,147.12707],
+  lavender:[-41.13010,147.34146], honeymoon:[-42.13663,148.29938], bichenoBh:[-41.88017,148.30761],
+  b14:[-41.38742,146.38034], a10:[-41.24979,145.60502],   // 自驾途经点：让路线走 B14 / A10，不抄 C 级小路
+  sheffield:[-41.38313,146.32527], fuelShef:[-41.38242,146.32484], cradleVC:[-41.58346,145.93691], cradleBus:[-41.58400,145.93598], doveBus:[-41.65006,145.96152], glacier:[-41.65356,145.96361], boatshed:[-41.65366,145.95954],
+  nutBase:[-40.76190,145.29834], pinmatik:[-40.76265,145.30614], fishLk:[-40.76622,145.30433], highfieldLk:[-40.76297,145.29903], churchSt:[-40.76336,145.29644],
+  fuelLst:[-41.53692,147.19557], lstReturn:[-41.54446,147.20633],
+  hba:[-42.83659,147.50744], lst:[-41.54344,147.21163], ool:[-28.1644,153.5047], bne:[-27.3942,153.1218]
+};
+// 走路要绕的地方：途经点取自 OSM 里的步道
+var MARIA = [[-42.5100,147.9155],[-42.5114,147.9144],[-42.5137,147.9135],[-42.5159,147.9126],[-42.5272,147.9167],[-42.5369,147.9208],[-42.5515,147.9292],[-42.5630,147.9609],[-42.5727,148.0252],[-42.5786,148.0614]];   // Triabunna → Darlington 渡轮航线（OSM way 231807672）
+var HAZARDS_TRACK = [[-42.17013,148.27374],[-42.16207,148.26223],[-42.15262,148.26993]];   // Hazards Beach Track（沿海岸回停车场）
+// Wineglass Bay Lookout Track：停车场 → Up track → 台阶 → 观景台。OSRM 走不通最后那段台阶（会绕 10 km），按这些点画
+var WG_UP = [[-42.14605,148.28918],[-42.14638,148.28892],[-42.14671,148.28889],[-42.14682,148.28917],[-42.14712,148.28954],[-42.14773,148.28964],[-42.14785,148.28958],[-42.14789,148.28898],
+  [-42.14829,148.28867],[-42.14980,148.28894],[-42.15021,148.28884],[-42.15042,148.28946],[-42.15229,148.29029],[-42.15260,148.28970],[-42.15269,148.28999],[-42.15299,148.29092],
+  [-42.15327,148.29119],[-42.15373,148.29144],[-42.15442,148.29194],[-42.15459,148.29214],[-42.15482,148.29234],[-42.15471,148.29248],[-42.15466,148.29272],[-42.15479,148.29305],[-42.15501,148.29343]];
+var DOVE_SOUTH = [[-41.66230,145.96571],[-41.66982,145.96071],[-41.66335,145.95916]];      // Dove Lake Circuit 东岸 → 南头 → 西岸
+var ZIGZAG = [[-41.44350,147.12418],[-41.44514,147.12220]];                                   // Zig Zag Track（峡谷南岸）
+
+/* ---------- 渡轮、摆渡车（时刻 2026 年 12 月查的，出发前再看官网） ---------- */
+var TX = {
+  toMaria:{mode:'ferry', line:'Encounter Maria', dir:'往玛利亚岛', on:'Triabunna 码头', off:'Darlington 码头', a:STN.triFerry, b:STN.darlington, time:'08:30 → 约 09:00', freq:'夏季 Triabunna 8:30、10:00、11:30、15:15 开', note:'约 30 分钟。8:30 这班只有夏季（9–4 月）有。', via:MARIA},
+  fromMaria:[
+    {mode:'walk', b:STN.darlington, note:'最晚 15:15 从彩绘崖往回走'},
+    {mode:'ferry', line:'Encounter Maria', dir:'回 Triabunna', on:'Darlington 码头', off:'Triabunna 码头', a:STN.darlington, b:STN.triFerry, time:'16:15 → 约 16:45', freq:'Darlington 9:15（仅夏季）、10:45、14:30、16:15 开', note:'最后一班，提前 15 分钟到码头。', via:MARIA.slice().reverse()},
+    {mode:'car', a:STN.triFerry}
+  ],
+  hazardsToHoney:[
+    {mode:'walk', b:STN.wgCar, via:HAZARDS_TRACK, note:'沿 Hazards Beach Track 回停车场，海边沙地和缓坡，实际约 2 小时'},
+    {mode:'car', a:STN.wgCar}
+  ],
+  gorgeHome:[
+    {mode:'walk', b:STN.basinCar, via:ZIGZAG, note:'过 Kings Bridge 走南岸的 Zig Zag Track 回 First Basin，有坡'},
+    {mode:'car', a:STN.basinCar}
+  ],
+  cradleIn:{mode:'bus', line:'摆渡车', dir:'往 Dove Lake', on:'游客中心', off:'Dove Lake', a:STN.cradleBus, b:STN.doveBus, time:'约 20 分钟', freq:'夏季约 8:00–18:00，几分钟到十几分钟一班', note:'A$15.50，儿童免费，72 小时内随便坐。'},
+  cradleOut:[
+    {mode:'walk', b:STN.doveBus},
+    {mode:'bus', line:'摆渡车', dir:'回游客中心', on:'Dove Lake', off:'游客中心', a:STN.doveBus, b:STN.cradleBus, time:'约 20 分钟', note:'16:45 前后坐回去，夏天摆渡车开到 18:00 左右。'},
+    {mode:'car', a:STN.cradleVC, via:[STN.a10], note:'走 C132 下山接 A10 Murchison Hwy，再经 B26 到 Bass Hwy（A2）往西'}
+  ]
+};
+
+/* ---------- 每天的行程 ----------
+   start / end：出发和结束的地方（true = 当天住处）；stops 依次去的地方，mode 是到这一站怎么走，tx 是多段的走法。
+   kind：fuel 加油、stay 住处、air 机场（不占景点序号）；opt：可选，不算进当天的路线和步行距离。 */
+var DAYS = [
+ {id:'d0113', date:'2027-01-13', wd:'周三', city:'hob', night:'hob', chip:'到霍巴特', tag:'抵达 · 霍巴特', title:'晚上飞到霍巴特，取车住 Mornington',
+  lede:'从黄金海岸 / 布里斯班飞霍巴特，晚上到。在机场取车，开约 15 分钟到 Mornington 的 Discovery Parks 住两晚；路上可以顺便去 Rosny Park 的超市买第二天的早饭和路上吃的。',
+  before:[{who:'3 人', code:'待补', dep:'黄金海岸 / 布里斯班', arr:'霍巴特 HBA · 晚上到', note:'航班号和时间还没写，定了告诉我，我把取车、入住的时间对上。'}],
+  start:{n:'霍巴特机场 · 取车', en:'Hobart Airport · Car Rental', ll:STN.hbaRental, t:'晚上', note:'租车柜台在到达厅，车在航站楼外的 Car Rental Pickup and Return 停车场取。不少公司 22:00 前后就关门、不提供下班后取车：订车时填上航班号，航班晚点他们会等。', q:'Hobart Airport car rental', img:'Hobart Airport'},
+  stops:[
+    {n:'（可选）Rosny Park 超市', en:'Woolworths · Eastlands, Rosny Park', ll:STN.rosnyShop, opt:true, mode:'car', t:'开到 22:00', note:'Eastlands 购物中心里的 Woolworths 和 Coles 都开到 22:00，买早饭、水和明天路上吃的。从住处开过去约 5 分钟。', q:'Woolworths Rosny Park 26 Bligh St'}
+  ],
+  end:{n:'入住 · Discovery Parks', mode:'car', t:'约 15 分钟'},
+  gm:{mode:'driving', list:['start','end']},
+  tips:['中国驾照要带英文翻译件（或国际驾照），和护照一起给租车公司看；只有我一个人开车，取车时只登记我。','塔州 1 月是夏令时，比黄金海岸 / 布里斯班快 1 小时，落地把手机时间核对一下。','靠左行驶。天黑后路上袋鼠、袋熊、负鼠很多，第一晚只开到住处，别赶夜路。','租车 6 天约 A$1,008（含 0 免赔），霍巴特取、朗塞斯顿还；3 个人按人头平分。']},
+
+ {id:'d0114', date:'2027-01-14', wd:'周四', city:'hob', night:'hob', chip:'惠灵顿山 · 亚瑟港', tag:'霍巴特 · 塔斯曼半岛', title:'惠灵顿山、里奇蒙古镇、亚瑟港，下午出海塔斯曼岛',
+  lede:'一早先开上 kunanyi / 惠灵顿山顶看霍巴特全景，再到里奇蒙看澳洲最老的石桥，11 点前后到亚瑟港历史遗址。13:15 在遗址旁边的游船中心签到，14:00–17:00 塔斯曼岛巡游，傍晚开回住处。',
+  start:true,
+  stops:[
+    {n:'惠灵顿山顶', en:'kunanyi / Mt Wellington · Pinnacle', ll:STN.kunanyi, t:'约 07:40', mode:'car', note:'海拔 1,271 m，车开到山顶观景台，俯瞰霍巴特和德文特河。山顶夏天也常只有几度、风很大，带外套。山路弯多，下雪结冰会封路，出发前看 Pinnacle Road 的路况。8:20 下山。', q:'Pinnacle Observation Shelter kunanyi', img:['Mount Wellington (Tasmania)','search:kunanyi Mount Wellington summit']},
+    {n:'里奇蒙古镇', en:'Richmond Bridge', ll:STN.richmond, t:'约 09:20', mode:'car', note:'1823 年建的砂岩桥，澳洲现存最老的桥。桥边有停车场，沿 Bridge St 看看老房子。10:00 出发。', q:'Richmond Bridge Tasmania', img:'Richmond Bridge, Tasmania'},
+    {n:'亚瑟港历史遗址', en:'Port Arthur Historic Site', ll:STN.portArthur, t:'约 11:10', mode:'car', note:'19 世纪的流放犯监狱，世界遗产。门票成人 A$55、儿童 A$27.50，含 20 分钟港湾游船和导览，园区 9:00–17:00。重点看大监狱（Penitentiary）、隔离监狱和教堂废墟；游客中心有餐厅，午饭在这里吃。13:05 回到车上。', q:'Port Arthur Historic Site Visitor Centre', img:['Port Arthur, Tasmania','Port Arthur Historic Site']},
+    {n:'塔斯曼岛巡游', en:'Tasman Island Cruises · Booking Centre', ll:STN.tasmanCruise, t:'13:15 签到 · 14:00–17:00', mode:'car', note:'游船中心在 Arthur Hwy 边上、遗址入口前约 100 m 的左手边，开车 2 分钟，车停这里。13:15 签到听说明，再坐大巴去当天出发的码头（看海况定），14:00 出海看海崖、海豹和塔斯曼岛，约 17:00 回来。成人 A$190、儿童 A$115。船快浪大，容易晕船的提前吃药；船上发防风雨衣。', q:'Tasman Island Cruises Port Arthur', img:['Tasman Island','Cape Pillar']}
+  ],
+  end:{mode:'car', t:'约 18:30'},
+  gm:{mode:'driving', list:['start',0,1,2,3,'end']},
+  tips:['塔斯曼岛巡游和渡轮一样提前在官网订；下午 14:00 这班只在 12 月到 4 月有，签到 13:15，别迟到。','亚瑟港门票两天有效，但我们不会再回来，重点放在出海前的两个小时。','惠灵顿山和半岛的路弯多，今天是一路山路加海边公路。回程经过 Sorell，有 Coles、Woolworths 和加油站。']},
+
+ {id:'d0115', date:'2027-01-15', wd:'周五', city:'tri', night:'tri', chip:'玛利亚岛', tag:'玛利亚岛 · Triabunna', title:'玛利亚岛一日游',
+  lede:'一早退房开到 Triabunna，坐 8:30 的渡轮上玛利亚岛。岛上没有车也没有商店：看 Darlington 的流放犯旧址、化石崖和彩绘崖，路上到处是不怕人的袋熊。16:15 坐船回来，在 Triabunna 加满油后入住。',
+  start:{n:'Discovery Parks 出发', en:'Mornington · 退房', ll:CITY.hob.base, t:'06:45', note:'退房，行李全部放车上（停在 Triabunna 码头时别把贵重物品留在显眼处）。'},
+  stops:[
+    {n:'Triabunna 码头', en:'Maria Island Ferry · Gateway', ll:STN.triFerry, t:'08:00 前到', mode:'car', note:'到码头旁边的 Maria Island Gateway 办登船，开船前 30–45 分钟到。码头和附近街上免费停车（注意码头边的许可车位）。还没买公园通票的在这里买。', q:'Maria Island Ferry Triabunna', img:'Triabunna'},
+    {n:'Darlington 旧址', en:'Darlington Probation Station', ll:STN.commissariat, t:'约 09:00', tx:TX.toMaria, note:'下船就是 Darlington：1825 年起的流放犯营地，看 Commissariat Store、监狱和老房子。草地上的袋熊不怕人，别喂。游客信息和厕所在这里；岛上没有商店，水和午饭自己带。', q:'Darlington Maria Island', img:['File:Darlington, Maria Island.jpg','Maria Island']},
+    {n:'化石崖', en:'Fossil Cliffs', ll:STN.fossil, mode:'walk', t:'约 10:15', note:'沿 Fossil Cliffs 环线上到崖顶，岩壁里全是 2.9 亿年前的贝壳化石，海景开阔。环线回程经过石灰窑。', q:'Fossil Cliffs Maria Island', img:['File:Fossil Cliffs Maria Island.jpg','Maria Island']},
+    {n:'彩绘崖', en:'Painted Cliffs', ll:STN.painted, mode:'walk', via:[STN.kilns], t:'约 12:30', note:'Hopground Beach 南头的砂岩崖，被氧化铁染成一圈圈花纹。要退潮才能走到崖下，前一天查好潮汐；上午就退潮的话先来这里，再去化石崖。', q:'Painted Cliffs Maria Island', img:['File:Painted Cliffs.jpg','Maria Island']},
+    {n:'加油 · Triabunna', en:'BP Triabunna · 21 Tasman Hwy', ll:STN.fuelTri, kind:'fuel', t:'约 16:55', tx:TX.fromMaria, note:'船约 16:45 回到 Triabunna，开 2 分钟到 BP 把油加满：明天要开 300 多公里。', q:'BP Triabunna 21 Tasman Hwy'}
+  ],
+  end:{n:'入住 · Triabunna', mode:'car', t:'约 17:05'},
+  gm:{mode:'driving', list:['start',0]},
+  tips:['渡轮往返成人 A$59、儿童 A$36.50，提前在 Encounter Maria 官网订 8:30 去、16:15 回；夏季旺季 8:30 那班常常提前订满。','上船前要出示国家公园通票：买一张车辆版 Holiday Pass（约 A$95.50，一辆车最多 8 人，2 个月有效），菲欣纳、摇篮山都能用；买的时候确认车辆版能覆盖同车 3 人上玛利亚岛。','岛上走路约 10 km，全是土路和沙滩；嫌远可以在渡轮上租自行车。','带够水、午饭、防晒和外套。最后一班船 16:15，彩绘崖最晚 15:15 往回走。','晚饭：Triabunna 的 Spring Bay IGA 开到 18:00。']},
+
+ {id:'d0116', date:'2027-01-16', wd:'周六', city:'fal', night:'fal', chip:'酒杯湾 · 火焰湾', tag:'东海岸 · 菲欣纳国家公园', title:'酒杯湾、Hazards Beach 环线，蜜月湾、比舍诺，傍晚火焰湾',
+  lede:'沿东海岸往北开到菲欣纳国家公园：爬上酒杯湾观景台，下到酒杯湾海滩，横穿地峡到 Hazards Beach，再沿海岸走回停车场，一圈约 11 km、4–5 小时。出公园前在蜜月湾泡泡脚，往北路过比舍诺看喷水洞、买好晚饭，傍晚到火焰湾的 Binalong Bay，天黑前开回 Falmouth 住。',
+  start:{n:'Triabunna 出发', en:'退房', ll:CITY.tri.base, t:'08:00'},
+  stops:[
+    {n:'酒杯湾停车场', en:'Wineglass Bay Carpark', ll:STN.wgCar, t:'约 09:40', mode:'car', note:'国家公园里，公园通票放在挡风玻璃下。厕所在停车场，步道从这里开始；周末人多，早到好停车。', q:'Wineglass Bay Carpark', img:['The Hazards (Tasmania)','search:The Hazards Coles Bay','Freycinet National Park']},
+    {n:'酒杯湾观景台', en:'Wineglass Bay Lookout', ll:STN.wgLookout, mode:'walk', via:WG_UP, t:'约 10:20', note:'上坡约 40 分钟，有台阶，看酒杯形的海湾。只想看观景台就原路回去，来回 1–1.5 小时。', q:'Wineglass Bay Lookout', img:'Wineglass Bay'},
+    {n:'酒杯湾海滩', en:'Wineglass Bay Beach', ll:STN.wgBeach, mode:'walk', note:'从观景台往下约 1,000 级台阶到海滩，午饭在这里吃（自己带）。回程不用再爬这段。', q:'Wineglass Bay Beach', img:['File:Wineglass Bay view from the Beach.jpg','Wineglass Bay']},
+    {n:'Hazards Beach', en:'Hazards Beach', ll:STN.hazards, mode:'walk', note:'走 Isthmus Track 横穿地峡约 30 分钟，到另一边的 Hazards Beach，沙滩长、人少。', q:'Hazards Beach Freycinet', img:'Freycinet National Park'},
+    {n:'蜜月湾', en:'Honeymoon Bay', ll:STN.honeymoon, t:'约 14:20', tx:TX.hazardsToHoney, note:'回停车场后往外开 2 分钟，就在 Freycinet Drive 边上：一个小小的浅水湾，水清得发绿，岸边是粉红色的花岗岩，正对 The Hazards 三座山。停车场走到水边几分钟，走完环线在这儿泡泡脚，待 20 分钟左右。', q:'Honeymoon Bay Freycinet', img:['File:Sea kayaking from Coles Bay.jpg','Coles Bay, Tasmania']},
+    {n:'比舍诺喷水洞', en:'Bicheno Blowhole', ll:STN.bichenoBh, t:'约 15:15', mode:'car', note:'车停喷水洞旁边的停车场，走 2 分钟。海浪从礁石缝里喷起好几米高，涨潮、浪大的时候最壮观；站远一点，别靠近湿的岩石。旁边的 Lookout Rock 能看小镇和海湾。镇上的 IGA 开到 17:30，买好今晚和明早吃的（Falmouth 没有商店）。待 45 分钟左右。', q:'Bicheno Blowhole', img:['File:Tasmania bicheno town view.jpg','Bicheno, Tasmania']},
+    {n:'火焰湾 · Binalong Bay', en:'Bay of Fires · Binalong Bay', ll:STN.binalong, t:'约 17:20', mode:'car', note:'火焰湾南头：白沙、蓝绿色的海，海边大石头上长满橙红色的地衣。沿海边往北走走，或开 2 分钟去旁边的 Skeleton Bay。傍晚的光最好看，看完天黑前开回 Falmouth（约 40 分钟）。', q:'Binalong Bay Tasmania', img:['Bay of Fires','Binalong Bay, Tasmania']}
+  ],
+  end:{n:'入住 · The Island', mode:'car', t:'约 19:30'},
+  gm:{mode:'driving', list:['start',0,4,5,6,'end']},
+  tips:['今天是全程最累的一天：环线约 11 km、4–5 小时，加上两段长途开车。不想走全程就只上观景台，原路回停车场。','步道上没有水和商店，每人带 2 L 水、午饭、防晒和帽子；Coles Bay 镇上有小店和加油站。','Falmouth 没有商店：路过比舍诺时在 IGA（开到 17:30）买好晚饭和明天早饭。','天黑后路上动物多，尽量在日落前到 Falmouth。']},
+
+ {id:'d0117', date:'2027-01-17', wd:'周日', city:'lst', night:'lst', chip:'火焰湾 → 朗塞斯顿', tag:'东北海岸 · 朗塞斯顿', title:'火焰湾北段 The Gardens，下午朗塞斯顿 Cataract Gorge 峡谷',
+  lede:'早上开到火焰湾北头的 The Gardens 看橙色岩石和小海湾，在 St Helens 加满油后翻山往西，中午前后到朗塞斯顿。下午在 Cataract Gorge 峡谷走一圈：First Basin、Alexandra 吊桥、沿峡谷步道到 Kings Bridge，晚上住市区。',
+  start:{n:'Falmouth 出发', en:'退房', ll:CITY.fal.base, t:'08:00'},
+  stops:[
+    {n:'火焰湾 · The Gardens', en:'Bay of Fires · The Gardens', ll:STN.gardens, t:'约 09:00', mode:'car', note:'火焰湾北头，路的尽头有停车场：橙红色地衣的大石头和一个个小海湾，人比 Binalong Bay 少。10:00 往回开。', q:'The Gardens Bay of Fires', img:['File:Bay of Fires Conservation Area.jpg','Bay of Fires']},
+    {n:'加油 · St Helens', en:'BP St Helens · Circassian St', ll:STN.fuelStH, kind:'fuel', t:'约 10:25', mode:'car', note:'5:30–23:00。往朗塞斯顿一路翻山，加油站少，这里加满；镇上的 Bay of Fires IGA 可以买午饭。', q:'BP St Helens Tasmania'},
+    {n:'（可选）St Columba 瀑布', en:'St Columba Falls', ll:STN.columba, opt:true, mode:'car', note:'在 Pyengana 拐进去约 10 km，停车后走 10 分钟到约 90 m 高的瀑布，多花大约 1 小时。', q:'St Columba Falls', img:'St Columba Falls'},
+    {n:'Cataract Gorge · First Basin', en:'Cataract Gorge · Basin Car Park', ll:STN.basinCar, t:'约 12:45', mode:'car', note:'车停 Basin 停车场（收费）。First Basin 有免费的露天泳池、草地和咖啡馆，可以在这里吃午饭。', q:'Cataract Gorge Basin Car Park', img:'Cataract Gorge'},
+    {n:'Alexandra 吊桥', en:'Alexandra Suspension Bridge', ll:STN.alexBridge, mode:'walk', note:'过吊桥到北岸。想坐缆车也在这附近（Gorge Scenic Chairlift，夏天 9:00–17:30），横跨 First Basin。', q:'Alexandra Suspension Bridge Launceston', img:['File:Alexandra Suspension bridge - launceston tasmania.jpg','Cataract Gorge']},
+    {n:'Kings Bridge', en:'Kings Bridge · 峡谷口', ll:STN.kingsBridge, mode:'walk', via:[STN.cataractMid], note:'沿 Cataract Walk 贴着峡谷走到峡谷口的 Kings Bridge，约 30 分钟，平缓。', q:'Kings Bridge Launceston', img:['File:Lascar Kings Bridge (Launceston) (4551899923).jpg','Cataract Gorge']}
+  ],
+  end:{n:'入住 · Hygge Art Haus', tx:TX.gorgeHome, t:'约 15:30'},
+  gm:{mode:'driving', list:['start',0,1,3,'end']},
+  tips:['St Helens 到朗塞斯顿要翻 Weldborough 山口，弯多、上下坡多，慢慢开。','峡谷一圈约 4 km、1.5–2 小时；累了从 Kings Bridge 原路走回去也行。','明天上摇篮山，晚上在市区买好午饭和零食。']},
+
+ {id:'d0118', date:'2027-01-18', wd:'周一', city:'sty', night:'sty', chip:'薰衣草 · 摇篮山', tag:'薰衣草园 · 摇篮山', title:'开门就去薰衣草园，下午摇篮山鸽子湖，住 Stanley 附近',
+  lede:'早上 9 点开门就到 Bridestowe 薰衣草园，1 月正是花期。之后开回朗塞斯顿、沿 Bass Hwy 往西，在 Sheffield 加满油、吃午饭，上摇篮山。下午在游客中心换摆渡车到鸽子湖，绕湖走一圈约 6 km（2–3 小时），看摇篮山倒影。傍晚开到北海岸，住 Stanley 附近的 Crayfish Creek。今天开车最多。',
+  start:{n:'朗塞斯顿出发', en:'退房', ll:CITY.lst.base, t:'08:00'},
+  stops:[
+    {n:'Bridestowe 薰衣草园', en:'Bridestowe Lavender Estate', ll:STN.lavender, t:'09:00 开门', mode:'car', note:'296 Gillespies Rd, Nabowla，9:00–17:00。12 月到 1 月是花期，一整片紫色的花田；1 月中下旬可能已经开始收割一部分，2 月就收完了。花期要门票：16 岁以上 A$20（儿子 15 岁免费），可以先在官网买。咖啡馆有薰衣草冰淇淋，商店卖薰衣草熊 Bobbie。待 1 小时左右，10:00 出发。', q:'Bridestowe Lavender Estate', img:['File:Lavender field at Bridestowe Lavender Estate.jpg','Bridestowe Lavender Estate']},
+    {n:'加油 · Sheffield', en:'Ampol · 54 Main St', ll:STN.fuelShef, kind:'fuel', t:'约 12:05', mode:'car', via:[STN.b14], note:'午饭在镇上的咖啡馆简单吃。上山前加满：从这里到 Crayfish Creek、明天再到朗塞斯顿机场，一路还要开约 450 km。', q:'Ampol Sheffield 54 Main Street'},
+    {n:'摇篮山游客中心', en:'Cradle Mountain Visitor Centre', ll:STN.cradleVC, t:'约 13:35', mode:'car', note:'车停游客中心，在这里换摆渡车进山（夏天白天私家车不能开到湖边）。公园通票照样要有。', q:'Cradle Mountain Visitor Centre', img:'Cradle Mountain'},
+    {n:'冰川岩', en:'Glacier Rock · Dove Lake', ll:STN.glacier, t:'约 14:00', tx:TX.cradleIn, note:'鸽子湖停车场下车往东走几分钟，站在大石头上看湖和摇篮山，最经典的机位。', q:'Glacier Rock Dove Lake', img:['Dove Lake (Tasmania)','search:Dove Lake Tasmania','Cradle Mountain-Lake St Clair National Park']},
+    {n:'鸽子湖船屋', en:'Dove Lake Boatshed', ll:STN.boatshed, mode:'walk', via:DOVE_SOUTH, t:'约 16:30', note:'顺着 Dove Lake Circuit 绕湖一圈，木栈道为主，有几段上下坡，约 2–3 小时。终点前的老船屋是另一个经典画面。', q:'Dove Lake Boatshed', img:['File:Dove Lake Boatshed.jpg','Cradle Mountain-Lake St Clair National Park']}
+  ],
+  end:{n:'入住 · Crayfish Creek', tx:TX.cradleOut, t:'约 19:30'},
+  gm:{mode:'driving', list:['start',0,1,2,'end']},
+  tips:['今天开车最多：约 400 km、将近 6 小时，再加上绕湖 2–3 小时。累了就只走冰川岩和船屋（各 10–15 分钟），早点下山，天黑前到住处。','路线：A8 East Tamar Hwy 加 B81 Lilydale Rd 去薰衣草园，最后约 3 km 的 Gillespies Rd 地图上有一段标的是没铺装的路，慢点开；回来经朗塞斯顿走 Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
+
+ {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'从朗塞斯顿飞回黄金海岸 / 布里斯班。', chip:'Stanley → 飞回', tag:'Stanley → 朗塞斯顿机场', title:'Stanley 的 The Nut 和小镇，下午朗塞斯顿机场还车飞回',
+  lede:'早上开 25 分钟到 Stanley，走上 The Nut（也可以坐缆车）绕山顶一圈，看两边的海和小镇；下山后逛 Church St、吃午饭。中午出发开约 2 小时 45 分钟到朗塞斯顿机场，加满油还车，飞回。',
+  start:{n:'Crayfish Creek 出发', en:'退房', ll:CITY.sty.base, t:'08:00', booked:true},
+  stops:[
+    {n:'The Nut 缆车站', en:'The Nut Chairlift · 山脚', ll:STN.nutBase, t:'约 08:30', mode:'car', note:'车停山脚。缆车一般 9:30 前后开（看季节）；不想等就走旁边的 Nut Access Track 上去，很陡，约 15–20 分钟。', q:'The Nut Chairlift Stanley', img:'The Nut (Tasmania)'},
+    {n:'Rocky Cape 观景点', en:'Pinmatik / Rocky Cape Lookout', ll:STN.pinmatik, mode:'walk', note:'山顶是一片平台，沿 The Nut Summit Circuit（约 2 km）绕一圈，先往东看海岸线。', q:'The Nut State Reserve Stanley', img:['search:The Nut Stanley Tasmania summit','The Nut (Tasmania)']},
+    {n:'渔港观景点', en:"Fisherman's Wharf Lookout", ll:STN.fishLk, mode:'walk', note:'往南看 Stanley 渔港和小镇的屋顶。', q:'The Nut Stanley', img:['File:Port stanley tasmania.jpg','Stanley, Tasmania']},
+    {n:'Highfield 观景点', en:'Highfield Lookout', ll:STN.highfieldLk, mode:'walk', t:'约 09:45', note:'山顶西北边，看 Godfreys Beach 和远处的 Highfield 庄园。看完下山（坐缆车下也行）。', q:'The Nut Stanley', img:['File:Highfield House, Stanley (6279727441).jpg','Stanley, Tasmania']},
+    {n:'Stanley 小镇', en:'Church St', ll:STN.churchSt, mode:'walk', t:'约 10:15', note:'Church St 一条街的老房子、咖啡馆和小店，Godfreys Beach 就在镇北边。午饭在镇上吃，11:45 回到车上。', q:'Church Street Stanley Tasmania', img:'Stanley, Tasmania'},
+    {n:'加油 · 机场旁', en:'United · 1 Translink Ave', ll:STN.fuelLst, kind:'fuel', t:'约 14:40', mode:'car', note:'从 Stanley 开过来约 2 小时 45 分钟，大部分是 Bass Hwy，路况好。还车前在这里加满，离还车点约 2 分钟。', q:'United Translink Avenue Western Junction'}
+  ],
+  end:{n:'朗塞斯顿机场 · 还车', en:'Launceston Airport · Rental Car Returns', ll:STN.lstReturn, mode:'car', t:'约 15:00', q:'Launceston Airport', img:'Launceston Airport'},
+  after:[{who:'3 人', code:'待补', dep:'朗塞斯顿 LST', arr:'黄金海岸 / 布里斯班', note:'航班还没写。按 15:00 前还车算，适合 16:30 以后起飞的航班；早的话在 Stanley 少待一会。'}],
+  gm:{mode:'driving', list:['start',0,4,5,'end']},
+  tips:['还车点在航站楼前（Rental Car Returns，24 小时）。还车前把油加满、车里垃圾清掉，拍几张车身照片。','违章罚款（超速、停车）会寄给租车公司再转过来，3 个人平摊。塔州测速摄像头不少，按限速开。']}
+];
+
+/* ---------- 总览：交通、费用 ---------- */
+var FLIGHTS = [
+  {d:'1/13', code:'待补', r:'黄金海岸 / 布里斯班 → 霍巴特 HBA', who:'3 人', sub:'晚上到，航班号和时间待补', p:''},
+  {d:'1/13', code:'租车', r:'霍巴特机场取 → 朗塞斯顿机场还', who:'我开车', sub:'6 天，0 免赔，异地还车', p:'约 A$1,008'},
+  {d:'1/15', code:'渡轮', r:'Triabunna 08:30 → 玛利亚岛，16:15 回', who:'3 人', sub:'Encounter Maria，往返成人 A$59 / 儿童 A$36.50', p:''},
+  {d:'1/18', code:'摆渡车', r:'摇篮山游客中心 ⇄ Dove Lake', who:'3 人', sub:'成人 A$15.50，儿童免费', p:''},
+  {d:'1/19', code:'待补', r:'朗塞斯顿 LST → 黄金海岸 / 布里斯班', who:'3 人', sub:'下午，航班号和时间待补', p:''}
+];
+// 地图上的住处：o 是第几处
+var OV_CITIES = [
+  {c:'hob', o:1, ll:CITY.hob.base, go:'d0113'}, {c:'tri', o:2, ll:CITY.tri.base, go:'d0115'}, {c:'fal', o:3, ll:CITY.fal.base, go:'d0116'},
+  {c:'lst', o:4, ll:CITY.lst.base, go:'d0117'}, {c:'sty', o:5, ll:CITY.sty.base, go:'d0118'}
+];
+// 总览地图上标出来的大景点（空心圆点，点了进入那一天）；c 是那天的颜色
+var OV_SIGHTS = [
+  {n:'惠灵顿山', ll:STN.kunanyi, c:'hob', go:'d0114'}, {n:'里奇蒙', ll:STN.richmond, c:'hob', go:'d0114'},
+  {n:'亚瑟港 · 塔斯曼岛游船', ll:STN.portArthur, c:'hob', go:'d0114'},
+  {n:'玛利亚岛', ll:STN.commissariat, c:'tri', go:'d0115'},
+  {n:'酒杯湾 · 蜜月湾', ll:STN.wgLookout, c:'fal', go:'d0116'}, {n:'比舍诺', ll:STN.bichenoBh, c:'fal', go:'d0116'}, {n:'火焰湾', ll:STN.binalong, c:'fal', go:'d0116'},
+  {n:'Cataract Gorge', ll:STN.basinCar, c:'lst', go:'d0117'},
+  {n:'薰衣草园', ll:STN.lavender, c:'sty', go:'d0118'}, {n:'摇篮山 · 鸽子湖', ll:STN.glacier, c:'sty', go:'d0118'},
+  {n:'Stanley · The Nut', ll:STN.nutBase, c:'sty', go:'d0119'}
+];
+// 航线：从昆士兰飞进来、飞回去（地图只框塔州，标签放在塔州这头）
+var OV_FLIGHTS = [
+  {a:STN.ool, b:STN.hba, lb:'1/13 飞霍巴特', end:'b'},
+  {a:STN.lst, b:STN.bne, lb:'1/19 飞回', end:'a'}
+];
+// 费用：me 是我，her 是她和儿子（单位 A$；null 是没算进去的）
+var COSTS = {
+  rows:[
+    {t:'租车 6 天（0 免赔）', all:1008, how:'3 人按人头平分', me:336, her:672},
+    {t:'油费（估）', all:150, how:'3 人按人头平分', me:50, her:100},
+    {t:'国家公园通票', all:99, how:'3 人按人头平分', me:33, her:66, sub:'车辆版 Holiday Pass'},
+    {t:'住宿 6 晚', all:1536, how:'两个大人平分', me:768, her:768},
+    {t:'塔斯曼岛巡游', how:'各自出', me:190, her:305, sub:'儿童 A$115'},
+    {t:'玛利亚岛渡轮', how:'各自出', me:59, her:95.5, sub:'儿童 A$36.50'},
+    {t:'亚瑟港门票', how:'各自出', me:55, her:82.5, sub:'儿童 A$27.50'},
+    {t:'摇篮山摆渡车', how:'各自出', me:15.5, her:15.5, sub:'儿童免费'},
+    {t:'薰衣草园门票', how:'各自出', me:20, her:20, sub:'16 岁以上 A$20，儿子免费'},
+    {t:'机票', how:'各自出', me:370, her:null, sub:'她们两张自己算'}
+  ],
+  total:{me:'约 A$1,897', her:'约 A$3,000 出头'},
+  note:'都不含吃饭。她和儿子那一栏不含机票约 A$2,125，加上两张机票是她算的约 A$3,000 出头。',
+  rules:['租车、油费、公园通票：3 个人按人头平分。','住宿：两个大人平分（整租两居室，她和儿子一间、我一间）。','机票、门票、吃饭：各自出。','违章罚款：3 个人平摊。','只有我一个人开车，租车买了 0 免赔保险。']
+};
+
+/* ---------- 版本记录：最新的写在最前。旧版本是 v/<号>/index.html 里冻结的整页副本（tools/snapshot.mjs 生成） ---------- */
+var VERSIONS = [
+  {v:2, date:'2026-12-30', title:'1/18 开门就去薰衣草园；1/16 加蜜月湾和比舍诺', notes:[
+    '1/18 去掉 Sheffield 壁画小镇，改成 9:00 开门就到 Bridestowe 薰衣草园，再回朗塞斯顿往西上摇篮山；Sheffield 只加油、吃午饭。这天开车约 400 km、将近 6 小时，到 Crayfish Creek 约 19:30。',
+    '1/16 走完 Hazards 环线后在蜜月湾停一下，往北路过比舍诺看喷水洞、在 IGA 买晚饭，再到火焰湾。',
+    '费用加薰衣草园门票（16 岁以上 A$20）。']},
+  {v:1, date:'2026-12-30', title:'第一版：按计划排好 6 晚的路线', notes:[
+    '1/13 晚上到霍巴特取车；1/14 惠灵顿山、里奇蒙、亚瑟港，14:00–17:00 塔斯曼岛巡游；1/15 玛利亚岛（8:30 去、16:15 回）；1/16 酒杯湾 + Hazards Beach 环线，傍晚火焰湾；1/17 火焰湾 The Gardens、朗塞斯顿 Cataract Gorge；1/18 Sheffield、摇篮山鸽子湖；1/19 Stanley 的 The Nut，朗塞斯顿机场还车飞回。',
+    '每天的自驾路线按实际公路画，开车时间是 OpenStreetMap 路线规划估的；加油站作为途经点标「油」。',
+    '住处、费用和分摊方式按你给的计划写；Triabunna、Falmouth、朗塞斯顿三处的位置先按镇上估，拿到地址再改。',
+    '航班号、时间还没定，写了「待补」。']}
+];
+
+/* ---------- 每段路怎么走（列表、地图和 tools/fetch-routes.mjs 共用） ---------- */
+function bookedHotel(city){ var hs=HOTELS[city]||[]; for(var i=0;i<hs.length;i++){ if(hs[i].booked && !hs[i].areaOnly) return hs[i]; } return null; }
+// 住处：订了酒店就用酒店的位置，否则用城市的默认落脚点
+function home(city){ var c=CITY[city], b=bookedHotel(city); return b ? {en:b.n, ll:b.ll, q:b.q, booked:true} : {en:'Hotel', ll:c.base, q:c.baseQ}; }
+// 某天（第 oi 个方案）的站点：head（各方案共用的前几站）+ 方案的站 + tail；方案里的 back 会替换「回酒店」那一站的交通
+function stopsFor(d, oi){
+  var op = d.options ? d.options[Math.min(oi||0, d.options.length-1)] : null, tail = (d.tail||[]).slice();
+  if(op && op.back && tail.length) tail[0] = Object.assign({}, tail[0], op.back);
+  var all = (d.head||[]).concat(op ? op.stops : d.stops, tail), b = bookedHotel(d.city);
+  return b ? all.map(function(s){ return s.kind==='stay' ? Object.assign({}, s, {en:b.n, ll:b.ll, q:b.q}) : s; }) : all;
+}
+function startPt(d){ if(!d.start) return null; return d.start===true ? Object.assign({n:'住处出发', base:true}, home(d.city)) : Object.assign({base:true}, d.start); }
+function endPt(d){ if(!d.end) return null; return d.end.ll ? Object.assign({base:true}, d.end) : Object.assign({n:'回住处', base:true}, home(d.city), d.end); }
+// 一天里的每一段路：from → to；s 是这段到达的站（或终点），i 是站的序号或 'end'
+function legsFor(d, oi){
+  var stops=stopsFor(d, oi), st=startPt(d), en=endPt(d), prev=st?st.ll:null, out=[];
+  stops.forEach(function(s,i){ var from = s.from!=null ? stops[s.from].ll : (s.fromLL || prev); if(from) out.push({from:from, to:s.ll, s:s, i:i}); if(!s.opt) prev=s.ll; });
+  if(en && prev) out.push({from:prev, to:en.ll, s:en, i:'end'});
+  return out;
+}
+function nearLL(a, b){ return Math.abs(a[0]-b[0])<3e-4 && Math.abs(a[1]-b[1])<3e-4; }
+// 把一段路拆成小段（步行、坐车、换乘……），补上每小段的起点 A、终点 B；没写的短距离步行自动补上（auto）
+function legSegs(leg){
+  var s=leg.s, tx = s.tx ? [].concat(s.tx) : [{mode:s.mode||'walk'}], out=[], cur=leg.from;
+  tx.forEach(function(t, k){
+    var A = t.a || cur, B = t.b || (k<tx.length-1 ? (tx[k+1].a || leg.to) : leg.to);
+    if(!nearLL(cur, A)) out.push({mode:'walk', A:cur, B:A, auto:true});
+    out.push(Object.assign({}, t, {A:A, B:B, via: t.via || (tx.length===1 ? s.via : null)}));
+    cur = B;
+  });
+  if(!nearLL(cur, leg.to)) out.push({mode:'walk', A:cur, B:leg.to, auto:true});
+  return out;
+}
+function segKey(g){ function r(p){ return p[0].toFixed(4)+','+p[1].toFixed(4); } return [g.mode, g.line||'', r(g.A), r(g.B), g.via?g.via.length:0].join('|'); }
+/* @data-end */
+
+/* ---------- 路线形状：tools/fetch-routes.mjs 从 OpenStreetMap 取来后写在这里，不要手改 ---------- */
+/* @geo-begin */var GEO = {
+"bus|摆渡车|-41.5840,145.9360|-41.6501,145.9615|0":"~zx|F{bvyZyEm@gH_FQ{@eAs@]`AdEtDpBfEt@HZnABhAZv@rBbDdBbAxBHnHmBxQgBjFDhDlAxCtCh@jAfAhFrAfExBbEnAlA|An@rB`@jACnBqA~@mF`@iAlA_BbDwAdFb@xDIvDt@fDiAzCGzATpD[tIyChK}GdEkHH_A[_EHk@RMzBNjAQz@c@`DaElAo@jFEtHk@nGuAbCiA~He@l@UbEiEnAcE|CaErD_CpDB~D]dGcDdCe@tBPbBk@nAsBrCsCb@cA~@{@nARvAtA`BDRI\\eAp@w@zLbAjCaA|@DdAe@~A^dA]^q@fAc@x@cAp@_CfBq@n@CtFsCvCkBbAkAfBaG`@sKP{@fDeFhBgGfA_BtAcF`AsAnD_AfGUpBgClAy@jCgAdDg@tB_BnKoErCDbEfAz@?",
+"bus|摆渡车|-41.6501,145.9615|-41.5840,145.9360|0":"zwe}Fob{yZ{@?cEgAsCEoKnEuB~AeDf@kCfAmAx@qBfCgGToD~@aArAuAbFgA~AiBfGgDdFQz@a@rKgB`GcAjAwCjBuFrCo@BgBp@q@~By@bAgAb@_@p@eA\\_B_@eAd@}@EkC`A{LcAq@v@]dASHaBEwAuAoAS_Az@c@bAsCrCoArBcBj@uBQeCd@eGbD_E\\qDCsD~B}C`EoAbEcEhEm@T_Id@cChAoGtAuHj@kFDmAn@aD`E{@b@kAP{BOSLIj@Z~DI~@eEjHiK|GuIxCqDZ{AU{CFgDhAwDu@yDHeFc@cDvAmA~Aa@hA_AlFoBpAkABsBa@}Ao@oAmAyBcEsAgEgAiFi@kAyCuCiDmAkFEyQfBoHlByBIeBcAsBcD[w@CiA[oAn@yBxEl@",
+"car||-40.7634,145.2964|-41.5369,147.1956|0":["~qxwFweyuZiDlA{Ca@@`DyFhFUrBd@tTpEjZl@rAh[jZ|YhH~NiAtLpAfTnFnWtJrLnKxRrGxn@dj@j`@nV~OnFjn@|Yt@?hAk[pBsMpEmLzHeJnNqHdPcGbu@mNlJ{CzNwJnH{IfNeTja@moAdIsQf@eH[sj@pAyH~EwDhPaAxEeBvB_CzKoSdBoFCoHqGc\\}AiN}GsTk@uDj@uG~Qui@xDwUuJaqABkFpCsYcBcQRwj@sDq[NqFfB}SvAyH|D{KnKkTrBeHD_k@rJwf@LgGiAsQvEi\\~ZqbAfL_QnMs^zJ_d@pDoXlDsNrD_JbDoErDg@dK~@vBc@`EsDlEeJjAqE`@oQxDkOf@cUlE}NzFy[p]go@|FwEpVoJbWaHpDsBvBgC|Vmg@bKcY|_@uZlPm\\toA{yA|\\yRjJuApRkHjDOvOfCdHxCtFHvC}@xKgItK{B~RcKhCeFr@gEBgT~@yJbN_S|DaZbBmCzJuIdDeIt@sJeCeZd@sIt@cDbDsF~McInEsFzEsQ`EaK`AcHu@{j@wB}PoEaRs@oGLiI`DySf@kJYcHaDuVg@m\\|@}\\{@gHmMcXuEmSC{NfCyYFcMmAeOyIyb@kNcPqYoc@uFeOwFqIaAgEmCkZhA}T{B_[dAaObHiSt@iFOgF}Hc`@[aFhE_r@pA_EbGsKlJsNhQ{KjGwF|RmIpIgPlCmC`E{@xRA`Cc@zBaBhb@aq@hAwD|CwWvAyEzBsC|[sQ`HkCjKmAfK^rBiAlHdApSw@~NsClJgDlPkJ~NcN~MeS~HoRdGgV|BePnA{QTeWkA_a@_C{W{Kms@{@mP@{T]yD~@yBlCoPvDuOdXgk@hGaSlC}N|AgOvAib@|CgNhFwIxNgKbEoEhBwD`I{WtIqLfHyOdG_KlWq\\dCoRnAuD|JaHvAcCxDiP~Em]zKeWhB{Zj@iCbTsZnAoDdEop@}@cs@rG{]t@{LYuH}DeIa@}Dh@oIEeKp@eIoAaUfBgOh@{c@tIw[|B_G`B}MtHqNJiHo@sIl@yRTsB|EgNjCoa@r@}D`CyDtC{ApTp@rDgAvD}CvOaSnFeNvMwNvRkYfTap@^oOpC}_@Xkl@c@oE{DePq@om@{B}Jq@cMkGgQMoGjAcGrSci@l@uG[wNhBuIrFmJxG{DjCsCrYio@fCk[v@c^bCeQlAcStImWfCkEnKaGbNkMtQ{K`FkEx@oCfB_@~EuGbKkSzJq\\zF}Nd[ih@hK{JhImEfLwCrPeBlFoC`HwIbH}S`LmRlC_Kd@cH}@uV^_MhNuw@xF}MnOwOlEgL|@cKs@uXNoF`AsLhBcIbTug@fRiq@jWgi@tE_QjIsd@bEiJdQ{R~KqS|DmEfHkD`RyCpGcEvEuHjBgHxAsPIyb@\\yPzBgSdDmNjF{M~G}Kv[o\\dF_HfIyOhFkPnEwY`Dmr@zBoNpLuc@dAoMA_LoCqTuG}OuGyHcYyTkIgOqCaKoH_k@_@kYhB_WpE}S|Ka\\vCwPnC{r@nDktAyDsg@qAyGaEaIoOgMyI}LsF{P_BiPh@aK~@mElLyZzDyO|Gyp@n@_S?e^_Cir@PkM`AkGlCsHnF_HtF}CfNaDxEY``@pAdLSbRuGzSsL~B{B~A}D|BwQhA_E~[o^bGyLdB}Hx@oJQmVXuHfIsg@pAqRFoPo@cWoFgg@ToUnImc@zL_oAhByGdJgT|AkHbDs`AtA{JjC}H~DuFlFaEvd@iZ`OgMxQiKxSgOfj@ak@pNeExEkCxKoKdAeCfCaAxQsQfWog@`JmTtLy`@v^gaBhIcW|MmVhQqRvvAo}@pvAehAhMsNjHsKnb@iz@bNmPvXmU~Sy]bYe[zI}CnPXhKw@pTgGpFHhOdDbIy@tIiGl[k]d[iOjNaDrXn@`_@cAzWfD|GPfYaBbMJ~LjDvO`Bls@dS`J~@l|@iBbkAmLbYwIraAsj@vO_LvE}FlaAieBdF_FfF{Bxb@}JvWeAfMcF~GeAha@c@fd@dBjFoAjNuJzFw@vU~EhTu@rFpB`JnHlEnApZKhLyD~DoCzCaHl@wFr@o^j@wF`YabA~D_LxReUnEcIfCwIvEw[vBoGfFuInMeNtJgNtDiJ~FmSpGiOzb@cl@vCcI`CqKrDqHlCeDjScNjHuH|IcNrFyMfDmMvBwM~SetBbBgf@xBiaBlM_wAdLs}@n@_LWoOoAqKcDwLiTwj@}AkJe@kJLsKt@eHdVuhAfBmRh@yZAavAo@we@mAmX}JchAuB{k@nBauF{@qOgJqt@w@_U\\cQ~DcZ`HaUrGgLbZaa@dFgKrD_Ld{@wwErHag@bFgQrTae@dGiWtj@mlDvWaiEh@eOW_XwQuaDgGae@aJs[s|@{vBaJmQmi@uqA_IiP{l@qiAo|@uwAkH_IiGwDmf@yM{DaDuCsEqCyJqAmRqAiI}Ng`@kFkTsBgOgEog@uC}QyG}UaIqPeRqXeK}KqFaE}OmF{WeAaIqDcEqEwCqGyAeH}@_KoBs@kAvBz@hCnD\\pGQlGgBzJgHnMqRdE_ErFgCvPcDhEaCfFaHrHmS~IoRvSu[nVyZpp@kn@fIkErHeBb}@{AzJmBjI_DbGuDhXqWdH}CpKsBtAaAlAeCJgDpKe_@rRiTx@sBp@HX|B~@S",172],
+"car||-40.8581,145.3989|-40.7619,145.2983|0":["zakxFafmvZcAfKiIv`@E~j@sBdHoKjT}DzKwAxHwBfYrDx]Svj@bBbQqCrYCjFtJ`qAyDvU_Rti@k@tGj@tD|GrT|AhNpGb\\BnHeBnF{KnSwB~ByEdBiP`A_FvDoAhGXbl@aAlJkHjOka@loAgNdToHzIiJxGkIvDwz@nPePbGoNpH{HdJqElLqBrM{Ap\\oo@c[_PoFk`@oVyn@ej@yRsGsLoKoWuJgToFuLqA_OhA}YiHi[kZm@sAqEkZqGCe@kYbCOPk@[iSbCGtAhBlEdAbB}As@_@OqB",19],
+"car||-41.1301,147.3415|-41.3824,146.3248|1":["bf`zFcshb[o@rApAvEn@R`@oCgDiFqFb@oA~@xBpBtHvLzIlHrGxB~AUpKoHbG}BtIb@xB_@vAyApAwHx@aAlKr@bGjF~JPtGtA~QgElBNxA|@u@rFxDtUhGxOvO`QfJxCxCpCrLza@rCnSvHfVrCbb@]fL_Gfe@gB`[PpD~D|IlL|k@lDbJ^lKf@xBpFzJ|NjO`@pCIpIt@~CdBhBpEtAvAzBfB`XaBtK_I|RmEpCuUjJcBpBQ~FnEja@CbDs@vCeMlNgErJ_BxHeBpT?pE`AbC~KxGzC|DfAnEn@dKlCfP|E~IfG`DxNtD`Gm@lKz@zKfIdRtTbMhKzP`DrDHlGy@tH~AvNz@tEtBhHSbGr@xZrSbKeD~AB|E~CdFlI|B`B`Bb@fP?vMtJ`HrCvJlB|H|IbFjDfOdJ~O`HvAu@jIoNbAXtArJbAt@vCqBzIwJzHW`VoIvL_OxBaEhFmEvgAcOpABbYxKdCXb]sM~DQxMx@hE~AtHzGtMpI~EzA|MyCrCyB`G{HvRqMpDiBzJwBjIRhPvGdh@jGrG`Bxc@lYxFnIjIfR~IlJhGfCdZtEhHvDjhAzzAlDxB`OvDpCfBjHdI`EtHtHfJfLfJ|XpFbC~BxE~QHzC}ApL@`DdFrTrBdRT`PcG`Y_@dJvAzZiAzIEdGv@~FrDzFlb@j]|EjAzq@gR~GVvI|FnEh@bKmDpLiA`OoIbED|BjB~GdMzXvPbFzF`IdN~^fw@~K_KhCg@`b@lGpm@pNtDdC`DpE~BzHdAnPx@bEzBtDxDfBxEUzFgEh[ca@vRkQfGgLRsCh@q@n^oEzb@f@vx@eSzLkAfTPrEeCdVuUlWuGdE]bHGfFrBhCEt_@cUfFcBhpAg@hHg@rCsEbBQpAlBn@dJhBlHbCdFzCpDnDzBvEpAlPRrH~@xN`G|G|F~KrM~Rb[zGdPnDbNjCpPvE|i@xBzOhFbTrNl_@vAtInAhRnCxJrCjEtElDxa@hKpM~HbFdGno@|dAf_AfhBzl@xwA`JlQr|@zvBtGnTzDlSvCvWlP`tCbAv\\k@`X}KnnBwGngAsCzXck@vkDeEdPsT`e@cFfQsH`g@ez@ztEsEzNeFfKe\\ff@_FzJeHrW_C|S_@xSf@jOvJpw@x@zOkB|tFvBfl@rLtwAXnS?jqBi@xZgBlReVthAu@dHMrKd@jJ|AjJhTvj@bDvLnApKVnOo@~KeLr}@mM~vAeC~gBsCxn@mPb~AiFbZkG`RuGtLgMvNkSbNmCdDsDpHaCpKwCbI{b@bl@qGhO_GlSuDhJuJfNuNtO_F~I{BjIuD`XuDlLkE~GcN~NwEbJu[phAs@rI_@|]aAbGkC`FiCtBgN|DThHjElIXdBQtHiBxCmNpL_EbI}E|m@qDbTgGrj@iAdD}CjAwd@aF}^wIcMh@_WjWu\\fGaJAuZtDuHnBwGKeQbDiIjEuFdJiMrAaBlAsDa@_F{BePbNcEtFmEfOaJzNmQ`l@yUhZs@lEGh]eCnGwTxPmKxP}CrBqd@|Jwc@_FuBC_ChA_CtBi`@rk@mFdCsNl^ub@fWkFjO_NtJ_L`Yo@bD_@z]mIpc@lBdQ?lCw@~Eu@jB{JdL_DdGcG|GmVpl@cXfOmF|FsIb^uKlW`HrGjVfb@vQpMtHfMjQxHlRlNhFdBxWjDvDvFpCjBbCzEhBrNhB`DfMzCdEFfMrFd@~ARzHYlSh@fEjA~ExM`XvWpLlJiArDdAzLr\\vKrKfAvBPbBe@bImFbh@aElQU`PeEdn@gAfIbApKcFnK}AzFQ|KmDlXr@xJnFlTV`EwFlWmOli@f@`@Vq@",124],
+"car||-41.1634,148.2827|-41.3236,148.2498|0":["bvfzFwm`h[rG|AnGOtA}ChEo@|AeBlAXrAhGo@lGtFvAVhFrAd@tKiB~BzExa@`h@~BnM?dHj@jAtAf@~As@pKuQtn@zFfa@}@`f@oHtXsLh[w@vB_AfJiNxT{VfB_ApCn@jEdF|C`BjQl@fL_FhSNtLxDhFrE`A{@tBmFxDmS|SaQzByClC{IxAmBjObJjHpCrHrBfMt@bLfHpM|B~IwDnZaFbW_RnKyEzP{A|BeArStJdFnJlFzEjE`RnE`JvBbB`I`CjJnIdS}@pJlFfMlCxIdHpKUjf@|CbJwBz_@{@xF`ClKtJzHnDvHp@hMc@~J|Ypd@fo@|@v@dIjA~CtFnEvERhEqC|`@zIzAPmA",22],
+"car||-41.2520,148.3059|-41.5063,148.2717|0":["f`xzFc_eh[tAhDHbE`CtOvEzFXnKjDxB|CdFjBbIpFbOhCnA`IsAnQVxCbBpFjAzD|F`S`JdFnJlFzEjE`RnE`JvBbB`I`ChI~HhDT|NcApJlFfMlCxIdHpKUjf@|CbJwBz_@{@xF`ClKtJzHnDvHp@hMc@~J|Ypd@fo@|@v@dIjA~CtFnEvERhEoCha@pTdDlNvIjAU|JkK^iHg@gIvB{Ft@{ItAm@fFClAiC`AaGbEwF|VyB~AmCtAwGrOuL~Gi@pIjCpJnArCo@rHeGfEc@vHfDrO~DlGFfNgBbVuLjFs@jI\\`C_AfCyD~@_JlGaVjBeCnIqEvNmYzAu@jQsBxPRnBsAz@uC`Fye@vD}HbCuCnDeB|CQna@pMrPkGtOMrRbBvIhDvOpRbFxD|x@xYhNpCrLpHn_@pCbPNfwAlZ`]zKth@lW|b@nPxQ@~PqDbHt@zBrAdHzJlBbRn@xA~JpCr[dA|LxDjGbGxDvKvLpLxNvIdX}@jPgGdP}@lB{AxCmJtDsAjGx@lXzK|NjBng@dOnKfI|GvAxDhCvDrEnNbHbPb@tTqDzNWf@gK_Ggh@o]aq@{DwD{IsEoEmGoCoMEkGl@cGeGiA{R{@iN_Cr@kMiKyA",39],
+"car||-41.3236,148.2498|-41.3209,147.9212|0":["r_f{Fe`zg[QlA_KeAqUnHcIfhA{ThHqTtWmBlHOhDrCbJHzGsJhd@aGzE_IpPmHtAkBhAwR`d@}A|YgXt}@eKpiAcOt^wOvk@gM`T_DpRDxS_@xFwApG{GnOeAjEmB|a@sCjSy@fMj@bObHlc@b@hPc@fNqA|CgGjG{H`HoJlFeTvU_F`LY|RbAxN{Fnn@pBrXeBlNw@|A_MvKcH|OwN`NqDr@oDbCcHl@yDdEmAjFqArBqKfJaMjCiHpNc@dDh@~LdK`O~BhHEbCyBpG?hDfFj@fA|AYzH_ClS`BjHFvKhCrFcArFh@xEqAzB{FbBgAtAg@hEzChGPzBcCrE_AhH`FdMXpBIjByC`J^xFlErSxB`FvD|DdApErEnHDlA_BxANlEpC~Dl@hFpErBv@rIfCnC~@lCjDt@zF?~AhBl@bBEvBgDbEfC~DBjFpBhJvGnQbF`HbH~N|^~VpKrE`HKxChBhGeBrGiJpAkDhEuBvBv@fD`EdCt@fBbCxJfj@|E`SbLxP`C~YnEvHbMnFtE`QxHxTbCvU~DfIlDvd@eBh`@v@rLChKeBnMRbPmGfJsBjIhAnGxArC`@bLt@v@fAEbAyB`Eq@xKnCJtCn@~AlDvApChFjDpBnElHj@~BpDvAv@fEbFpEfCvKj@r@~A@Fd@}C|B}AbIoGz@q@|@CtArFbHzD~A`CvKjF?zFrHnBhOi@pDX`DnMvFlDrD~FFlCgAfDrEbD~AbId@iBfDvCtCp@zCeMlN",41],
+"car||-41.3236,148.2498|-41.4461,147.1234|0":["r_f{Fe`zg[ZDInArHlAfMjIpBI|JkK^iHg@gIvB{Ft@{ItAm@fFClAiC`AaGbEwF|VyB~AmCtAwGrOuL~Gi@pIjCpJnArCo@rHeGfEc@vHfDrO~DlGFfNgBbVuLjFs@jI\\bBg@dDqE~@_JdHiWbLoHvNmYzAu@jQsBxPRnBsAz@uC`Fye@xFsKnEyChHId^|LrPkGtOMhQvA`KtDvOpRbFxD|x@xYhNpCrLpHn_@pCbPNfwAlZ`]zKth@lW|b@nPxQ@~PqDbHt@zBrAdHzJlBbRn@xA~JpCr[dA|LxDjGbGxDvKvLpLxNvIdX}@jPgGdP}@lB{AxCmJtDsAjGx@lXzK|NjBng@dOnKfI|GvAxDhCvDrEnNbHnQ^|PaDnGYlG^dHlBnGtDnL`KlJ|B`I|UnHxMfEvDbErAzG`@fKuBxNxAzLLpClDCnAmFU_FzC}B@qC|AyC`@o@dBXpDxArBdETjA`E~CtCpD?RnGxBvA|@fF|A`BhEg@VfF~ArBpBhAfHaCh@Ps@hJ~EzDfHdRvI|F~GjIlBt@bBpE`EX~@n@|JzSlIrHlVbM|SrPvl@lNpJxK~@tE}BbJAhBhIjWzE|S`@tH_JvaAAjl@zBva@Nn]uDf`@YnsAuFbk@{At[_@jfApDpZxYvaBdP`pBrDzQdH|M~T`X`f@hdA|Jhf@`LhYxP~gA`BfGnaD`mG|C`E`N`K~R|ZlDhLfJveAl@rBlc@j\\xDbFp@lGu@f[a@b}@RpHzJjf@bBfCtFjE`A`ClC~Mz@tIpCrI|B~MbBrBpGlChLlNlBdH~@vIzGjQlYnJrCbCpS~f@ryAjmB`FjI|Nv[`JxItLzFdC`C`\\~vAnIlMxGzCpGbGvA~InTre@fAzInApDrBdBrKtBdDrBjg@j_Az[dXrJpKhKtZ~AhC`FxDtDtA|Lo@rExAfD`ElDzMrA|BnMdGbJnI~AzDzAnIj@zNxDlV`ClGfLzSvAbFJ`Dy@nPpD~\\b[dn@tIhV|GnHtKvGjBxC~L~h@f@l^dFvj@fDpMjGlLfOtTf[b]tu@|dAb]lb@zd@fhAlHjGfXnZ|t@rn@jA|BpCzNlGvLjArHr@tMrRheAxC|IlP~Z`Jbe@jHtShAlJYbbB~K~gA^rJhAzk@_Cv\\gApi@rFhbAo@~LsGrRqBpLkAbg@^lFfGl^xBnTtRtq@nCfV^bTk@nUeCzXaDtRDlKhV|eA~AfQi@rQZzJhNpp@bF|c@bF~NzA|QjBtu@hOfb@nDjL~@tFd@`HVhZnBvLlDfIt@zDrM~oBvUp_DyJ|GwX|ZwGnPoJ`a@oDrKil@vz@iY~f@kUlTiL|NkoDx|Eg\\bTmFjFkN`RgPzMmEfHoHbVcLxReLxL_StNyeEdhEgyH~vHihAfiAgFvGqIvVaXte@whAtl@ghAtq@qPpIs[nIiSrDgLf@{WwBgIbAaEnBi_A|r@ug@dQ_K|HaDpFsKrYmDjMuJdh@eRlk@}G`KePdJgCrDiApD_D``@GfFp@|BwA`IaGflB{@nGsBbH}DxGoClCmHlDyFv@gFWcFyAmh@c[eHmF_NgNiI{FkiBsq@kPsH}LyI}HiI}E{H{IuSgHwI}L}FoIy@sFV}LpEeUxT{GfEeIzCcMtB{y@lA_JpBkGbDyp@dn@_SfV}Xpb@}FzLgJrVqD~F{H|EqNdC{F|B{ErEuLhQqJnHcFhBiHv@oSg@kpAZwFxAu\\vShEpDrBlFTzBs@hG}GjXtA~B{@pKiFpI}FbDmDhE}CrLL{D",134],
+"car||-41.3824,146.3248|-41.5835,145.9369|0":["boq{Fgab|ZWp@g@a@lOmi@zfA`cAhBBfGmDlAInKhI`FpHdCfKvIrRlu@ls@xz@bv@~AhAjYzF|MvGrJrKxBpHg@rMp@|IpIbe@hCrR^ps@~Aru@TfDnArDhR|]xKjP|L|_@~^zu@zHrCpBlBho@|v@dG`M`KhFxDv@xHk@|Dd@r]dZvHp^`ArQjN`_@jHv\\pClEPhNjCnEc@rOaBlKgCzA}AxCn@rFvDtO?rM|AxICfSr@hDqAvMDjFbFlXUfGh@dRk@jC_PxYqAnGgH~Rb@tE_BnGKlCX|CxAjEIvAyB`FBnEi@pA{HIwCfAeFfROzGzBzFlClApE}CkA|C[rEaATiDeBcE[iD}C_DGaAm@[ZtEjBzC`GrDtAxGzGzDhBn@dBCfHlJfCk@rH~@~GGvFb@dAr@FlBwDAwFjAaDvBw@nFA`@j@Wt@iDdA_BvCaA|R^hB|ChDzBlOrClf@DxHd@f@f@a@l@oDj@qJ^[J`@UdDl@lHOdHqAtLcD|MA`EoAdLpB~\\hFtGoDvH{KtLaAhCo@hGdElAp@jFh@f@|I}ApAP|EdEf@zEjAdDhHfCtAUbEqE~D{A~AeDrBmAxBxAXdHdC|GtBaAvIy@nCn@vA|DxBlAxAAdDqC`FbA`BbBpItDKfA}Cd@mAbBEhIR`B~@jAjdAz^hxBvWxHlFlDn@pB`B~BtFhAvJhB`HpDlIfE}AjFnAzDE|HvErVhC~Wm@rOnIxE`@|GxFpA@fHcDnHgAnClAlJzLp@fEm@bEwHjG{BbGO~Hp@~IsBdO_EpHd@rLuGrJqAnMcEvL[~Eh@~O}AnJoA`Y_Grj@qAzT?|Ow@jEmInWLtO|BhYi@jDiDdI_BzPrEjj@jBzp@o@pGqDdJs@bE[rZZbFlN``@bRjW|GpGlXhi@nKzc@jB~Nr\\E`ElAfBlB`T``@tf@z[tGVvMeFtES~DfBtR~OdCfCxAfDt@Hf@iA?aAk@YVoBhCN",44],
+"car||-41.4380,147.1385|-41.1301,147.3415|0":["nj|{Fs~`a[s@gC~C}BbCnFsY~Ym@xAXlBqHYoNjAa`@jLmTrEyJ`@s\\q@wJ|@qHfCiGlEmJjM_SrQg\\lb@qCpBcJ|CqGsOmA{QoAkGiDoGyEmDim@eOab@mGiCf@_L~J__@gw@aIeNcF{F{XwP_HeM}BkBcEEmQ|JeJZcKlDoEi@wI}F_HW{q@fR}EkAmb@k]sD{Fw@_GDeGhA{IwA{Z^eJbGaYUaPsBeReFsTAaD|AqLI{CyE_RcC_C}XqFgLgJuHgJaEuHkHeIqCgBaOwDmDyBkhA{zAiHwDeZuEiGgC_JmJkIgRyFoIyc@mYsGaBeh@kGiPwGkIS{JvBqDhBwRpMaGzHsCxB}MxC_F{AuMqIuH{GiE_ByMy@_EPc]rMeCYcYyKqACwgAbOiFlEyB`EwL~NaVnI{HV{IvJwCpBcAu@uAsJcAYkInNwAt@_PaHgOeJcFkD}H}IwJmBaHsCwMuJgP?aBc@}BaBeFmI}E_D_BCcKdDyZsScGs@iHRuEuBwN{@uH_BmGx@sDI{PaDcMiKeRuT{KgImK{@aGl@yNuDgGaD}E_JmCgPo@eKgAoE{C}D_LyGaAcC?qEdBqT~AyHfEsJdMmNr@wCBcDoEka@P_GbBqBtUkJlEqC~H}R`BuKgBaXwA{BqEuAeBiBu@_DHqIa@qC}NkOqF{Jg@yB_@mKmDcJmL}k@_E}IQqDfBa[~Fge@\\gLsCcb@wHgVsCoSsL{a@yCqCgJyCwOaQiGyOyDuUt@sFyA}@mBO_RfEuGuA_KQcGkFmKs@y@`AqAvHwAxAyB^uIc@cG|BqKnH_BTsGyB{ImHuHwLyBqBnA_AhEg@f@Bp@`B@g@",54],
+"car||-41.4461,147.1234|-41.4380,147.1385|0":["~|}{Fm`~`[n@{B\\Nx@_CjDkEePwOkF_KbAeIzEuGkD\\cHwTkEtCeLo]cKpHr@fC",6],
+"car||-41.5063,148.2717|-41.1634,148.2827|0":["jui|Fei~g[hKxAs@jMhN~BzRz@dGhAm@bGDjGnCnMnElGzIrEzDvDn]`q@~Ffh@Y`MqMi@mVxDcPc@oNcHwDsEyDiC}GwAoKgIog@eO}NkBmX{KkGy@uDrAyClJmBzAeP|@kPfGeX|@yNwIwLqLyDwKkGcG}LyDs[eA_KqCo@yAmBcReH{J{BsAcHu@_QpDyQA}b@oPuh@mWa]{KgwAmZcPOo]{BsNgIiNqC}x@yYcFyD_QmSyIyCiQwAoPP}EjC{HzBe^}LgEOmDbAeEdEiElJoEhd@{@tCoBrAyPSkQrB{At@wNlYoIpEkBdCmG`V_A~IgCxDaC~@kI]kFr@cVtLgNfBmGGsO_EwHgDgEb@sHdGsCn@qJoAqIkC_Hh@sOtLuAvG_BlC}VxBcEvFaA`GmAhCgFBuAl@u@zIwBzFf@fI_@hHsL`LcOwIqTeDnCia@SiEoEwE_DuFeIkA}@w@qd@go@_K}YiMb@wHq@{HoDmKuJyFaC{_@z@cJvBkf@}CqKTyIeHgMmCqJmFeS|@kJoIaIaCwBcBoEaJkEaRmF{EeFoJsSuJ}BdA{PzAoKxEcW~QoZ`F_JvDqM}BcLgHgMu@sHsBkHqCkOcJyAlBmCzI{BxC}S`QyDlSuBlFaAz@iFsEuLyDiSOgL~EkQm@}CaBkEeFqCo@gB~@yTzVgJhNwB~@i[v@uXrLaf@nHga@|@un@{FqKtQ_Br@uAg@k@kA?eH_CoMya@ah@_C{EuKhBsAe@WiFuFwAn@mGsAiGmAY}AdBiEn@uA|CoGNsG}A",49],
+"car||-41.5369,147.1956|-41.5445,147.2063|0":["tto|Fgcla[[xAd@j@Oj@qAcDcAq@Au@hIcHdv@wy@eCyFaJrHb@lAZU",4],
+"car||-41.5835,145.9369|-40.8581,145.3989|1":["rwx|FuhvyZiCOSq@mHmE_AlC}OqM_EgBuERwMdFuGWuf@{[aTa`@gBmBaEmAs\\DdGdj@PjGk@`NwExYw@jJbBfq@_Bb[Cxm@wDxZpDf`@pMxc@vBpCdKpEnBnD@vFgCxMjCfi@S~F}@vC{BpCoQbKyWhD_FfCkCxCuBrFmHf`@oC`FyEnDkZ`EaUSkRbCqCbAsB`Ew@jN}@pDeIpLWrDXtCvKlPpBxR|AvGhIfMlDt\\i@je@bI~fAdApG~CvJ~Pd_@nBxMrEzt@zO~|@p@~Q{@lhA`AfPtN`f@tAfSzAtIfHhO`DjKHnGiArHmC~GgBjJZdOvQx}Al@jKAxJu@jKgIbk@aA~OPhOxN|kBi@jKiFtX@xJ~DlUzBdEfR~JzSbVbA`E~BpSulCdqBaLvOiIrGuLnAyHuA_R{Gw~@oB}mApEmPjBoD`D_BzCuEvRyDfIok@bl@k`@p^evBdqA}eCdu@qIlHkYba@kL`Jen@zQyGOQjDXfCnDnCqO`g@qH~J}G`FeHdDaBNyq@iK{L}@_Q^eHv@q[jHk[nQcc@tp@aTh_@yAzE_@rMoExDqRc@_NfDeE|CeE|@en@UuIwG{DqI}GsEiL^cKiFiNg@aEy@}I{IeOmFkDoGaC}AkBaDwDaByc@~ZcCvC}KjU{@f@{@QaEiGqAk@sVkC_o@_DwGsAoNnAuEk@gSjGcDH_Q{CgHwDmP@qI_C{BcB{Ka[eEuCkf@qLcMiJaHr@gIuEoMaBwGzAiU|RoQ~GwCtF{@hKp@pEApCcBbFgAnAsF|BiNzAqDuFcCgB}AiDmEo@}B{F}FoA]m@hByCzD[lDcCgA}IgCwFEoB|@{A|@gGnBuBtIqQM_AqBDgFtC}ArCo@@a@}@jAiIGqE~Bi@Zm@hAiXU}Af@}AaBcFxAgFwEG{EyBgCoEsBsJ^iAzDm@?eAqBwAsFiAiC{Dg@}BiDgDg@qC{CMsEqDsHiHu@qDmAZmF~N~IhNr@hExCbETxGcDtKRnBYvFqBlI?`K}@NgC{C_Cb@eFsC{BDxG|P`CfCc@fAsEz@wCiF{EwCaCfGq@b@eBEwBkDuBw@cE~Dq@GaA{Qv@mMgBuGmDkHiBz@{@nJiCfBsEq@oEaGcQ{BoF}BiWiE}Bd@}IrGmEr@}HrDuEc@wIiDuQt@mCs@oCqEsE}A}CeGyEsEwC{FsGgEk\\_FuB|BiATkHyCgVfBmEyAsAcA_LaRmKgF}FmE}QkXyF{EiCc@wAoDQsDcCoFuKuEwG_HgM{W\\gGiAiEA}BmAmDwCmD}@iDyD{DcAiIeNqOwJkJiFgDeGSoCmBcBaBm@iDcCgBqP}A_JaGsI{JwBaHiEaBcD`@_IcR{CyEsEiD}LeEuv@e~@oDsGeCaJcCeEaCgHcDmCkKuAuJFsJaJ_DmHmEkGkA}GkGiFeEiKiFyAem@g`AcQ}_@wZs`@qTmMmMkKaa@oCoDkAaOiN_GeD{BuCoDwJ}EqDqKuCiHAgEeCwFiH{YgOgFaCa^_JsLxEkSqAwKjFcWfE_BG{NoIgVwFqFQuE_EcIo@cT}HkGePsDsEwPiFiQgAyAu@eIwGcV_XaU_DkMnCkW_A{GaEsPiP}GbAoE`DaQeH_ExEwDz@w@x@uEvIaBpFuF~@_LmBkIoHyHJqGeC_I[mCsAmCUcJyF_UkD{LcHwJqB{FyFuFkAmIdDwFt@iJxCeIs@yIcCiQ_MsBi@eLtA}NtG}QGsAxGRvWtAdOdHvb@tChWtArTj@h^u@nWqDfZeGfV_InRiJxNwIvJcMtJgN`HuQ|EoMrAuPIoBlAyIqAeMn@kKhD}[rQ{BrCwAxE}CvWiAvDib@`q@{B`BaCb@yR@aEz@mClCqIfP}RlIkGvFiQzKqRf[aB|FyD`p@Z`FpIjd@[vFcHtR{AbL?jKrBvTkAdRLhE`CxV`AfEvFpI|DbLdElHlXha@`K|KxIxb@`AxJNzJoCp^IzN~EhUjJzQtCjKu@``@f@l\\`DtVXbHg@jJaDxSMhIfJjh@j@vH\\d^m@lMuExL{ErQoErF_NbIcDrFu@bDe@rIdCdZu@rJeDdI{JtIcBlC}D`ZcN~R_AxJDnQ}@~GsDjGuQ|IuKzByKfIwC|@uFIeHyCwOgCkDNqRjHkJtA}\\xRuoAzyAmPl\\}_@tZcKbY}Vlg@wBfCqDrBcW`HqVnJ}FvEq]fo@{Fx[mE|Ng@bUyDjOa@nQkApEmEdJaErDwBb@eK_AsDf@cDnEsD~ImDrNqDnX{J~c@oMr^gL~P_[pbAwEh\\tArS",134],
+"car||-41.8802,148.3076|-41.2520,148.3059|0":["`vr~Fsieh[y@AuBvZiUkDsDpBqDtUiFtG}BtKyJjPcBhIi@bHNlExBjFRdCoD~\\qC~AmM_B}KJcE~@eFtC{BrCgNd\\qGfH_CfEeJ`_@k@tKuAbEkFzA}RzQgGhQkLnO_OhHmT~DaFSeKyD_KzAmGo@mImGoF}JkN{MiReLcSeB}D@aOrBg{@c@{Ce@cM~@oOg@yE|@uBzCwAp@{XzAgEe@{GyDyMwA{VtC_MKuIrHwOlV}Bp@qMkAoC}A{CqD{X_e@qDwNgKuNoCoB{IkEs_A}Oss@aXgHpAe\\pWiG~@ib@cKo[vGwWoDia@pEkf@{HsTpAk`AoAoQqFit@mb@gAVeDnGwCdAoOyFgQ}CaBj@{H~HsG~D}VvF}JC{JqFcP}YqEeDiG{AyMbEoJYuDqAyS{NkUeHgEwDkGgKyDyDyq@i[{PyMwFmGmXce@iEaEaGkBoSaAmSmHqReEoFqE_QcXyGeFaGoAyFLu[hHoRf@qPnEkE_@aJqDqEi@oSrCkSu@wa@bQiRd@oFnBaElE{L`UgXj]s`@~^aErAeD@{LoEwCYcLbAgFlCoCfDsFjOmMtv@kGxKiHzEkb@nJgMPkLaEaY_WaEcBqEWeG|AcQvKeFtByVz@gMfCiLhGwZ~BqUnNmEzGaSdj@eAzITlJ|AjHjB|DrDvDlHlDzDvDl\\nn@lBnJxD|b@_@lIqMi@oXzDgLUcF_BiJmFmEkF_DiB_Fq@mL{Iog@eO}NkB{VcKwGkAeEr@oDfKmBzAeP|@kPfGeX|@yNwIwLqLyDwKkGcG}LyDs[eA_KqCo@yAmBcReH{J{BsAcHu@_QpDyQA}b@oPuh@mWa]{KgwAmZcPOo_@qCsLqHiNqC}x@yYcFyDwOqRwIiDsRcBuOLsPjGoa@qM}CPoDdBcCtCwD|HaFxe@{@tCoBrAyPSkQrB{At@wNlYcLnHeHhW_A~IeDpEcBf@kI]kFr@cVtLgNfBmGGsO_EwHgDgEb@sHdGsCn@qJoAqIkC_Hh@sOtLuAvG_BlC}VxBcEvFaA`GmAhCgFBuAl@u@zIwBzFf@fI_@hH}JjKcBPuMsIqTeDnCia@SiEoEwE_DuFeIkA}@w@qd@go@_K}YiMb@wHq@{HoDmKuJyFaC{_@z@cJvBkf@}CqKTyIeHgMmCqJmF}NbAiDUiI_IaIaCwBcBoEaJkEaRmF{EeFoJaSaJ{D}FqFkAyCcBoQWaIrAiCoAqFcOkBcI}CeFkDyBYoKwE{FaCuOIcEuAiD",76],
+"car||-42.1366,148.2994|-41.8802,148.3076|0":["~xd`G{uch[`@_@i@}AHyA|BE{@mGwBkCuF_CmVb@qD|@gSxMcE`EeCXkAjB{HjDqErDy@pAIdEv@zAfC~@dAzAfCfMuOpV[`IiAhFgWjSsH|DuE`NiGjJuMjHkBdCeDnJwApBgK|D}D|EoAhFQ`E|BrZbBnEbGfF|AxNMrDgDdS\\lClDbKMnDeA|BmS|GcLkBcHlCaDTsKuDqCZqBvByC~KkDxGiPjP}GzAyKaBaEvA{IpIsFlPsJfI{p@`I{I~BmGxGyJ`VsGtEmo@lOcF`@cFOkcAyP}l@hA}GzAiK|LoD~BeE`AoG_@es@}Ou^qXsr@yLsIaC{EeF}b@icAwEgIaHoDmZoEoJQwI`@wEfBaD|CwH|LqY`TqSxRsEtA_YrB{C~AmHhJyB|AiNjBqBbAgCpD{DfNoElDsBNuD_AeQ}OiIwFwEwAeX[iZjHwTwLiIkBsLKaHfA{D~CuCrFmMrj@aBnSjBnX{OwIs`@k\\ePkJuJuHcCqFaB}RcDyJe[yb@oVqSkE{LwAqB_j@y[ws@oMuUYeDyAwEuFiC_H_F{[e]iaAyDkl@DcLoDuIoAik@b@gMdBqPg@cH}@aBwGgCwd@wXtBwZx@@",38],
+"car||-42.1454,148.2894|-42.1366,148.2994|0":["xof`Gcxah[_AcBh@`FkCkCY}CkBeG}DgDeCaI]mL~C{K}@cDuBXqE}DmFpHmCZyG_HsAuCI\\eBi@WjBh@|Aa@^",6],
+"car||-42.5014,147.9143|-42.5079,147.9128|0":["|`lbGqoxe[~@LrArR~@lEdDbF`FzBtNkA|DNtAgI}@_OYD",2],
+"car||-42.5079,147.9128|-42.1454,148.2894|0":["jimbG_fxe[XE|@~NuAfI}DOeMrAqD{@eCkBcDuGoCw\\kKy_@sP}QoPwTaHyF}CqSoD}HcDqByM}D}JhA_ZtH}ZtPao@~g@}EzA_Ov@qDw@gNsGav@ua@mFyAcG^qN~DeKf@eSjEiJLmK}BsXqKkn@yIqa@wL_YwB_IF}QfDyStB{DUqOgF_YjG_OIaRpByQAoH}DgViF}n@yWyoAyM}f@mDmHpA{WfTkZbYiL`SiF`Ei[w@cVcGwM_J}FsFaHkCyCkC}Ny\\gJ}LoFgPgCgBoIeCkLaLuG{IgFgNiN}NmDwFsNsPsh@cMoJoF_I_OeJgVkGmE_AiBsDwXuA}RoD_MkLyOaL}WyHsGiOuH}QqZoImIyBwA_TyGeMsGuKoOiHiGqEsB}w@rDwKxD_T|@_Dq@{b@wRsOuDw_@kS{W}IaGmDwPZqCwBsL_R{MaF{HsSwKaDqHsN_LqGcH_PcDqEyDyAmGLuk@kKqB_BqHwMwD_UwDyHwE}CmYgMcPoFgKoHkLaWiHgK{FgMsKkZcB{IaB}DeE_EwF{J_K{LiCq@cKU{NoJ{N|AsIKiHyG}PaEaIyJiCqHmGkFuMZsJtD}[fG{_@rEmXxJwRZkXvBgRiDyV{Kab@}BeN_FwGEi^y_@oJfW}KpUgF|WyCxJwDrGiMvLiGtWcAdBeBz@qRUkLkBsNW{BeBmQiZcDkDiRsB{z@wWuD@qIzDcI[{BsA_IqJuNcDaHvAaIhH{XnBiPbGgHtHoUv@kc@rQu^bWwIdQuE`EyEl@iKcB_SnEoToHkRt@g|@_Fq]c@gFkDgG_LetAieAcKR_VbH{HuAaEyDqMsSoBiL~AaXjBuk@`CgS?kFeCuIiN_RuGyOFiFrDoJXqI|A{MSwPgHqPIcMwCoMn@aEQkD}CqDsHsPx@gJOqBsD_DuBuLuCmGsDwAeEaFoEcWaAsC}AcBgGyBkAiBeCeKiFaEyJic@sHwDeQyVEeIwF}DwNkAgFsDuGyBmAIkIvBeBK}CaA_HmFoAqC{@sKqFoIuDwOwA}AsGcBwHcFgBoD{BgK}C{GW_DbAeLiA}d@fBy[OwEoZkq@cOox@wLs\\iR}p@mCaNs@gNy@oFqCgGkEkDkBoXrAuQbMmj@xBsF`HwF~N}@lNdCvTvLhZkHdXZvEvAhIvFdQ|OtD~@rBOnEmDzDgNfCqDpBcAhNkBxB}AlHiJzC_B~XsBrEuApSyRpYaTvH}L`D}CvEgBdOi@n`@hF`HnDvEfI|b@hcAzEdFrI`Crr@xLt^pXvx@bQzD]bF{BnJmLvFiCjm@}AjJt@d{@fOfMQps@yQjEaFxIsT`HoG~{@_MbJaJpCgKtBcE~G{FfFwA`HxApEI|CiA`FoEpJ{KtCgGdCqJpBwBpC[rKtD`DUbHmCbLjBlS}GdA}BLoDmDcK]mCpDuTSqIeAkHcGgFcBoE{B{Xd@qIx@qClCwDnJiDbC}B|C{InCgEtMkHhGkJlDyL`NmI`ScPhAiFZaItOqVgCgMeA{AuCmAs@eCb@mDbFsErI}DjAkBdCYbEaEfSyM~PiBvJL~GrDdAzBnAvHrHvIbDQlFqHpE|DtBY|@bD_DzK\\lLdC`I|DfD|BzGhCPjBdFkAaB",98],
+"car||-42.5098,147.9154|-42.5014,147.9143|0":["lumbG_vxe[WXnBzBMz@}AYcA_Bym@bJ]_F_AM",3],
+"car||-42.7338,147.4400|-43.1458,147.8505|0":["nmycG{z{b[t@eVwE}p@aBma@uEsu@fDcPf@sQfByNbHwKhHiYfFcG|IqF|TmD|M}E~DyC`CmFnC_PzEwIjIiJdEmObEgXfGiUfa@au@jDqPRgFWmOtIc_BhDoPl@_c@rp@_]xc@cYr\\uk@`Hw~@WeCVe@oBwQPaBpBcEoCqM_@aHrCcs@vB}TqBqj@p@eOlJmUtFoIfIqDb`@}JtFwCvEqEfVa[`BuFjC_UlDiNba@o_AnEcQzHwHjBgEtAcK~@}Ok@cc@`@mNtNg\\|CyJ|BgUTuJr@yCxCeHlGaJrBgGnDeRO_Q~@oGxCmFdJwEfKqRZyGKwQqCwc@~AmJhCcYk@kRdDmWlDcbAKiLkD{d@ZoItB_Q?eGuDq]RoFfDuOZ{G{@kG_A{BqDeDoF{B}C_EyK{_@wDqUoEaOw@eHaAk`@sJo]WkJZqS{B_ZcCkQdAe_@nAgDtHuKfFqLjBmKPqPf@aGvJ}\\jBeRhBgE`\\eMvGuHpBaAnLVrOuBvAZ|HlGrFv@pI{DtMuCfD_DzBoHzCoFpBmAxK{AhDgC`GmL\\}Jz@eCtGuGlIuDhLaPpBeAtCAzFjD~B@fJcHzGq@`bAnHpF{@`L_GdDk@hTpAlJfElN|VtOxUnSxPxLpY~OjYxEgHpCkJxYga@bDyL~BgFlSqQ`LmIhP}IdH{AjPe@hE{AjUeDdEwArE}ElDaJfGiUlC{DfGcE`HqHjRq`@rF_OtJm]fOq\\xAaHvA{P`IwNfBkBhM}FfJ{IpReFbGuH~DgCrK_DxRkK|DmHvDqMxPed@pBoBdH_CvC_EtKi[pC}QrGsN|EsH|LiLtA_CrAiFt@wM`BaG~LyPjJsJjNuEpRgJjPsLnPcIjEgDpCgFnB{K|GsLzB}IjGkNvA}QnAyDfDgDpNuBtIMlBfBxBnFtB~@tAQbJoGhIw@np@AxJX`HhAdTfH`K}AxFR|DpD|@xBDfBeAr[zB|KM|J|B`SL~LxEzNbAtHw@nVtApGdIxN|@vD]zTpEfSs@rTl@jF`FpP|@zGAlHg@bEaCbHgFvHm@bDPlFpAfDnAjAbGtCpUfH~NnBxEpElIxQpCfB`I?|\\iGxc@vAfWnB~`@k@tbC|OjOkEtEmExh@yXrLeIjOiBnJwE|QdMlBtE`FjG|DXxD~GtInEjP~BrG~IjNlMhBlAjHtAvItPtBfBxMnFlOnUxBxAzHzAbUCzl@|A|Ju@jK{EnXn@xEvBz@}@`D\\hBa@bDyIhEaCdBNbDpDAhCo@`AT|@",74],
+"car||-42.8373,147.5038|-42.8556,147.3973|0":["tsmdG}ihc[zAqADeAhF}HlMpRzAp@wFrLwCvCiTx[iDfH_B`A{CtEk@vBcB~Ae@vB@~Mh@bB[`GjE`X`Ddf@Dt`BpAt[bDpUbMji@lCjQ|@tMzCjjAtAbMvCzL~BzErDlE~NjHfKdBxZ~@~ErAtGbG~C|HnAvLNlVkD|q@UzTf@fQvBjH~@oAHcBo@cM}@]",12],
+"car||-42.8373,147.5038|-42.8653,147.3689|0":["tsmdG}ihc[zAqADeAhF}HlMpRnARJh@wFfLoFjGcUd]w@fC_B`A{CtEk@vBcB~Ak@jDFjLh@bB]dFlE|X`Ddf@Dt`Bz@fW~CbW|Mfl@lCjQ|@tMjCpeAlAxNjBtJ~BxGlDlFfElDzG|CnJzBfc@`C|GpE~DlHjBrK^fTYvPaDzk@IxOn@nR`B~FjBsBfA\\\\|FrIb[NdUvEvKjDpMlBhDnIhH|ClEpFtN`KdKoJlDpAzJo@dFv@T",15],
+"car||-42.8556,147.3973|-42.5098,147.9154|0":["nfqdGcpsb[|@\\x@~LjApABvAeQvFg@gDJ_BdEcEb@eBj@sd@bD{l@LeS_@{LiCuMwD_GsFiD_e@mCkQoFqEmD_DkEeCeGqB}IeBmPsCmgA{@aNkCgQgMij@sD_Zy@yUBmuAk@iUgEgb@gIs^gHoSoJeRk[m^gLqQ{Puj@wByB{QuEwMiP_w@a|AoAeGeByYuAiG_bAelBeEki@_C}DyUo@wAx@qCmAsZ_FmCxYmY`g@cCpCgb@xWmd@tTyTvMkUhDu[u@}GjByRfPe[zSkQdHc{@xb@oIxG{GhKiDtCqc@zQuVlMeb@fb@mHxFaDrA}R[cEcBwCqCoBeEmAmF_Bw`@gAmJ}EuLwDyDgDgB}kBgb@iIr@{LxIiGfC{EJuEsC_A?iCfH{JbC_KaMgAAuAxAaBXwLi@qDqAeOaVuEkEmRsKiFuAuP_@yEaCmBwB{ByE}DcPwE_`@KuLcC{SkKiRqAcEsCw\\uVa_B}A_F{IuOcByEaAoHkAmW{AyEqEgFaBeE{BmNkBkZgNob@cByZqCyQa@sOTiLw@sNoA}Il@gDfGaEnE}IJqF{DaQgB{BcJoEsKkBoBiAuLgRaDoCmEi@}QdDyBs@iFmE{EeH}AkPmJ}Ye@gJjAuJsB{DiH{CyPbBgLlIeKfB{Au@iBiGl@yRuDyNIyGz@_CfFgFzCcFrE}D~GiY{@uUnBcMm@oGgAcCaDiC{N_F_BaCa@kE|B_MZaPv@gHOwCoBqHCaDvGi\\^qTq@eUyEgP_AiKjBwn@`Dai@mBuR?mDp@cFzJo\\vE}U|Ame@}@{CuIkLqIqUesAoeFw@wFDmEv@iEvFyMvAkVw@iFgFiImIwd@_CkIkCiEkJiHsJwCwF{GmAkDqDaTgIcScKk_@qLsN_e@q[uIo@sFeCeFkFaGuAkLeGo^qEoG{BwOyOgC{D[aDfAiF`KwPtDoNhFye@NcK}AoLyEmD_@cCnKcQjAuF_A}KmE_JoC{Kg@mT~@wPa@ki@s@YyL|AaHuD}D}FkKsTaNoc@eJaLaJkGuDeB_Ia@iD{CcDsFgE}LoFi]_B_E_BwA{Dm@iu@bDgViFmXy@a_Auu@gSgHrAuJ}Cid@vEm@bBtAtBnEVY",66],
+"car||-42.8556,147.3973|-42.8954,147.2384|0":["nfqdGcpsb[|@\\x@~LvAdCUt@}DdA}AxEc@xb@Jpk@`AlGjClGpTjS`C~DrA~ErBbWfGr[hBjZmBfOG~Ep@hEpFnLxAbH`FjoAr@xFxBbB`OhA|ExEbC|@xUc@xNb@lPyCfDb@`gAvzAjEhKpBbJpJ|HxWxMh@pCCfH}H~p@dDpIzGtIf@bDKtGxDvGi@xK\\rCxNpPn@bB^~RzBpLZdJbAnH[`J`FzRpBbDpDz@lH`KfOnOzMjI~BzGx@~IhAk@|EsUzAmBtEh@bKvF`CvBt@tBNxD{@lEfAxG_AtHkBnCv@lBoF_CzB}CFaAaAcF_AmAaAKyBnCyBlI}EZ_D|FoFzCmBbFuDMmB`A_B`Co@pEz@zFpAfV_DvFq@~FgSpBfNhErG_@tD}AtAsFxCcFvAmMv@@vGlF~B\\Jr@mAbC{KhMsBpHuOrKiLfA}WuB_MbGqPeD}OYaOcCcGd@gOxH}BvDi@|CmAdNQvPmBhLClFmDbUeBxDc@dSuBxHsDvEcEN_@dAR~@bDhCjPP|F{A~DuO|G}IQoBaCqBa@yA]iHR_EfSul@fAoBpAo@?uB",37],
+"car||-42.8954,147.2384|-42.7338,147.4400|0":["n_ydGwnta[?tBqAn@gAnBgStl@S~D\\hH`@xA`CpBPnB}G|I_EtO}FzAkPQcDiCS_A^eAbEOrDwEtByHb@eSdByDlDcUBmFlBiLPwPlAeNh@}C|BwDfOyHbGe@`ObC|OXpPdD~LcG|WtBhLgAtOsKrBqHzKiMlAcCKs@_C]wGmFw@AwAlMyCbFuArFuD|AsG^gNiEfSqBp@_G~CwFqAgV{@{Fn@qE~AaClBaAtDLlBcFnF{C~C}F|E[xBmIxBoC`AJ~@lA`AbFG`A{B|CnF~Bw@mBjBoC~@uHgAyGz@mEOyDu@uBaCwBcKwFuEi@{AlB}ErUiAj@y@_J_C{G{MkIgOoOmHaKqD{@qBcDaF{RZaJcAoH[eJ{BqL_@_So@cByNqP]sCh@yKyDwGJuGg@cD{GuIeDqI|H_q@BgHi@qCwIkDuVqPqAwAkBuHyC`AoAeEcjAm_BqDuAsJzBaPu@sUZwBm@oGwFuNaAoBeBeGswAqBmIgHoKgAeEJoD|CuNWkLiAcQmFmX{B{WkAqEuBsDuUyTeCwG_AaH@k|BbEocAUcRs@{HyDiKgGqFmFqA_[gAmLoBgMgG{GkJ_DsKqBoOqD}nAuB_UsHc[aRwe@uCcA}B`CoVdOkD|@kNl@wGxDyCnGqF~YqMtX{RfZ{R~TiT~_@yPrRmTdH}WvBwVhMm]`JoRdJgNnBoGDc_@cD}MKiKvB{LbGiDa@sFuDiE}@eOnAmPhEgFLsMwEuEq@sc@_BsO^sK_BgQoJyJuAqDwA_E{DiIoMsH{UmOiw@yIsQsFoAToE",54],
+"car||-43.1400,147.8511|-42.8556,147.3973|0":["|whfGcdle[LlA}Yk@}IvE}Jt@{l@}AcUB{H{AyByAmOoUyMoFuBgBwIuPkHuAiBmAkNmMsG_JkP_CuIoEyD_H}DYaFkGmBuE}QeMoJvEkOhBsLdIyh@xXuElEkOjEubC}O_a@j@gWoByc@wA}\\hGaI?qCgBmIyQyEqE_OoBqUgHcGuCoAkAqAgDQmFl@cDfFwH`CcHf@cE@mH}@{GaFqPm@kFr@sTqEgS\\{T}@wDeIyNuAqGv@oVcAuHyE{NM_M}BaSL}J{B}KdAs[EgB}@yB}DqDyFSaK|AeTgHaHiAyJYop@@iIv@cJnGuAPuB_AyBoFmBgBuILqNtBgDfDoAxDwA|QkGjN{B|I}GrLoBzKqCfFkEfDoPbIkPrLqRfJkNtEkJrJ_MxPaB`Gu@vMsAhFuA~B}LhL}ErHsGrNqC|QuKh[wC~DeH~BqBnByPdd@wDpM}DlHyRjKsK~C_EfCcGtHqRdFgJzIiM|FgBjBaIvNwAzPyA`HgOp\\uJl]sF~NkRp`@aHpHgGbEmCzDgGhUmD`JsE|EeEvAkUdDiEzAkPd@eHzAiP|IaLlImSpQ_CfFcDxLyYfa@qCjJyEfH_PkYyLqYoSyPuOyUmN}VmJgEiTqAeDj@aL~FqFz@abAoH{Gp@gJbH_CA{FkDeERkNtQmItDuGtG{@dC]|JaGlLiDfCyKzAqBlA{CnF{BnHgD~CuMtCqIzDsFw@}HmGwA[sOtBoLWqB`AwGtHuYrKoBzAqAnE_BrPwJ|\\g@`GQpPkBlKgFpLuHtKoAfDeAd_@bCjQzB~Y[pSVjJrJn]`Aj`@v@dHnE`OvDpUxKz_@|C~DnFzBpDdD~@zBz@jG[zGgDtOSnFtDp]?dGuB~P[nIjDzd@JhLmDbbAeDlWj@jRmFvh@tCp_@D|Vg@pDuJrPeJvEyClF_AnGN~PoDdRsBfGmG`JyCdHs@xCUtJ}BfU}CxJuNf\\a@lNj@bc@_A|OuAbKkBfE{HvHoEbQca@n_AmDhNkC~TaBtFgV`[wEpEuFvCc`@|JgIpDuFnIqI|RaAfGKlIpBpj@wB|Tw@|XoApR?tJn@pFlBbGvAv@jAtDhQfWtZbl@|@n@dBhI~Dhj@lcAjmBlAlHvAzXbEbLrr@vuArNnP~PnEvBxBfPdh@fFnKzF~HjY~ZrJxQpHrSzI~_@dFtb@j@bVKxsAf@fRbDjZlN~m@lCjQ|@tMjCpeAdB|QfBfIbClGxDhFhE`DzInDhGnAfb@tBrGpDlE`H|BlKf@xPG~OqC`f@i@nU\\nUn@nEpAzC~@oAHcBo@cM}@]",72],
+"car||-43.1458,147.8505|-43.1400,147.8511|0":["h|ifGo`le[U}@aCt@sB{E_EgAkBtGoA`AuEYeA~@yEwBMmA",3],
+"walk||-40.7619,145.2983|-40.7627,145.3061|0":"zhxwFsqyuZe@~@yAB{@aE^?zB}A_@QY_@oAaAx@mBb@a@VeCEs@Fm@t@aAz@iCbAcJD{@ImAHeBJi@",
+"walk||-40.7627,145.3061|-40.7662,145.3043|0":"pmxwFeb{uZJ?p@n@tBHbAmApCq@t@]dCzB^r@n@jBNnAEVh@bA",
+"walk||-40.7630,145.2990|-40.7634,145.2964|0":"poxwFivyuZOKBYgAwCy@s@gCa@c@]_AbBERnA`AX^^P{B|A_@?z@`EhAGNBp@v@^GPFDXo@lADX`@XnAJj@zBtBy@DPOF",
+"walk||-40.7662,145.3043|-40.7630,145.2990|0":"zcywFawzuZMb@c@n@Id@IjCc@dBoBbECTy@z@uBVsB|AOf@LzAZz@yASs@^OVDd@IT",
+"walk||-41.4402,147.1271|-41.4461,147.1234|2":"px|{Few~`[w@n@FLtByBl@r@Z~@TRDXD@BYH?HOVL~@vCj@EKR\\R`@B^VVx@@EVp@JHFICSFIhAr@t@vBbBfCpC\\hAr@FlAZtB?z@Jl@Gr@Vh@IR@`@NJDXLOrAgGXq@AKf@cDME",
+"walk||-41.4461,147.1234|-41.4470,147.1182|0":"~|}{Fm`~`[LDg@hDLJPQBJLQCfCIJ@t@Lx@Lf@`Ap@n@vAXbAVZd@lAM`@K|@B`Bg@`A",
+"walk||-41.4470,147.1182|-41.4402,147.1271|1":"rb~{Fa`}`[}@`ByA`AgA`@a@@QYUAm@iAcAdAg@JEVuA}@m@wAM?Wi@DcAk@s@[yAJ_AQs@?{@a@qB?qAM{AMKu@{B@UODa@YCe@g@k@i@_B_Ai@U}@a@e@Gg@aBeCg@iBw@kB]k@UQg@cAe@e@v@o@",
+"walk||-41.5835,145.9369|-41.5840,145.9360|0":"rwx|FuhvyZQ@AHf@x@TANLPh@?Z\\d@",
+"walk||-41.5840,145.9360|-41.5835,145.9369|0":"|zx|FwbvyZ]e@?[Qi@OMU@g@y@@IPA",
+"walk||-41.6501,145.9615|-41.6536,145.9636|0":"vwe}Fgb{yZPHvAfBx@W^cAf@UMm@OMk@mB@g@l@Y`@o@H_AhBwCbAa@v@IvCy@`AjA\\HKz@O\\",
+"walk||-41.6536,145.9636|-41.6537,145.9595|3":"vmf}Fqo{yZN]J{@Xo@Gc@Re@b@Ir@An@|AxBKp@Jr@a@dGiAbEYrDCTPnASrAg@zAQpBHrAErHcClDC~C_@zDRbBl@~A`BjDfBfDfEpArAt@`@|AtAG~@hAbAf@Fd@d@a@bCQBBjARHM|@XlDR^C|@_@lAUVQbAg@f@PpAm@v@@VWzAi@pAs@Bw@s@q@CYSq@fA?ZQPcARe@Co@YaA_AM{@HqAMYODOKeA_B_@IQo@Da@SKMPO?s@gAQ?e@WSDQVuBkAiAa@m@Do@KcARi@e@iA@i@d@eBOWUe@FQt@Bh@WdBmDfBo@Lk@j@i@D{Bv@wCLgBe@Y?EKa@@o@_@]B[Og@FaCk@gAi@_Aw@sAc@a@o@{@m@sCuCQ@",
+"walk||-41.6537,145.9595|-41.6501,145.9615|0":"jnf}FcvzyZCTi@EIWaA^uA`B[~@i@Ea@Xk@wEYq@T{@OqAa@_@]m@Io@e@{@g@T_@bAy@VwAgBQI",
+"walk||-42.1549,148.2936|-42.1658,148.2968|0":"jkh`Gyqbh[f@fFb@FT]TBv@YP@nAkAhAYb@YL{@^{@b@g@l@YlBuC|@w@jAqBr@]~@OjAA~@Hj@X`AA\\k@^Wb@A`DsA~@g@hAoAr@[X?h@q@ZQbAC~@LXf@T@l@MZVd@D|Aj@RTb@D`Ah@",
+"walk||-42.1658,148.2968|-42.1741,148.2790|0":"noj`G_fch[x@|BdAnBRF`@OLFTG^LTOjAZT^BGFFp@?`@I`B`BP~@A`@rArAEVb@xA@V`@hAJBZrALNPrBXt@PxAEtANrBZnALhApAlEr@jEd@lBfA`Cd@r@\\fAvAXpDrATzAKrBFz@CpA]fEb@t@@Z`@bBBv@d@dBf@~@R|@Kr@@n@`@|@",
+"walk||-42.1741,148.2790|-42.1454,148.2894|3":"hcl`G_w_h[cFzFaGtJmQhXeALq@oB}@CSd@K\\ErALXEXZVZjB@vAK~ANTLf@PbFMjB_AhFLfCj@xA|@fDAtAe@bBo@ToBpBq@\\[vAoAdCa@d@iAj@_A]{CAWYs@WuBQsBe@cAMu@Jk@UaBK_Ac@Y]Gc@sAuBMg@?oCHqAEe@QOcAJ]^eBd@sACOH_A@[Io@q@{AyBOCmAj@S\\YB}@k@sAgBeGkCeA{Bw@]cAoAA]g@m@i@MONg@[EK@q@o@s@eAKo@_@I_@YOIU?w@_@w@QQiA]Ec@a@Gm@y@Ys@i@i@K{@QMIc@ZsBES[A}@a@{BoCSGK_@wAoBSe@@g@v@uBkAk@m@o@{Bq@q@o@y@uAYgA@{ALm@NuBXa@PwAr@W?_@IWk@g@XWb@LVC?IUc@o@g@G}Au@w@Om@i@_AGY@u@j@_AAS_AeC{@aAC}DXeDn@sD^a@?Q[u@?WBe@^cAY[o@GQS?a@To@GcBP{CFc@TKLYSu@JaAKOeAV]BKOUJs@v@]hAWFoAa@{@iAAp@GDOKMBe@aAUF",
+"walk||-42.5739,148.0786|-42.5925,148.0517|1":"pezbG_rxf[rDeC`Bm@`BS`CsBrGtChL`I`BvAdAd@r@`Aa@b@JtAErDJzFf@fEGrBu@bEgAlD_ArD]lHKlJ]j@g@^bDl@fAl@tFpAZNTb@zBzIlFd[Dn@QvCLpAvCvK^jA\\h@`Az@d@NvABvAi@d@c@zB{CxCmCj@Kv@@bDZjBpAfD|@vAN`@d@Hz@dFpHMlAUh@VdD",
+"walk||-42.5780,148.0630|-42.5783,148.0653|0":"d_{bGspuf[MsCYi@Ci@f@iAbByBSa@",
+"walk||-42.5783,148.0653|-42.5739,148.0786|0":"pa{bGa_vf[R`@fB{A`DsB\\k@JmJ\\mH~@sDfAmDt@cEFsBg@gEK{FDsDKuA`@c@s@aAeAe@aBwAiLaIsGuCaCrBaBRaBl@sDdC",
+"walk||-42.5925,148.0517|-42.5780,148.0630|0":"jz}bGgjsf[WeDTi@LmAeFqHI{@a@e@wAOgD}@kBqAcD[w@Ak@JyClC{BzCe@b@wAh@wACe@OaA{@]i@_@kAwCwKMqAPwCEo@mFe[{B{IUc@}Bw@sCi@gAm@cDm@cEnCaCxCg@hABh@Xh@LrC"
+};/* @geo-end */
+
+/* ---------- 地点照片：tools/fetch-photos.mjs 从维基百科 / Wikimedia Commons 取来后写在这里，不要手改 ---------- */
+/* @photo-begin */var PHOTO = {
+"Bay of Fires":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Bay_of_Fires-15.jpg/330px-Bay_of_Fires-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Bay of Fires-15.jpg","credit":"Diego Delso · CC BY-SA 3.0"},
+"Cataract Gorge":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Alexandra_Suspension_bridge_-_launceston_tasmania.jpg/330px-Alexandra_Suspension_bridge_-_launceston_tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Alexandra Suspension bridge - launceston tasmania.jpg","credit":"Peripitus · CC BY-SA 3.0"},
+"Cradle Mountain":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cradle_Mountain_Behind_Dove_Lake.jpg/330px-Cradle_Mountain_Behind_Dove_Lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Cradle Mountain Behind Dove Lake.jpg","credit":"Bjørn Christian Tørrissen · CC BY-SA 3.0"},
+"Dove Lake (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Dove-Lake_from_South-2008.jpg/330px-Dove-Lake_from_South-2008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Dove-Lake from South-2008.jpg","credit":"Bjørn Christian Tørrissen · CC BY-SA 3.0"},
+"File:Alexandra Suspension bridge - launceston tasmania.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Alexandra_Suspension_bridge_-_launceston_tasmania.jpg/330px-Alexandra_Suspension_bridge_-_launceston_tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Alexandra Suspension bridge - launceston tasmania.jpg","credit":"Peripitus · CC BY-SA 3.0"},
+"File:Bay of Fires Conservation Area.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Bay_of_Fires_Conservation_Area.jpg/330px-Bay_of_Fires_Conservation_Area.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Bay of Fires Conservation Area.jpg","credit":"Jogsia · CC BY-SA 4.0"},
+"File:Darlington, Maria Island.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Darlington%2C_Maria_Island.jpg/330px-Darlington%2C_Maria_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Darlington, Maria Island.jpg","credit":"Beth Proudley · CC BY-SA 4.0"},
+"File:Dove Lake Boatshed.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Dove_Lake_Boatshed.jpg/330px-Dove_Lake_Boatshed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Dove Lake Boatshed.jpg","credit":"Ttrevask · CC BY-SA 4.0"},
+"File:Fossil Cliffs Maria Island.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Fossil_Cliffs_Maria_Island.jpg/330px-Fossil_Cliffs_Maria_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Fossil Cliffs Maria Island.jpg","credit":"JJ Harrison ( https://www.jjharrison.com.au/ ) · CC BY-SA 3.0"},
+"File:Highfield House, Stanley (6279727441).jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Highfield_House%2C_Stanley_%286279727441%29.jpg/330px-Highfield_House%2C_Stanley_%286279727441%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Highfield House, Stanley (6279727441).jpg","credit":"Norton Ip from Hong Kong · CC BY-SA 2.0"},
+"File:Lascar Kings Bridge (Launceston) (4551899923).jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Lascar_Kings_Bridge_%28Launceston%29_%284551899923%29.jpg/330px-Lascar_Kings_Bridge_%28Launceston%29_%284551899923%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Lascar Kings Bridge (Launceston) (4551899923).jpg","credit":"Jorge Láscar from Australia · CC BY 2.0"},
+"File:Lavender field at Bridestowe Lavender Estate.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lavender_field_at_Bridestowe_Lavender_Estate.jpg/330px-Lavender_field_at_Bridestowe_Lavender_Estate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Lavender field at Bridestowe Lavender Estate.jpg","credit":"Adii229 · CC BY-SA 4.0"},
+"File:Painted Cliffs.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Painted_Cliffs.jpg/330px-Painted_Cliffs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Painted Cliffs.jpg","credit":"JJ Harrison ( https://www.jjharrison.com.au/ ) · CC BY-SA 3.0"},
+"File:Port stanley tasmania.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Port_stanley_tasmania.jpg/330px-Port_stanley_tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Port stanley tasmania.jpg","credit":"Peripitus · CC BY-SA 3.0"},
+"File:Sea kayaking from Coles Bay.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Sea_kayaking_from_Coles_Bay.jpg/330px-Sea_kayaking_from_Coles_Bay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Sea kayaking from Coles Bay.jpg","credit":"Tirin aka Takver - www.takver.com · CC BY-SA 3.0"},
+"File:Tasmania bicheno town view.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Tasmania_bicheno_town_view.jpg/330px-Tasmania_bicheno_town_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Tasmania bicheno town view.jpg","credit":"taken by uploader · Public domain"},
+"File:Wineglass Bay view from the Beach.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Wineglass_Bay_view_from_the_Beach.jpg/330px-Wineglass_Bay_view_from_the_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Wineglass Bay view from the Beach.jpg","credit":"Jane6592 · CC BY-SA 4.0"},
+"Freycinet National Park":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Wineglass_Bay%2C_Freycinet_Peninsula%2C_Tasmania%2C_Australia_%2819333396893%29.jpg/330px-Wineglass_Bay%2C_Freycinet_Peninsula%2C_Tasmania%2C_Australia_%2819333396893%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Wineglass Bay, Freycinet Peninsula, Tasmania, Australia (19333396893).jpg","credit":"aussiejeff from Perth, WA, Australia · CC BY-SA 2.0"},
+"Hobart Airport":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/HBA_Departures.jpg/330px-HBA_Departures.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:HBA Departures.jpg","credit":"Unknown author Unknown author · CC0"},
+"Launceston Airport":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Launceston_Airport.jpg/330px-Launceston_Airport.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Launceston Airport.jpg","credit":"Ktcmatthews · CC BY 4.0"},
+"Mount Wellington (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Mount_Wellington.jpg/330px-Mount_Wellington.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Mount Wellington.jpg","credit":"tubagooba · CC BY 2.0"},
+"Port Arthur, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/PortArthurPenitentiary.jpg/330px-PortArthurPenitentiary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:PortArthurPenitentiary.jpg","credit":"Martybugs at en.wikipedia · CC BY-SA 3.0"},
+"Richmond Bridge, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Richmond_Bridge_Panorama_Restitch.jpg/330px-Richmond_Bridge_Panorama_Restitch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Richmond Bridge Panorama Restitch.jpg","credit":"Noodle snacks · CC BY-SA 3.0"},
+"St Columba Falls":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/St._Columba_Waterfall.jpg/330px-St._Columba_Waterfall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:St. Columba Waterfall.jpg","credit":"Dan arndt · CC BY-SA 4.0"},
+"Stanley, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/StanleyAndNut.jpg/330px-StanleyAndNut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:StanleyAndNut.jpg","credit":"Taspictures · CC0"},
+"Tasman Island":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Tasman_Island_From_Cape_Pillar.jpg/330px-Tasman_Island_From_Cape_Pillar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Tasman Island From Cape Pillar.jpg","credit":"Luke Mitchell Cooper · CC BY-SA 4.0"},
+"The Hazards (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/The_Hazards_from_Coles_Bay_-_Flickr_-_brewbooks.jpg/330px-The_Hazards_from_Coles_Bay_-_Flickr_-_brewbooks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:The Hazards from Coles Bay - Flickr - brewbooks.jpg","credit":"brewbooks from near Seattle, USA · CC BY-SA 2.0"},
+"The Nut (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/StanleyAndNut.jpg/330px-StanleyAndNut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:StanleyAndNut.jpg","credit":"Taspictures · CC0"},
+"Triabunna":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Triabunna%2CTasmania.JPG/330px-Triabunna%2CTasmania.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Triabunna,Tasmania.JPG","credit":"VirtualSteve · CC BY-SA 4.0"},
+"Wineglass Bay":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Wineglass_Bay%2C_Freycinet_Peninsula%2C_Tasmania%2C_Australia_%2819333396893%29.jpg/330px-Wineglass_Bay%2C_Freycinet_Peninsula%2C_Tasmania%2C_Australia_%2819333396893%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Wineglass Bay, Freycinet Peninsula, Tasmania, Australia (19333396893).jpg","credit":"aussiejeff from Perth, WA, Australia · CC BY-SA 2.0"},
+"search:The Nut Stanley Tasmania summit":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/StanleyAndNut.jpg/330px-StanleyAndNut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:StanleyAndNut.jpg","credit":"Taspictures · CC0"}
+};/* @photo-end */
+function photoOf(s){ var k = s && s.img ? [].concat(s.img)[0] : null; return k && PHOTO[k] ? PHOTO[k] : null; }
+function commonsUrl(file){ return 'https://commons.wikimedia.org/wiki/'+encodeURIComponent(file.replace(/ /g,'_')).replace('%3A',':'); }
+// 特殊站点在地图和列表上显示一个字，不占景点序号
+var KIND_LAB = {stay:'宿', air:'机', fuel:'油'};
+var THUMB_ICON = {
+  stay:'<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-5.5 3.5V-3.5M-5.5 1.2H5.5V3.5M-5.5 1.2V-.6H-.6V1.2M.2 -.6H3.6A1.9 1.9 0 0 1 5.5 1.3"/></svg>',
+  air:'<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+  fuel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3.5 20h12M5 10h9M14 8.5h1.5a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 0 3 0V8l-2.5-3"/></svg>',
+  def:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-8 4.5 5.5 3-3.5L21 19z"/><circle cx="16.5" cy="7.5" r="2"/></svg>'
+};
+// 列表里的方形小图；图片加载不了（比如网络限制）就只剩占位图标
+function thumbHtml(s, kind){
+  var p = photoOf(s);
+  return '<span class="thumb"><i>'+(THUMB_ICON[kind] || THUMB_ICON.def)+'</i>'+
+    (p ? '<img src="'+esc(p.src)+'" alt="" loading="lazy" decoding="async" title="'+esc('图片：'+p.credit+' · Wikimedia Commons')+'" onerror="this.remove()">' : '')+'</span>';
+}
+function decodePl(s){
+  var pts=[], i=0, lat=0, lng=0;
+  function next(){ var b, sh=0, r=0; do{ b=s.charCodeAt(i++)-63; r|=(b&31)<<sh; sh+=5; }while(b>=32); return (r&1) ? ~(r>>1) : (r>>1); }
+  while(i<s.length){ lat+=next(); lng+=next(); pts.push([lat/1e5, lng/1e5]); }
+  return pts;
+}
+var plCache = {};
+function geoLine(g){ var k=segKey(g), v=GEO[k]; return v ? (plCache[k] || (plCache[k]=decodePl(Array.isArray(v) ? v[0] : v))) : null; }
+// 自驾段：OSRM 估的开车分钟数（取到形状时一起存的）；没有就按 60 km/h 粗估
+function segMin(g){ var v=GEO[segKey(g)]; return Array.isArray(v) ? v[1] : Math.round(segKm(g)/60*60); }
+function fmtMin(m){ m=Math.max(1, Math.round(m/5)*5 || Math.round(m)); return m<60 ? m+' 分钟' : Math.floor(m/60)+' 小时'+(m%60 ? ' '+(m%60)+' 分' : ''); }
+function driveText(km, min){ return '约 '+fmtKm(km)+' · '+fmtMin(min); }
+// 一天开多少车：只算自驾段（不含可选的支线）
+function driveOf(d){ var km=0, min=0; dayLegs(d).forEach(function(l){ if(l.s.opt) return; legSegs(l).forEach(function(g){ if(g.mode==='car'){ km+=segKm(g); min+=segMin(g); } }); }); return {km:km, min:min}; }
+// 有取到的形状就用，没有就按途经点连直线
+function geoPts(g){ return geoLine(g) || [g.A].concat(g.via||[]).concat([g.B]); }
+/* 步行距离：有实际路线按路线算，没有就按直线 × 1.25 估；步行速度按 4.5 km/h，步数按每公里约 1,350 步 */
+var STEPS_PER_KM = 1350;
+function lineKm(pts){ var s=0; for(var i=1;i<pts.length;i++) s+=haversine(pts[i-1], pts[i]); return s; }
+function segKm(g){ var l=geoLine(g); return l ? lineKm(l) : lineKm([g.A].concat(g.via||[]).concat([g.B]))*1.25; }
+function fmtKm(km){ return km<1 ? Math.max(50, Math.round(km*20)*50)+' m' : km.toFixed(1)+' km'; }
+function walkText(km){ return '约 '+Math.max(1, Math.round(km/4.5*60))+' 分钟 · '+fmtKm(km); }
+// 一天要走多少：只算站与站之间的步行（不含可选的支线和景点里面逛）
+function walkKmOf(d, oi){ var km=0; legsFor(d, oi).forEach(function(l){ if(l.s.opt) return; legSegs(l).forEach(function(g){ if(g.mode==='walk') km+=segKm(g); }); }); return km; }
+function dayWalkKm(d){ return walkKmOf(d, S.opt[d.id]||0); }
+// 总览用：有几个方案的天写成「a–b km」
+function walkRange(d){
+  var ks = d.options ? d.options.map(function(o, i){ return walkKmOf(d, i); }) : [walkKmOf(d, 0)];
+  var lo = Math.min.apply(null, ks), hi = Math.max.apply(null, ks);
+  if(hi < 0.1) return '';
+  return ' · 步行约 '+(hi-lo < 0.5 ? hi.toFixed(1) : lo.toFixed(1)+'–'+hi.toFixed(1))+' km';
+}
+function fmtSteps(km){ return (Math.round(km*STEPS_PER_KM/100)*100).toLocaleString('zh-CN'); }
+
+/* ---------- 日出日落（简化天文算法，约 ±2 分钟） ---------- */
+function sunTimes(dateStr, lat, lon, tz){
+  var p = dateStr.split('-').map(Number);
+  var jd0 = Date.UTC(p[0],p[1]-1,p[2])/86400000 + 2440587.5;
+  var n = Math.ceil(jd0 - 2451545.0 + 0.0008);
+  var Js = n - lon/360;
+  var M = (357.5291 + 0.98560028*Js) % 360;
+  var C = 1.9148*Math.sin(M*D2R) + 0.02*Math.sin(2*M*D2R) + 0.0003*Math.sin(3*M*D2R);
+  var lam = (M + C + 180 + 102.9372) % 360;
+  var Jt = 2451545.0 + Js + 0.0053*Math.sin(M*D2R) - 0.0069*Math.sin(2*lam*D2R);
+  var dec = Math.asin(Math.sin(lam*D2R)*Math.sin(23.4397*D2R));
+  var cw = (Math.sin(-0.833*D2R) - Math.sin(lat*D2R)*Math.sin(dec))/(Math.cos(lat*D2R)*Math.cos(dec));
+  var w = Math.acos(Math.max(-1,Math.min(1,cw)))/D2R;
+  function fmt(J){ var ms=(J-2440587.5)*86400000 + tz*3600000; var d=new Date(ms); var h=d.getUTCHours(), m=d.getUTCMinutes()+(d.getUTCSeconds()>=30?1:0); if(m===60){m=0;h=(h+1)%24;} return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+  return {rise:fmt(Jt - w/360), set:fmt(Jt + w/360)};
+}
+
+/* ---------- 状态 ---------- */
+var S = {view:'overview', opt:{}, hotels:true, sel:null};
+function store(k,v){ try{ localStorage.setItem('tas1:'+k, JSON.stringify(v)); }catch(e){} }
+function load(k,d){ try{ var v=localStorage.getItem('tas1:'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+S.hotels = load('hotels', true);
+S.opt = load('opt', {}) || {};
+var byId = {}; DAYS.forEach(function(d){ byId[d.id]=d; });
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+var TODAY = todayStr();
+
+function dayStops(d){ return stopsFor(d, S.opt[d.id]||0); }
+function dayLegs(d){ return legsFor(d, S.opt[d.id]||0); }
+function dayGm(d){ return d.options ? d.options[Math.min(S.opt[d.id]||0, d.options.length-1)].gm : d.gm; }
+
+/* ---------- 链接 ---------- */
+function gmSearch(q){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q); }
+function gmDir(pts, mode){
+  var o=pts[0], d=pts[pts.length-1], w=pts.slice(1,-1);
+  var u='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o)+'&destination='+encodeURIComponent(d)+'&travelmode='+mode;
+  if(w.length) u+='&waypoints='+w.map(encodeURIComponent).join('%7C');
+  return u;
+}
+function booking(h, c){ return 'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.q)+'&checkin='+c.cin+'&checkout='+c.cout+'&group_adults=2&no_rooms=1&group_children=0'; }
+function haversine(a,b){ var R=6371, dLat=(b[0]-a[0])*D2R, dLon=(b[1]-a[1])*D2R; var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.sin(dLon/2)*Math.sin(dLon/2); return 2*R*Math.asin(Math.sqrt(x)); }
+
+/* ---------- 日期条 ---------- */
+var rail = document.getElementById('rail');
+// 主行程和单独的行程（写了 trip 的天）分开显示：各自的日期条、标题、前后翻页
+function isExtra(v){ var d=byId[v]; return !!(d && d.trip); }
+function tripDays(x){ return DAYS.filter(function(d){ return !!d.trip===x; }); }
+var railMode=null;
+rail.addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) setView(b.getAttribute('data-v')); });
+function buildRail(){
+  var x=isExtra(S.view);
+  if(railMode===x) return;
+  railMode=x;
+  var h = '<button class="chip ov" type="button" data-v="overview"><span class="md">'+'总览'+'</span></button>';
+  var prev=null;
+  tripDays(x).forEach(function(d){
+    var c=CITY[d.city], mdd=md(d.date);
+    var ct = d.chip || (d.night && d.night!==d.city ? c.name+' → '+CITY[d.night].name : (d.night? c.name : c.name+' → 回国'));
+    h += '<button class="chip'+(prev && prev!==d.city?' sep':'')+'" type="button" data-v="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+mdd+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="ct">'+esc(ct)+'</span>'+(d.date===TODAY?'<span class="today" title="今天"></span>':'')+'</button>';
+    prev=d.city;
+  });
+  rail.innerHTML = h;
+}
+// 顶部标题：主行程显示四城路线，旁边一个按钮去单独的行程；单独的行程换成它自己的标题和路线
+var ttlEl=document.getElementById('ttl'), routeEl=document.getElementById('route'), HEAD0={t:ttlEl.innerHTML, r:routeEl.innerHTML, doc:document.title};
+function syncHead(){
+  var d=byId[S.view], x=d && d.trip;
+  ttlEl.textContent = x ? x.title : '';
+  if(!x) ttlEl.innerHTML = HEAD0.t;
+  document.title = x ? x.title+' · '+HEAD0.doc : HEAD0.doc;
+  if(x){ routeEl.innerHTML = x.route.map(function(r){ return '<b>'+esc(r)+'</b>'; }).join('<i>→</i>'); return; }
+  var extra = tripDays(true);
+  routeEl.innerHTML = HEAD0.r + extra.map(function(e){ return '<button class="tripbtn" type="button" data-go="'+e.id+'">另外：'+esc(e.trip.link)+' ›</button>'; }).join('');
+  routeEl.querySelectorAll('.tripbtn').forEach(function(b){ b.addEventListener('click', function(){ setView(b.getAttribute('data-go')); }); });
+}
+function syncRail(){
+  var on=null;
+  rail.querySelectorAll('.chip').forEach(function(b){ var a=b.getAttribute('data-v')===S.view; b.setAttribute('aria-pressed', a?'true':'false'); if(a) on=b; });
+  if(on){ var r=rail.getBoundingClientRect(), br=on.getBoundingClientRect(); if(br.left<r.left+8 || br.right>r.right-8){ rail.scrollTo({left: rail.scrollLeft + (br.left - r.left) - (r.width-br.width)/2, behavior: reduce()?'auto':'smooth'}); } }
+}
+function reduce(){ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+/* ---------- 地图（Leaflet + OpenStreetMap 底图） ---------- */
+var mapBox=document.getElementById('map'), mapEl=document.getElementById('lmap'), mapnote=document.getElementById('mapnote'), mapmsg=document.getElementById('mapmsg'), btnHotels=document.getElementById('btnHotels');
+// Leaflet 固定 1.9.4。先试 unpkg，失败或超时换 cdnjs；integrity 保证文件没被改过
+var LEAFLET = {
+  sri:{css:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=', js:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='},
+  src:[{css:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'},
+       {css:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css', js:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'}]
+};
+// 底图默认用 OpenStreetMap 官方瓦片，不需要 key；深色模式用滤镜把瓦片调暗。
+// CARTO 从 2026 年 8 月起要求 key（不带 key 的瓦片会印上 API KEY REQUIRED）。想用 CARTO 的
+// Positron / Dark Matter 样式，到 https://carto.com/basemaps/apikey/ 免费申请，把 key 填进下面的引号。
+var CARTO_KEY = '';
+var OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+var TILE_ATTR = CARTO_KEY ? OSM_ATTR+' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' : OSM_ATTR;
+var LF=null, map=null, tiles=null, tileUrlNow='', tileStat={ok:0,err:0}, cssOk=false;
+var scene=null, FITB=null, FITZ=0, lastKey=null;
+var BED = 'M-5.5 3.5V-3.5M-5.5 1.2H5.5V3.5M-5.5 1.2V-.6H-.6V1.2M.2 -.6H3.6A1.9 1.9 0 0 1 5.5 1.3';
+var BED_SVG = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="'+BED+'"/></svg>';
+
+/* 底图跟随页面浅色 / 深色 */
+var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function isDark(){ var t=document.documentElement.getAttribute('data-theme'); return t==='dark' || (t!=='light' && !!(darkMq && darkMq.matches)); }
+function tileUrl(){
+  return CARTO_KEY ? 'https://basemaps.cartocdn.com/rastertiles/'+(isDark()?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(CARTO_KEY)
+                   : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+}
+function syncTiles(){
+  mapEl.classList.toggle('tiles-osm', !CARTO_KEY);
+  mapEl.classList.toggle('tiles-dark', isDark());
+  if(!tiles) return; var u=tileUrl(); if(u===tileUrlNow) return; tileUrlNow=u; tileStat={ok:0,err:0}; setTileWarn(false); tiles.setUrl(u);
+}
+
+/* 加载：loading → ready；失败时地图区收成一行提示，列表照常可用 */
+function setMapState(st){
+  mapBox.classList.toggle('ready', st==='ready');
+  mapBox.classList.toggle('nomap', st==='failed');
+  document.querySelector('.legend').hidden = st==='failed';
+  if(st==='ready'){ mapmsg.hidden=true; return; }
+  mapmsg.hidden=false;
+  mapmsg.innerHTML = st==='failed'
+    ? '<p>地图没有加载出来，可能是网络限制。下面的行程、酒店和每站的「地图」链接照常可用。</p><button class="tbtn" type="button">重试</button>'
+    : '<p>地图加载中…</p>';
+  var b=mapmsg.querySelector('button'); if(b) b.addEventListener('click', function(){ loadLeaflet(0); });
+}
+function loadLeaflet(i){
+  var src=LEAFLET.src[i];
+  if(!src){ setMapState('failed'); return; }
+  setMapState('loading');
+  var done=false, timer=setTimeout(next, 10000);
+  function next(){ if(done) return; done=true; clearTimeout(timer); if(!tryInit()) loadLeaflet(i+1); }
+  function loaded(){ if(tryInit()){ done=true; clearTimeout(timer); } }
+  function add(tag, at, onload){
+    var e=document.createElement(tag); for(var k in at) e[k]=at[k]; e.crossOrigin='anonymous';
+    e.onload=onload; e.onerror=function(){ e.remove(); next(); };
+    // 样式表放在最前面，页面自己的样式才能覆盖 Leaflet 默认样式
+    if(tag==='link') document.head.insertBefore(e, document.head.firstChild); else document.head.appendChild(e);
+  }
+  if(!cssOk) add('link', {rel:'stylesheet', href:src.css, integrity:LEAFLET.sri.css}, function(){ cssOk=true; loaded(); });
+  if(!window.L) add('script', {src:src.js, integrity:LEAFLET.sri.js}, loaded);
+  loaded();
+}
+function tryInit(){ if(map) return true; if(!cssOk || !window.L || !window.L.map) return false; initMap(); return true; }
+
+function initMap(){
+  LF = window.L;
+  setMapState('ready');
+  var still = reduce();
+  map = LF.map(mapEl, {zoomControl:false, keyboard:false, trackResize:false, zoomSnap:.25, minZoom:3, maxZoom:19, zoomAnimation:!still, markerZoomAnimation:!still, fadeAnimation:!still});
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  LF.control.scale({imperial:false, maxWidth:100}).addTo(map);
+  map.createPane('lbl').style.zIndex = 620;
+  map.setView([-30,147], 4);
+  tileUrlNow = tileUrl();
+  tiles = LF.tileLayer(tileUrlNow, {maxZoom:CARTO_KEY?20:19, attribution:TILE_ATTR}).addTo(map);
+  syncTiles();
+  // 瓦片加载失败：地图照常显示路线和景点，只在提示里说明一句
+  tiles.on('tileload', function(){ tileStat.ok++; setTileWarn(false); });
+  tiles.on('tileerror', function(){ tileStat.err++; if(!tileStat.ok && tileStat.err>=4) setTileWarn(true); });
+  map.on('zoomend moveend', placeLabels);
+  map.on('popupclose', clearSel);
+  if(darkMq){ if(darkMq.addEventListener) darkMq.addEventListener('change', syncTiles); else if(darkMq.addListener) darkMq.addListener(syncTiles); }
+  if(window.MutationObserver) new MutationObserver(syncTiles).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  if(window.ResizeObserver) new ResizeObserver(onResize).observe(mapBox); else window.addEventListener('resize', onResize);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(placeLabels);
+  drawMap(false);
+}
+function onResize(){
+  if(!map) return;
+  var a=map.getSize(); map.invalidateSize({animate:false}); var b=map.getSize();
+  if(scene && (Math.abs(a.x-b.x)>1 || Math.abs(a.y-b.y)>1)) fitTo(false);
+}
+function setNote(t){ mapnote.innerHTML = esc(t)+'<span class="tw">底图没加载出来（网络受限时会这样），路线和景点照常显示。</span>'; }
+function setTileWarn(on){ if(mapnote.classList.contains('warn')!==on){ mapnote.classList.toggle('warn', on); placeLabels(); } }
+function mapNote(d){
+  if(!d) return REGION.ov.note;
+  return '棕色实线是自驾，灰色点线是步行，蓝色是渡轮 / 摆渡车'+(Object.keys(GEO).length ? '' : '（路线还没取到，按直线示意）')+'；点线路号看怎么坐。';
+}
+
+/* 图层 */
+function addMarker(ll, cls, html, size, name, z, group){
+  var mk = LF.marker(ll, {icon:LF.divIcon({className:cls, html:html, iconSize:[size,size]}), zIndexOffset:z||0, riseOnHover:true});
+  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', name); });
+  mk.addTo(group || scene.group);
+  return mk;
+}
+function onActivate(mk, fn){
+  mk.on('click', fn);
+  mk.on('keydown', function(e){ var k=e.originalEvent.key; if(k==='Enter'||k===' '){ e.originalEvent.preventDefault(); fn(); } });
+}
+function addRoute(pts, mode, extra){ LF.polyline(pts, {className:'rt '+MCLS[mode]+' md-'+mode+(extra?' '+extra:''), interactive:false}).addTo(scene.group); }
+// 线路号标签：放在这一小段路线的中点，点开看怎么坐；去程回程同一条线只放一个
+function midOf(pts){
+  var L=[0], i; for(i=1;i<pts.length;i++) L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0], (pts[i][1]-pts[i-1][1])*Math.cos(pts[i][0]*D2R)));
+  var h=L[L.length-1]/2; for(i=1;i<pts.length;i++){ if(L[i]>=h){ var t=(h-L[i-1])/((L[i]-L[i-1])||1); return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t]; } }
+  return pts[0];
+}
+function addBadge(g, pts, dim){
+  var ll=midOf(pts), txt=g.line;
+  if(scene.marks.some(function(m){ return m.badge===txt && Math.abs(m.ll[0]-ll[0])<0.002 && Math.abs(m.ll[1]-ll[1])<0.002; })) return;
+  var w=Math.round(12+txt.length*7.2);
+  var mk=LF.marker(ll, {icon:LF.divIcon({className:'lnbm'+(dim?' opt':''), html:'<span class="ln '+g.mode+'">'+esc(txt)+'</span>', iconSize:[w,20]}), zIndexOffset:280, riseOnHover:true});
+  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', txt+' '+TXMODE[g.mode]); });
+  mk.addTo(scene.group);
+  var m={mk:mk, ll:ll, r:w/2, badge:txt}; scene.marks.push(m);
+  onActivate(mk, function(){ openPop(segPop(g), ll, 10); markSel(m); S.sel={type:'t'}; });
+}
+function segPop(g){
+  return {n:(g.line?g.line+' ':'')+TXMODE[g.mode]+(g.dir?' · '+g.dir:''), en:(g.on||g.off)?(g.on||'')+' → '+(g.off||''):'',
+    note:[g.time, g.freq, g.note].filter(Boolean).join('；'), links:'<a class="lk" href="'+gmGo(g.A, g.B, g.mode)+'" target="_blank" rel="noopener">实时查询</a>'};
+}
+// 标签是挂在锚点上的零尺寸 marker，位置由 placeLabels 避让后再定
+function addLabel(text, cls, ll, r, prio, isHotel, dyn){
+  var m = LF.marker(ll, {icon:LF.divIcon({className:'lbm', html:'<span class="lb'+(cls?' '+cls:'')+'">'+esc(text)+'</span>', iconSize:[0,0]}), pane:'lbl', interactive:false, keyboard:false});
+  m.addTo(scene.group);
+  scene.labels.push({m:m, ll:ll, r:r, prio:prio, hotel:!!isHotel, dyn:dyn});
+}
+// 航线弧线：在墨卡托平面上取二次贝塞尔曲线，任何缩放下形状都一样
+function arcPts(a, b, bend){
+  var A=proj(a), B=proj(b), dx=B[0]-A[0], dy=B[1]-A[1], C=[(A[0]+B[0])/2 - dy*bend, (A[1]+B[1])/2 + dx*bend], out=[];
+  for(var i=0;i<=32;i++){ var t=i/32, u=1-t; out.push([unprojY(u*u*A[1]+2*u*t*C[1]+t*t*B[1]), u*u*A[0]+2*u*t*C[0]+t*t*B[0]]); }
+  return out;
+}
+
+function buildScene(){
+  if(scene){ map.removeLayer(scene.group); map.removeLayer(scene.hotelGroup); }
+  map.closePopup();
+  var sc = scene = {group:LF.layerGroup().addTo(map), hotelGroup:LF.layerGroup(), marks:[], labels:[], fit:[], fitHome:[], hasHotels:false};
+  var isOv = S.view==='overview', d = isOv?null:byId[S.view];
+  setNote(mapNote(d));
+
+  if(isOv){
+    // 每天的路线都画上（可选的支线不画），住处用编号标记
+    DAYS.forEach(function(o){
+      legsFor(o, S.opt[o.id]||0).forEach(function(leg){ if(leg.s.opt) return; legSegs(leg).forEach(function(g){ addRoute(geoPts(g), g.mode); }); });
+    });
+    OV_FLIGHTS.forEach(function(g){
+      addRoute([g.a, g.b], 'flight');
+      var tasEnd = g.end==='b' ? g.b : g.a, far = g.end==='b' ? g.a : g.b;
+      addLabel(g.lb, 'f', tasEnd, 2, 4, false, function(){
+        var p1=map.latLngToContainerPoint(tasEnd), p2=map.latLngToContainerPoint(far), dx=p2.x-p1.x, dy=p2.y-p1.y, l=Math.hypot(dx,dy)||1, dd=Math.min(l*.5, 70);
+        return map.containerPointToLatLng([p1.x+dx/l*dd, p1.y+dy/l*dd]);
+      }); sc.labels[sc.labels.length-1].far=true;
+    });
+    OV_CITIES.forEach(function(oc){
+      var c=CITY[oc.c];
+      var mk=addMarker(oc.ll, 'mk city '+oc.c, '<span class="ring"></span><span class="dot">'+oc.o+'</span>', 26, c.name, 300);
+      sc.marks.push({mk:mk, ll:oc.ll, r:14}); sc.fit.push(oc.ll);
+      onActivate(mk, function(){ setView(oc.go); });
+      addLabel(c.name+' · '+c.nights+' 晚', 'c', oc.ll, 14, 1); sc.labels[sc.labels.length-1].far=true;
+    });
+    // 大景点：住处的标签先放，挤不下的景点名字先藏起来，放大地图就出来了
+    OV_SIGHTS.forEach(function(o){
+      var mk=addMarker(o.ll, 'mk sight '+o.c, '<span class="ring"></span><span class="dot"></span>', 14, o.n, 250);
+      sc.marks.push({mk:mk, ll:o.ll, r:7}); sc.fit.push(o.ll);
+      onActivate(mk, function(){ setView(o.go); });
+      addLabel(o.n, 's '+o.c, o.ll, 7, 2); sc.labels[sc.labels.length-1].far=true;
+    });
+    sc.fit.push([-43.16,145.28], [-40.75,148.31]);
+  } else {
+    var city=d.city, stops=dayStops(d), st=startPt(d), en=endPt(d), onMap = !d.region;
+    // 同城其他天的点（淡显）
+    if(onMap){
+      DAYS.forEach(function(o){ if(o===d || o.city!==city || o.region) return;
+        var arr = o.options ? o.options.reduce(function(a,op){return a.concat(op.stops);}, (o.head||[]).slice()) : o.stops;
+        arr.forEach(function(s){ if(s.kind) return; LF.circleMarker(s.ll, {radius:3.5, className:'ctx', interactive:false, stroke:false, fillOpacity:1}).addTo(sc.group); });
+      });
+    }
+    // 每段路拆成小段画：步行、坐车各用自己的线型；换乘点画小圆点；坐车的段加线路号标签
+    var badges=[];
+    dayLegs(d).forEach(function(leg){
+      var dim = !!leg.s.opt;
+      legSegs(leg).forEach(function(g){
+        var pts=geoPts(g);
+        addRoute(pts, g.mode, dim?'opt':'');
+        if(g.mode==='walk') return;
+        [g.A, g.B].forEach(function(p){ if(!nearLL(p, leg.from) && !nearLL(p, leg.to)) LF.circleMarker(p, {radius:3.5, className:'xdot', interactive:false}).addTo(sc.group); });
+        if(g.line) badges.push([g, pts, dim]);
+      });
+    });
+    // 住处（订了酒店时由下面的已订酒店标记代替）
+    if(st || en){
+      var same = st && en && st.ll[0]===en.ll[0] && st.ll[1]===en.ll[1];
+      var bset = [st]; if(en && !same) bset.push(en);
+      bset.forEach(function(b){ if(!b) return;
+        var isHome = b.booked || b.n==='住处出发' || b.n==='回住处';
+        if(b.booked){ if(!b.nofit) sc.fitHome.push(b.ll); return; }
+        var lab = b.n && b.n!=='住处出发' && b.n!=='回住处' ? b.n : '住处';
+        var mk = addMarker(b.ll, 'mk base', '<span class="ring"></span><span class="box">'+BED_SVG+'</span>', 18, lab, 100);
+        var m = {mk:mk, ll:b.ll, r:10}; sc.marks.push(m); if(!b.nofit) (isHome ? sc.fitHome : sc.fit).push(b.ll);
+        addLabel(lab, 'dim', b.ll, 10, 6);
+        onActivate(mk, function(){ openPop({n:lab, en:b.en||'', note:b.note||'每天从住处出发；具体位置看你们最后订的酒店。'}, b.ll, 10); markSel(m); S.sel={type:'b'}; });
+      });
+    }
+    var num=0;
+    stops.forEach(function(s,i){
+      var label = KIND_LAB[s.kind] || String(++num);
+      var mk = addMarker(s.ll, 'mk '+city+(s.opt?' opt':'')+(s.kind?' '+s.kind:''), '<span class="ring"></span><span class="dot">'+label+'</span>', 22, s.n, 300);
+      sc.marks.push({mk:mk, ll:s.ll, r:12, i:i});
+      if(!s.nofit && !s.opt && s.kind!=='air') (s.kind==='stay' ? sc.fitHome : sc.fit).push(s.ll);
+      onActivate(mk, function(){ select(i, false); });
+      addLabel(s.n, s.opt?'dim':'', s.ll, 12, 2);
+    });
+    // 不是景点、但想让地图一起框进来的点
+    (d.fit||[]).forEach(function(p){ sc.fit.push(p); });
+    badges.forEach(function(b){ addBadge(b[0], b[1], b[2]); });
+    // 酒店：已订的始终显示、样式醒目；候选的跟随「酒店」开关
+    if(onMap){
+      (HOTELS[city]||[]).forEach(function(h,hi){
+        var bk = isBooked(h);
+        var mk = bk
+          ? addMarker(h.ll, 'mk htl booked '+city, '<span class="ring"></span><span class="box">'+BED_SVG+'</span><span class="ck">✓</span>', 28, '已订 · '+h.n, 250)
+          : addMarker(h.ll, 'mk htl'+(h.areaOnly?' area':''), '<span class="ring"></span><span class="box">'+BED_SVG+'</span>', 20, h.n, 0, sc.hotelGroup);
+        sc.marks.push({mk:mk, ll:h.ll, r:bk?16:11, hotel:hi, booked:bk});
+        if(bk) sc.fitHome.push(h.ll); else sc.hasHotels=true;
+        onActivate(mk, function(){ selectHotel(hi, false); });
+        addLabel(bk ? '已订 · '+(h.s||h.n) : (h.s||h.n), bk?'bk '+city:'h', h.ll, bk?16:11, bk?1.5:5, !bk);
+      });
+    }
+    // 每天都开到当晚的住处，住处一起框进来
+    sc.fitHome.forEach(function(p){ sc.fit.push(p); });
+  }
+  if(S.hotels) sc.hotelGroup.addTo(map);
+  btnHotels.setAttribute('aria-pressed', S.hotels?'true':'false');
+}
+function isBooked(h){ return !!h.booked && !h.areaOnly; }
+function markVisible(m){ return m.hotel==null || m.booked || S.hotels; }
+
+/* 标签避让：按优先级依次找不和点、其他标签、地图按钮重叠的位置，放不下就隐藏 */
+function placeLabels(){
+  if(!map || !scene) return;
+  var sz=map.getSize(), W=sz.x, H=sz.y, boxes=[], base=mapEl.getBoundingClientRect();
+  scene.marks.forEach(function(m){ if(!markVisible(m)) return; var p=map.latLngToContainerPoint(m.ll); boxes.push([p.x-m.r, p.y-m.r, p.x+m.r, p.y+m.r]); });
+  [mapnote, document.querySelector('.tools'), mapEl.querySelector('.leaflet-control-scale'), mapEl.querySelector('.leaflet-control-attribution')].forEach(function(el){
+    if(!el || !el.offsetParent) return; var r=el.getBoundingClientRect();
+    boxes.push([r.left-base.left-4, r.top-base.top-4, r.right-base.left+4, r.bottom-base.top+4]);
+  });
+  var order = scene.labels.slice().sort(function(a,b){ return a.prio-b.prio; });
+  order.forEach(function(lb){ var el=lb.m.getElement(); lb.el = el && el.firstChild; if(lb.el){ lb.w=lb.el.offsetWidth; lb.h=lb.el.offsetHeight; } });
+  order.forEach(function(lb){
+    if(!lb.el) return;
+    if(lb.hotel && !S.hotels){ lb.el.style.visibility='hidden'; return; }
+    if(lb.dyn){ lb.ll=lb.dyn(); lb.m.setLatLng(lb.ll); }
+    var a=map.latLngToContainerPoint(lb.ll), w=lb.w, h=lb.h, r=lb.r+4;
+    var cands=[[a.x+r, a.y-h/2],[a.x-r-w, a.y-h/2],[a.x-w/2, a.y-r-h],[a.x-w/2, a.y+r],[a.x+r-2, a.y-h-2],[a.x+r-2, a.y+2],[a.x-r-w+2, a.y-h-2],[a.x-r-w+2, a.y+2]];
+    // 总览上的住处和景点挤在一起时，再往外一圈找位置
+    if(lb.far){ var r2=r+12; cands=cands.concat([[a.x+r2, a.y-h/2],[a.x-r2-w, a.y-h/2],[a.x-w/2, a.y-r2-h],[a.x-w/2, a.y+r2],[a.x+r2-2, a.y-h-8],[a.x+r2-2, a.y+8],[a.x-r2-w+2, a.y-h-8],[a.x-r2-w+2, a.y+8],]);
+      // 还放不下：贴着外圈的上下左右边慢慢挪着找
+      for(var sx=a.x-w+4; sx<=a.x-4; sx+=6){ cands.push([sx, a.y+r2], [sx, a.y-r2-h]); }
+      for(var sy=a.y-h-10; sy<=a.y+10; sy+=4){ cands.push([a.x+r2, sy], [a.x-r2-w, sy]); }
+    }
+    var ok=null;
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i], bx=[c[0],c[1],c[0]+w,c[1]+h];
+      if(bx[0]<2||bx[1]<2||bx[2]>W-2||bx[3]>H-2) continue;
+      var hit=false; for(var j=0;j<boxes.length;j++){ var o=boxes[j]; if(bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]){ hit=true; break; } }
+      if(!hit){ ok=bx; break; }
+    }
+    if(ok){ lb.el.style.left=(ok[0]-a.x).toFixed(1)+'px'; lb.el.style.top=(ok[1]-a.y).toFixed(1)+'px'; lb.el.style.visibility='visible'; boxes.push(ok); }
+    else lb.el.style.visibility='hidden';
+  });
+}
+function applyHotelVis(){
+  btnHotels.setAttribute('aria-pressed', S.hotels?'true':'false');
+  if(!map || !scene) return;
+  if(S.hotels) scene.hotelGroup.addTo(map);
+  else { map.removeLayer(scene.hotelGroup); if(S.sel && S.sel.type==='h' && !S.sel.booked) map.closePopup(); }
+  placeLabels();
+}
+
+/* 视图适配：上方留出提示条的位置，右侧留出按钮列 */
+function fitPad(){ var W=map.getSize().x, nb=mapnote.offsetTop+mapnote.offsetHeight; return {tl:[40, Math.max(W<520?82:60, nb+26)], br:[W<520?56:70, 58]}; }
+function fitTo(anim){
+  if(!scene || !scene.fit.length) return;
+  var p=fitPad(), o={paddingTopLeft:p.tl, paddingBottomRight:p.br, maxZoom:16};
+  FITB = LF.latLngBounds(scene.fit);
+  FITZ = Math.min(16, map.getBoundsZoom(FITB, false, LF.point(p.tl).add(p.br)));
+  if(anim && !reduce()) map.flyToBounds(FITB, Object.assign({duration:.5}, o));
+  else map.fitBounds(FITB, Object.assign({animate:false}, o));
+  placeLabels();
+}
+function drawMap(anim){
+  if(!map) return;
+  buildScene();
+  var dv = S.view==='overview' ? null : byId[S.view];
+  var key = dv ? dv.city+'|'+(dv.region||'') : 'ov';
+  fitTo(anim && lastKey!==null && key===lastKey);
+  lastKey = key;
+  btnHotels.hidden = !scene.hasHotels;
+}
+document.getElementById('btnIn').addEventListener('click', function(){ if(map) map.zoomIn(); });
+document.getElementById('btnOut').addEventListener('click', function(){ if(map) map.zoomOut(); });
+document.getElementById('btnFit').addEventListener('click', function(){ if(!map) return; map.closePopup(); fitTo(true); });
+btnHotels.addEventListener('click', function(){ S.hotels=!S.hotels; store('hotels',S.hotels); applyHotelVis(); });
+
+/* 弹出说明 */
+function popHtml(o){
+  var p=o.photo;
+  return '<div class="pop">'+(p ? '<div class="pim"><img src="'+esc(p.src)+'" alt="" onerror="var c=this.closest(\'.pop\').querySelector(\'.pcr\');if(c)c.remove();this.parentNode.remove()"></div>' : '')+
+    '<h4>'+esc(o.n)+'</h4>'+(o.en?'<div class="en">'+esc(o.en)+'</div>':'')+(o.note?'<p>'+esc(o.note)+'</p>':'')+(o.links?'<div class="links">'+o.links+'</div>':'')+
+    (p ? '<div class="pcr"><a href="'+commonsUrl(p.file)+'" target="_blank" rel="noopener">图片：'+esc(p.credit)+' · Wikimedia Commons</a></div>' : '')+'</div>';
+}
+// 按钮列和左上角提示条盖在地图上面，弹窗自动平移时避开它们
+function openPop(o, ll, r){
+  var W=map.getSize().x, tl=document.querySelector('.tools'), top=mapnote.offsetTop+mapnote.offsetHeight+8, right=tl.offsetWidth+18;
+  map.openPopup(LF.popup({maxWidth:Math.min(260, W-right-24), minWidth:Math.min(200, W-right-24), offset:[0, 5-r], autoPanPaddingTopLeft:[12, top], autoPanPaddingBottomRight:[right, 12]}).setLatLng(ll).setContent(popHtml(o)));
+}
+function markSel(sel){ if(scene) scene.marks.forEach(function(m){ var el=m.mk.getElement(); if(el) el.classList.toggle('sel', m===sel); }); }
+function setListOn(id, fromList){
+  document.querySelectorAll('.stop.on,.hotel.on').forEach(function(x){ x.classList.remove('on'); });
+  var el=document.getElementById(id); if(el){ el.classList.add('on'); if(!fromList && !isNarrow()) el.scrollIntoView({block:'nearest', behavior: reduce()?'auto':'smooth'}); }
+}
+function clearSel(){ markSel(null); document.querySelectorAll('.stop.on,.hotel.on').forEach(function(x){ x.classList.remove('on'); }); S.sel=null; }
+function hideCallout(){ if(map) map.closePopup(); clearSel(); }
+// 从列表点进来：点不在视野里就先移过去，再弹出说明
+function focusOn(ll, show){
+  var p=map.latLngToContainerPoint(ll), sz=map.getSize(), sc=scene;
+  if(p.x<50||p.x>sz.x-50||p.y<80||p.y>sz.y-60){
+    map.once('moveend', function(){ if(scene===sc) show(); });
+    map.setView(ll, Math.max(map.getZoom(), FITZ-.25), {animate:!reduce()});
+  } else show();
+}
+function gmGo(A, B, mode){
+  var tm = mode==='walk' ? 'walking' : (/^(taxi|car|tour)$/.test(mode) ? 'driving' : 'transit');
+  return 'https://www.google.com/maps/dir/?api=1&origin='+A[0]+','+A[1]+'&destination='+B[0]+','+B[1]+'&travelmode='+tm;
+}
+function stopLinks(s){ var l=''; if(s.q) l+='<a class="lk" href="'+gmSearch(s.q)+'" target="_blank" rel="noopener">地图</a>'; if(s.link) l+='<a class="lk" href="'+esc(s.link.u)+'" target="_blank" rel="noopener">'+esc(s.link.l)+'</a>'; return l; }
+function hotelLinks(h, c){ return '<a class="lk" href="'+gmSearch(h.q)+'" target="_blank" rel="noopener">地图</a>'+(h.link ? '<a class="lk" href="'+esc(h.link.u)+'" target="_blank" rel="noopener">'+esc(h.link.l)+'</a>' : '')+(h.areaOnly || isBooked(h) ?'':'<a class="lk" href="'+booking(h,c)+'" target="_blank" rel="noopener">Booking 按日期查价</a>'); }
+
+function isNarrow(){ return window.matchMedia && window.matchMedia('(max-width: 899px)').matches; }
+function findMark(f){ for(var i=0;i<scene.marks.length;i++){ if(f(scene.marks[i])) return scene.marks[i]; } return null; }
+function select(i, fromList){
+  var d=byId[S.view]; if(!d) return; var s=dayStops(d)[i];
+  if(!map || !scene){ setListOn('stop-'+i, true); return; }
+  var m=findMark(function(m){ return m.i===i; });
+  function show(){ openPop({n:s.n, en:s.en, note:s.note, links:stopLinks(s), photo:photoOf(s)}, s.ll, 12); markSel(m); setListOn('stop-'+i, fromList); S.sel={type:'s', i:i}; }
+  if(fromList){ focusOn(s.ll, show); if(isNarrow()) revealMap(); } else show();
+}
+function selectHotel(hi, fromList){
+  var d=byId[S.view]; if(!d) return; var h=(HOTELS[d.city]||[])[hi]; if(!h) return;
+  if(!map || !scene){ setListOn('hotel-'+hi, true); return; }
+  var bk=isBooked(h);
+  if(!S.hotels && !bk){ S.hotels=true; store('hotels',true); applyHotelVis(); }
+  var m=findMark(function(m){ return m.hotel===hi; });
+  function show(){ openPop({n:h.n, en:(bk?'已订 · ':'')+h.area, note:h.note, links:hotelLinks(h, CITY[d.city])}, h.ll, bk?16:11); markSel(m); setListOn('hotel-'+hi, fromList); S.sel={type:'h', i:hi, booked:bk}; }
+  if(fromList){ focusOn(h.ll, show); if(isNarrow()) revealMap(); } else show();
+}
+function revealMap(){ var r=mapBox.getBoundingClientRect(); if(r.bottom<120 || r.top<0){ mapBox.scrollIntoView({block:'start', behavior: reduce()?'auto':'smooth'}); } }
+
+/* ---------- 面板 ---------- */
+var panel=document.getElementById('panel');
+function xferHtml(list){
+  return '<div class="xfers">'+list.map(function(x){
+    return '<div class="xfer"><div class="who"><b>'+esc(x.code)+'</b>'+(x.who?'<span>'+esc(x.who)+'</span>':'')+'</div><div class="end">'+esc(x.dep)+'</div><div class="arrow">→</div><div class="end r">'+esc(x.arr)+'</div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'</div>';
+  }).join('')+'</div>';
+}
+// 一段路怎么坐：每小段一行（线路号、方向、上下车站、时间），最后是 Google 地图实时查询
+function walkRow(g){
+  var km=segKm(g), txt=(g.time||'').replace(/^步行\s*/, '');
+  return '<div class="txr walk"><span class="ln walk">步行</span><span class="tn">'+esc([txt, g.time ? fmtKm(km) : walkText(km), g.note].filter(Boolean).join(' · '))+'</span></div>';
+}
+// 没写 tx 的一段：步行写时间和距离；旅行团 / 自驾写距离
+function plainLeg(leg){
+  var segs=legSegs(leg), g=segs[0];
+  if(segs.every(function(x){ return x.mode==='walk'; })){ var km=segs.reduce(function(a,x){ return a+segKm(x); }, 0); return '<div class="txw"><span class="ln walk">步行</span><span>'+walkText(km)+'</span></div>'; }
+  var kmAll=segs.reduce(function(a,x){ return a+segKm(x); }, 0);
+  if(segs.every(function(x){ return x.mode==='car' || x.mode==='walk'; })){ var mAll=segs.reduce(function(a,x){ return a+(x.mode==='car' ? segMin(x) : 0); }, 0); return '<div class="txw"><span class="ln car">自驾</span><span>'+driveText(kmAll, mAll)+'</span></div>'; }
+  return '<div class="txw"><span class="ln '+g.mode+'">'+esc(MODE[g.mode]||TXMODE[g.mode])+'</span><span>约 '+fmtKm(kmAll)+'</span></div>';
+}
+function txHtml(leg){
+  // 步行接驳太短（200 米以内）就不单列
+  var segs=legSegs(leg).filter(function(g){ return !g.auto || segKm(g)>=0.2; }), drive=segs.every(function(g){ return /^(walk|taxi|car)$/.test(g.mode); });
+  return '<div class="tx">'+segs.map(function(g){
+    if(g.mode==='walk') return walkRow(g);
+    if(g.mode==='car') return '<div class="txr"><span class="ln car">自驾</span><span class="tn">'+esc([driveText(segKm(g), segMin(g)), g.note].filter(Boolean).join(' · '))+'</span></div>';
+    var info=[g.time, g.freq].filter(Boolean).join(' · ');
+    return '<div class="txr"><span class="ln '+g.mode+'">'+esc(g.line||TXMODE[g.mode])+'</span>'+
+      '<span class="tk">'+esc(TXMODE[g.mode]+(g.dir?' · '+g.dir:''))+'</span>'+
+      (g.on||g.off ? '<span class="tw">'+esc((g.on||'')+' → '+(g.off||''))+'</span>' : '')+
+      (info ? '<span class="tm">'+esc(info)+'</span>' : '')+
+      (g.note ? '<span class="tn">'+esc(g.note)+'</span>' : '')+'</div>';
+  }).join('')+'<a class="lk txl" href="'+gmGo(leg.from, leg.to, drive?'car':'bus')+'" target="_blank" rel="noopener">'+(drive?'导航':'实时查询')+'</a></div>';
+}
+function renderDay(d){
+  var c=CITY[d.city], list=tripDays(!!d.trip), idx=list.indexOf(d), stops=dayStops(d), st=startPt(d), en=endPt(d), legs=dayLegs(d), legAt={};
+  legs.forEach(function(l){ legAt[l.i]=l; });
+  var sunLL = d.sunAt ? d.sunAt.ll : c.sun, sun=sunTimes(d.date, sunLL[0], sunLL[1], c.tz);
+  var mdd=md(d.date);
+  var h='<div class="dayhead" style="--c:var(--'+d.city+')">'+
+    '<div class="bigdate">'+mdd+'<small>'+d.wd+'</small></div>'+
+    '<div class="tagline"><span class="ctag">'+esc(d.tag)+'</span></div>'+
+    '<h2>'+esc(d.title)+'</h2></div>';
+  h+='<p class="lede">'+esc(d.lede)+'</p>';
+  h+='<div class="meta"><span>'+(d.sunAt ? d.sunAt.n : c.name)+'日出 <span class="mono">'+sun.rise+'</span></span><span>日落 <span class="mono">'+sun.set+'</span></span><span>'+(c.tz===11?'夏令时 UTC+11，比昆士兰快 1 小时':'UTC+10')+'</span></div>';
+  var seen={}, chips=[], wkm=dayWalkKm(d);
+  legs.forEach(function(l){ legSegs(l).forEach(function(g){ if(!g.line || g.mode==='walk' || seen[g.mode+g.line]) return; seen[g.mode+g.line]=1; chips.push('<span class="ln '+g.mode+'">'+esc(g.line)+'</span>'); }); });
+  var drv=driveOf(d);
+  h+='<div class="daysum">'+(drv.km>0.5 ? '<div class="ds"><span class="lab">今天开车</span><b>'+Math.round(drv.km)+'</b><span class="unit">km</span><span class="sub">约 '+fmtMin(drv.min)+'（不算停车）</span></div>' : '')+'<div class="ds"><span class="lab">今天步行</span>'+(wkm<0.1 ? '<b>很少</b><span class="sub">开车为主，景点里走的不算</span>' : '<b>'+wkm.toFixed(1)+'</b><span class="unit">km</span><span class="sub">约 '+fmtSteps(wkm)+' 步</span>')+'</div>'+
+    (chips.length ? '<div class="ds"><span class="lab">今天还坐</span><span class="chips">'+chips.join('')+'</span></div>' : '')+'</div>';
+  h+='<div class="pager"><button class="pbtn" type="button" data-go="'+(idx>0?list[idx-1].id:'overview')+'">‹ '+(idx>0?md(list[idx-1].date):'总览')+'</button><button class="pbtn" type="button" data-go="'+(idx<list.length-1?list[idx+1].id:'')+'"'+(idx<list.length-1?'':' disabled')+'>'+(idx<list.length-1?md(list[idx+1].date):'行程结束')+' ›</button></div>';
+  if(d.options){
+    var cur=Math.min(S.opt[d.id]||0, d.options.length-1);
+    h+='<div class="opts" style="--c:var(--'+d.city+')"><span class="lab">'+esc(d.optLabel||'白天选一个方向：')+'</span>'+d.options.map(function(o,i){ return '<button class="obtn" type="button" data-opt="'+i+'" aria-pressed="'+(i===cur)+'">'+esc(o.label)+'</button>'; }).join('')+'</div>';
+  }
+  if(d.before){ h+='<h3 class="sec">抵达</h3>'+xferHtml(d.before); }
+  h+='<h3 class="sec">路线</h3><ol class="stops" style="--c:var(--'+d.city+')">';
+  if(st && st.n!=='住处出发'){ h+='<li class="stop stay"><div class="n" style="background:var(--muted)">起</div><div class="body"><div class="hd">'+thumbHtml(st)+'<div class="hdt"><div class="ttl"><span class="nm">'+esc(st.n)+'</span>'+(st.t?'<span class="t">'+esc(st.t)+'</span>':'')+'</div><div class="en">'+esc(st.en||'')+'</div></div></div>'+(st.note?'<p class="note">'+esc(st.note)+'</p>':'')+'</div></li>'; }
+  var num=0;
+  stops.forEach(function(s,i){
+    var lab = KIND_LAB[s.kind] || String(++num);
+    var tx = legAt[i] ? (s.tx ? txHtml(legAt[i]) : plainLeg(legAt[i])) : '';
+    h+='<li class="stop'+(s.opt?' opt':'')+(s.kind?' '+s.kind:'')+'" id="stop-'+i+'" data-i="'+i+'"><div class="n">'+lab+'</div><div class="body">'+
+      '<div class="hd">'+thumbHtml(s, s.kind)+'<div class="hdt"><div class="ttl"><span class="nm">'+esc(s.n)+'</span>'+(s.t?'<span class="t">'+esc(s.t)+'</span>':'')+(s.sunset?'<span class="t">日落 '+sun.set+'</span>':'')+'</div>'+
+      '<div class="en">'+esc(s.en||'')+'</div></div></div>'+tx+(s.note?'<p class="note">'+esc(s.note)+'</p>':'')+
+      '<div class="links">'+stopLinks(s)+'</div></div></li>';
+  });
+  if(en && legAt.end){
+    var etx = en.tx ? txHtml(legAt.end) : plainLeg(legAt.end);
+    h+='<li class="stop stay"><div class="n" style="background:var(--muted)">'+(en.n==='回住处'?'回':'终')+'</div><div class="body"><div class="hd">'+thumbHtml(en, en.n==='回住处'?'stay':'')+'<div class="hdt"><div class="ttl"><span class="nm">'+esc(en.n)+'</span>'+(en.t?'<span class="t">'+esc(en.t)+'</span>':'')+'</div><div class="en">'+esc(en.en||'')+'</div></div></div>'+etx+'</div></li>';
+  }
+  h+='</ol>';
+  var gm=dayGm(d);
+  if(gm){
+    // 用坐标而不是地名：手机上的 Google 地图有时认不出途经点的名字，整条路线就打不开
+    var pts=gm.list.map(function(k){ var s = k==='start'?st:(k==='end'?en:stops[k]); return s.ll[0]+','+s.ll[1]; });
+    h+='<a class="routebtn" href="'+gmDir(pts, gm.mode)+'" target="_blank" rel="noopener">在 Google 地图打开今天的路线</a>';
+  }
+  if(d.after){ h+='<h3 class="sec">之后</h3>'+xferHtml(d.after); }
+  if(d.tips && d.tips.length){ h+='<h3 class="sec">提醒</h3><ul class="tips">'+d.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'; }
+  // 住宿
+  var nightCity = d.night ? CITY[d.night] : null;
+  if(nightCity){
+    var hs=HOTELS[d.night], onMap = d.night===d.city && !d.region, bkh=bookedHotel(d.night);
+    h+='<h3 class="sec">今晚住宿 · '+nightCity.name+'</h3>';
+    h+='<p class="hstay"><b>'+md(nightCity.cin)+'</b> 入住 → <b>'+md(nightCity.cout)+'</b> 退房，共 '+nightCity.nights+' 晚。'+(nightCity.stayNote ? esc(nightCity.stayNote) : '')+(bkh ? '已订 <span class="bkn">'+esc(bkh.n)+'</span>'+(hs.length>1 ? '，其余是候选。' : '。') : '全部是候选，还没有预订。')+(onMap || !firstDayOf(d.night) ?'':' 酒店位置在 '+firstDayOf(d.night)+' 的地图上看。')+'</p>';
+    // 已订的排在最前；id / data-h 仍用 HOTELS 里的原序号，和地图标记对应
+    var order = hs.map(function(ho,hi){ return {ho:ho, hi:hi}; }).sort(function(a,b){ return isBooked(b.ho) - isBooked(a.ho); });
+    h+='<div class="hotels" style="--c:var(--'+d.night+')">'+order.map(function(x){
+      var ho=x.ho, hi=x.hi, bk=isBooked(ho), dist = haversine(ho.ll, nightCity.anchor.ll);
+      return '<div class="hotel'+(bk?' booked':'')+'"'+(onMap?' id="hotel-'+hi+'"':'')+' data-h="'+(onMap?hi:'')+'"><div class="hn">'+(bk?'<span class="bk">已订</span>':'')+'<b>'+esc(ho.n)+'</b><span>'+esc(ho.area)+'</span></div>'+
+        '<div class="tags">'+ho.tags.map(function(t){return '<span class="tag'+(/A\$/.test(t)?' d':'')+'">'+esc(t)+'</span>';}).join('')+'<span class="tag d">距 '+esc(nightCity.anchor.n)+' '+dist.toFixed(1)+' km</span></div>'+
+        '<p>'+esc(ho.note)+'</p><div class="links">'+hotelLinks(ho, nightCity)+'</div></div>';
+    }).join('')+'</div>';
+  } else {
+    h+='<h3 class="sec">今晚</h3><p class="hstay">'+esc(d.nightNote || '在飞机上。我回自己的住处。')+'</p>';
+  }
+  h+='<p class="fine">开车距离和时间按 OpenStreetMap 的路线规划估，不算停车和看风景；山路、碎石路实际会慢一些。酒店卡片上的距离是直线距离；价格是你算的或官网查到的参考价，渡轮、游船、摆渡车的时刻是 2026 年 12 月查的，出发前再到官网核对。步行距离只算站与站之间（不含景点里面逛和可选支线），步数按每公里约 1,350 步估。</p>';
+  panel.innerHTML=h;
+  panel.querySelectorAll('.pbtn').forEach(function(b){ b.addEventListener('click', function(){ var g=b.getAttribute('data-go'); if(g){ setView(g); window.scrollTo({top: isNarrow()? 0 : window.scrollY, behavior:'auto'}); } }); });
+  panel.querySelectorAll('.obtn').forEach(function(b){ b.addEventListener('click', function(){ S.opt[d.id]=+b.getAttribute('data-opt'); store('opt',S.opt); render(); }); });
+  panel.querySelectorAll('.stop[data-i]').forEach(function(li){ li.addEventListener('click', function(e){ if(e.target.closest('a')) return; select(+li.getAttribute('data-i'), true); }); });
+  panel.querySelectorAll('.hotel').forEach(function(el){ var hi=el.getAttribute('data-h'); if(hi==='') { el.style.cursor='default'; return; } el.addEventListener('click', function(e){ if(e.target.closest('a')) return; selectHotel(+hi, true); }); });
+}
+function firstDayOf(city){ for(var i=0;i<DAYS.length;i++){ var d=DAYS[i]; if(d.city===city && !d.region) return md(d.date); } return ''; }
+function money(v){ return v==null ? '—' : 'A$'+(Math.round(v*100)/100).toLocaleString('en-AU', {minimumFractionDigits: v%1 ? 2 : 0, maximumFractionDigits: 2}); }
+function renderOverview(){
+  var nights=Object.keys(CITY).reduce(function(n,k){ return n+CITY[k].nights; }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
+  var h='<div class="dayhead" style="--c:var(--hob)"><div class="bigdate">'+nights+'<small>晚 · 3 人自驾</small></div><div class="tagline"><span class="ctag" style="--c:var(--ink)">'+first.replace(/-/g,'.')+' – '+last.slice(5).replace('-','.')+'</span></div><h2>全程总览</h2></div>';
+  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾和蜜月湾、比舍诺喷水洞、火焰湾、朗塞斯顿的 Cataract Gorge、Bridestowe 薰衣草园、摇篮山鸽子湖、Stanley 的 The Nut。路线尽量走 A 级公路，除了进薰衣草园的 Gillespies Rd 可能有一小段砂石路，全程都是柏油路；B/C 级路只在进出景点的那几段（惠灵顿山、里奇蒙、菲欣纳、火焰湾、薰衣草园、Sheffield、摇篮山、Stanley）。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
+  var dk=0, dm=0; DAYS.forEach(function(d){ var x=driveOf(d); dk+=x.km; dm+=x.min; });
+  h+='<div class="daysum"><div class="ds"><span class="lab">全程开车</span><b>'+(Math.round(dk/10)*10).toLocaleString('zh-CN')+'</b><span class="unit">km</span><span class="sub">纯开车约 '+fmtMin(dm)+'</span></div></div>';
+  h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
+  DAYS.forEach(function(d){
+    var night = d.night ? '住 '+CITY[d.night].name : (d.nightTag || '');
+    var x=driveOf(d), sub = esc(d.tag)+(x.km>0.5 ? ' · 开车约 '+Math.round(x.km)+' km' : '')+walkRange(d);
+    h+='<li><button class="drow" type="button" data-go="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+md(d.date)+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="tt"><b><i class="dot-c"></i>'+esc(d.title)+'</b><span>'+sub+'</span></span><span class="nt">'+esc(night)+'</span></button></li>';
+  });
+  h+='</ol>';
+  h+='<h3 class="sec">交通</h3><div class="tblwrap"><table class="ftable"><tbody>'+FLIGHTS.map(function(f){ return '<tr><td>'+f.d+'</td><td><b>'+esc(f.code)+'</b> <span class="r">'+esc(f.r)+'</span><span class="sub">'+esc(f.who)+(f.sub?' · '+esc(f.sub):'')+'</span></td><td class="r" style="text-align:right;white-space:nowrap">'+esc(f.p)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  h+='<h3 class="sec">要花多少钱</h3><div class="tblwrap"><table class="ftable cost"><thead><tr><th>项目</th><th class="r">我</th><th class="r">她和儿子</th></tr></thead><tbody>'+COSTS.rows.map(function(r){
+    return '<tr><td><b>'+esc(r.t)+'</b><span class="sub">'+esc([r.all!=null ? '共 '+money(r.all) : '', r.how, r.sub].filter(Boolean).join(' · '))+'</span></td><td class="r">'+money(r.me)+'</td><td class="r">'+money(r.her)+'</td></tr>';
+  }).join('')+'<tr class="tot"><td><b>合计</b><span class="sub">不含吃饭</span></td><td class="r"><b>'+esc(COSTS.total.me)+'</b></td><td class="r"><b>'+esc(COSTS.total.her)+'</b></td></tr></tbody></table></div>';
+  h+='<p class="hstay">'+esc(COSTS.note)+'</p>';
+  h+='<h3 class="sec">费用怎么分</h3><ul class="tips">'+COSTS.rules.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
+  h+='<h3 class="sec">住宿 · 都已订好</h3><div class="stays">'+Object.keys(CITY).map(function(k){ var c=CITY[k], b=bookedHotel(k); return '<div style="border-top:3px solid var(--'+k+')"><b>'+c.name+'</b><span class="n">'+c.nights+'</span> <span>晚</span><br><span>'+md(c.cin)+' → '+md(c.cout)+'</span>'+(b?'<span class="bkd">'+esc(b.s||b.n)+' · '+esc(b.tags.filter(function(t){ return /A\$/.test(t); })[0]||'')+'</span>':'')+'</div>'; }).join('')+'</div>';
+  h+='<p class="hstay">6 晚合计约 A$1,536，两个大人平分，每人约 A$768。</p>';
+  h+='<h3 class="sec" id="versions">版本记录</h3><ol class="vlist">'+(SNAP ? '<li><div class="vh"><b>最新版</b><span class="tt">现在的计划</span><a href="'+VROOT+'">去看 →</a></div></li>' : '')+VERSIONS.map(function(x){
+    return '<li><div class="vh"><b>v'+x.v+'</b><span class="d">'+x.date+'</span><span class="tt">'+esc(x.title)+'</span>'+(x.v===CURV ? '<span class="cur">正在看</span>' : '<a href="'+verHref(x.v)+'">看这一版 →</a>')+'</div>'+
+      (x.notes && x.notes.length ? '<ul>'+x.notes.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('')+'</ul>' : '')+'</li>';
+  }).join('')+'</ol>';
+  h+='<p class="fine">底图和路线数据来自 OpenStreetMap，地点照片来自维基百科 / Wikimedia Commons（作者和授权写在地图弹窗的照片下面），景点按真实坐标放置（三处整租房的位置是估的）。开车距离和时间是 OpenStreetMap 路线规划估的，实际导航请点每一站的「地图」或当天的「在 Google 地图打开今天的路线」。价格是计划里的参考价，订之前再到官网核对。</p>';
+  panel.innerHTML=h;
+  panel.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.getAttribute('data-go')); if(isNarrow()) window.scrollTo({top:0}); }); });
+}
+
+/* ---------- 版本 ---------- */
+// 旧版本副本的 html 标签带 data-snapshot（版本号），链接要回到上两级
+var SNAP = +(document.documentElement.getAttribute('data-snapshot')||0), VROOT = SNAP ? '../../' : '', CURV = SNAP || VERSIONS[0].v;
+function verHref(v){ return v===VERSIONS[0].v && !SNAP ? './' : VROOT+'v/'+v+'/'; }
+function md(date){ return +date.slice(5,7)+'/'+(+date.slice(8,10)); }
+(function(){
+  var el=document.getElementById('ver'), cur=VERSIONS.filter(function(x){ return x.v===CURV; })[0] || VERSIONS[0];
+  el.innerHTML='<summary aria-label="版本记录">'+(SNAP ? '<b>旧版本 v'+SNAP+'</b>' : '<b>v'+cur.v+'</b><span>'+md(cur.date)+' 更新</span>')+'</summary>'+
+    '<div class="vpop"><h4>行程版本</h4><ol>'+(SNAP ? '<li><span class="vn">最新</span><span class="vt">现在的计划</span><span class="va"><a href="'+VROOT+'">去看 →</a></span></li>' : '')+
+    VERSIONS.map(function(x){ return '<li><span class="vn">v'+x.v+'</span><span class="vt">'+esc(x.title)+'<small>'+x.date+'</small></span><span class="va">'+(x.v===CURV ? '<span class="cur">正在看</span>' : '<a href="'+verHref(x.v)+'">看 →</a>')+'</span></li>'; }).join('')+
+    '</ol><p>每一版改了什么，写在总览页最下面的「版本记录」。旧版本只用来对照，不再更新。</p></div>';
+  if(SNAP) el.classList.add('old');
+  el.hidden=false;
+  document.addEventListener('click', function(e){ if(el.open && !el.contains(e.target)) el.open=false; });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && el.open){ el.open=false; el.querySelector('summary').focus(); } });
+})();
+
+/* ---------- 切换 ---------- */
+function render(){
+  if(S.view==='overview') renderOverview(); else renderDay(byId[S.view]);
+  buildRail(); syncHead(); syncRail();
+  drawMap(true);
+}
+function setView(v){
+  if(v!=='overview' && !byId[v]) v='overview';
+  S.view=v; store('view',v);
+  try{ history.replaceState(null,'','#'+v); }catch(e){}
+  render();
+}
+document.addEventListener('keydown', function(e){
+  if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    var ids=['overview'].concat(tripDays(isExtra(S.view)).map(function(d){return d.id;})); var i=ids.indexOf(S.view);
+    var j = e.key==='ArrowRight'? Math.min(ids.length-1,i+1) : Math.max(0,i-1);
+    if(j!==i){ e.preventDefault(); setView(ids[j]); }
+  } else if(e.key==='Escape'){ hideCallout(); }
+});
+
+var initial = (location.hash||'').replace('#','');
+if(!byId[initial] && initial!=='overview'){ initial = byId['d'+TODAY.slice(5).replace('-','')] ? 'd'+TODAY.slice(5).replace('-','') : load('view','overview'); }
+S.view = (initial==='overview'||byId[initial]) ? initial : 'overview';
+render();
+loadLeaflet(0);
+})();
+</script>
+
+</body></html>
