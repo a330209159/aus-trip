@@ -171,6 +171,7 @@ button{font:inherit;color:inherit}
 .mk.opt .dot{background:var(--surface);color:var(--c);border-color:var(--c)}
 .mk.stay .dot,.mk.air .dot,.mk.fuel .dot{font:700 11.5px/1 var(--f-body)}
 .mk.city .dot{border-width:3px;font-size:12px}
+.mk.sight .dot{background:var(--surface);border:3px solid var(--c)}
 .mk .box{display:block;width:100%;height:100%;border-radius:5px;background:var(--ink);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .mk .box svg{display:block;width:100%;height:100%;fill:none;stroke:var(--surface);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .mk.htl .ring{border-radius:10px}
@@ -189,6 +190,7 @@ button{font:inherit;color:inherit}
 .lbm .lb.f{font:500 10.5px/14px var(--f-mono);color:var(--muted)}
 .lbm .lb.dim{color:var(--muted);font-weight:400}
 .lbm .lb.bk{font-weight:700;color:var(--c)}
+.lbm .lb.s{font-weight:600;color:var(--c)}
 /* 交通：线路号标签（列表和地图共用），颜色按交通方式 */
 .ln{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:5px;font:600 11.5px/1 var(--f-mono);color:#fff;background:var(--lc,#4B5563);white-space:nowrap}
 .ln.train{--lc:#C2571A} .ln.metro{--lc:#0B7A78} .ln.tram{--lc:#2F8A3A} .ln.lrt{--lc:#C0263B} .ln.bus{--lc:#1D63A6} .ln.ferry{--lc:#0A7EA3} .ln.taxi,.ln.car,.ln.tour{--lc:#6E5A47}
@@ -412,7 +414,7 @@ var TXMODE = { walk:'步行', bus:'摆渡车', ferry:'渡轮', taxi:'打车', ca
 
 /* ---------- 地图左上角的说明 ---------- */
 var REGION = {
-  ov:{note:'棕色是每天自驾的路线（按实际公路画），虚线航线是示意。点住处进入当天行程。'}
+  ov:{note:'棕色是自驾路线，虚线是航线。数字是住处，空心圆点是大景点，点了看那一天。'}
 };
 
 /* ---------- 住处（都已订好，整租两居室：她和儿子一间，我一间） ---------- */
@@ -595,6 +597,16 @@ var FLIGHTS = [
 var OV_CITIES = [
   {c:'hob', o:1, ll:CITY.hob.base, go:'d0113'}, {c:'tri', o:2, ll:CITY.tri.base, go:'d0115'}, {c:'fal', o:3, ll:CITY.fal.base, go:'d0116'},
   {c:'lst', o:4, ll:CITY.lst.base, go:'d0117'}, {c:'sty', o:5, ll:CITY.sty.base, go:'d0118'}
+];
+// 总览地图上标出来的大景点（空心圆点，点了进入那一天）；c 是那天的颜色
+var OV_SIGHTS = [
+  {n:'惠灵顿山', ll:STN.kunanyi, c:'hob', go:'d0114'}, {n:'里奇蒙', ll:STN.richmond, c:'hob', go:'d0114'},
+  {n:'亚瑟港 · 塔斯曼岛游船', ll:STN.portArthur, c:'hob', go:'d0114'},
+  {n:'玛利亚岛', ll:STN.commissariat, c:'tri', go:'d0115'},
+  {n:'酒杯湾', ll:STN.wgLookout, c:'fal', go:'d0116'}, {n:'火焰湾', ll:STN.binalong, c:'fal', go:'d0116'},
+  {n:'Cataract Gorge', ll:STN.basinCar, c:'lst', go:'d0117'},
+  {n:'Sheffield 壁画小镇', ll:STN.sheffield, c:'sty', go:'d0118'}, {n:'摇篮山 · 鸽子湖', ll:STN.glacier, c:'sty', go:'d0118'},
+  {n:'Stanley · The Nut', ll:STN.nutBase, c:'sty', go:'d0119'}
 ];
 // 航线：从昆士兰飞进来、飞回去（地图只框塔州，标签放在塔州这头）
 var OV_FLIGHTS = [
@@ -1048,6 +1060,13 @@ function buildScene(){
       onActivate(mk, function(){ setView(oc.go); });
       addLabel(c.name+' · '+c.nights+' 晚', 'c', oc.ll, 14, 1);
     });
+    // 大景点：住处的标签先放，挤不下的景点名字先藏起来，放大地图就出来了
+    OV_SIGHTS.forEach(function(o){
+      var mk=addMarker(o.ll, 'mk sight '+o.c, '<span class="ring"></span><span class="dot"></span>', 14, o.n, 250);
+      sc.marks.push({mk:mk, ll:o.ll, r:7}); sc.fit.push(o.ll);
+      onActivate(mk, function(){ setView(o.go); });
+      addLabel(o.n, 's '+o.c, o.ll, 7, 2); sc.labels[sc.labels.length-1].far=true;
+    });
     sc.fit.push([-43.16,145.28], [-40.75,148.31]);
   } else {
     var city=d.city, stops=dayStops(d), st=startPt(d), en=endPt(d), onMap = !d.region;
@@ -1135,6 +1154,12 @@ function placeLabels(){
     if(lb.dyn){ lb.ll=lb.dyn(); lb.m.setLatLng(lb.ll); }
     var a=map.latLngToContainerPoint(lb.ll), w=lb.w, h=lb.h, r=lb.r+4;
     var cands=[[a.x+r, a.y-h/2],[a.x-r-w, a.y-h/2],[a.x-w/2, a.y-r-h],[a.x-w/2, a.y+r],[a.x+r-2, a.y-h-2],[a.x+r-2, a.y+2],[a.x-r-w+2, a.y-h-2],[a.x-r-w+2, a.y+2]];
+    // 总览上的景点挨着住处时，再往外一圈找位置
+    if(lb.far){ var r2=r+12; cands=cands.concat([[a.x+r2, a.y-h/2],[a.x-r2-w, a.y-h/2],[a.x-w/2, a.y-r2-h],[a.x-w/2, a.y+r2],[a.x+r2-2, a.y-h-8],[a.x+r2-2, a.y+8],[a.x-r2-w+2, a.y-h-8],[a.x-r2-w+2, a.y+8],]);
+      // 还放不下：贴着外圈的上下左右边慢慢挪着找
+      for(var sx=a.x-w+4; sx<=a.x-4; sx+=6){ cands.push([sx, a.y+r2], [sx, a.y-r2-h]); }
+      for(var sy=a.y-h-10; sy<=a.y+10; sy+=4){ cands.push([a.x+r2, sy], [a.x-r2-w, sy]); }
+    }
     var ok=null;
     for(var i=0;i<cands.length;i++){
       var c=cands[i], bx=[c[0],c[1],c[0]+w,c[1]+h];
@@ -1342,7 +1367,7 @@ function money(v){ return v==null ? '—' : 'A$'+(Math.round(v*100)/100).toLocal
 function renderOverview(){
   var nights=Object.keys(CITY).reduce(function(n,k){ return n+CITY[k].nights; }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
   var h='<div class="dayhead" style="--c:var(--hob)"><div class="bigdate">'+nights+'<small>晚 · 3 人自驾</small></div><div class="tagline"><span class="ctag" style="--c:var(--ink)">'+first.replace(/-/g,'.')+' – '+last.slice(5).replace('-','.')+'</span></div><h2>全程总览</h2></div>';
-  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。点下面任意一天、顶部日期，或者地图上的住处，看当天的路线。</p>';
+  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾、火焰湾、朗塞斯顿的 Cataract Gorge、Sheffield 壁画小镇、摇篮山鸽子湖、Stanley 的 The Nut。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
   var dk=0, dm=0; DAYS.forEach(function(d){ var x=driveOf(d); dk+=x.km; dm+=x.min; });
   h+='<div class="daysum"><div class="ds"><span class="lab">全程开车</span><b>'+(Math.round(dk/10)*10).toLocaleString('zh-CN')+'</b><span class="unit">km</span><span class="sub">纯开车约 '+fmtMin(dm)+'</span></div></div>';
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
