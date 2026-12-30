@@ -14,7 +14,7 @@
 :root{
   --bg:#EDF1F3; --surface:#FFFFFF; --ink:#16232B; --muted:#5B6B75; --line:#D3DDE2; --soft:#E4EBEF;
   --land:#F7F6F2; --sea:#CADCE4; --coast:#9AB5C1; --sea-ink:#477A8E; --grid:rgba(22,35,43,.075); --halo:rgba(247,246,242,.92);
-  --syd:#1E5EA8; --hob:#1E5EA8; --tri:#0B7A78; --fal:#C0501E; --lst:#7347AE; --sty:#2E7A52; --air:#3B4A53;
+  --syd:#1E5EA8; --hob:#1E5EA8; --h12:#1E5EA8; --tri:#0B7A78; --fal:#C0501E; --lst:#7347AE; --sty:#2E7A52; --air:#3B4A53;
   --walk:#46535B; --l-train:#C2571A; --l-metro:#0B7A78; --l-tram:#2F8A3A; --l-lrt:#C0263B; --l-bus:#1D63A6; --l-ferry:#0A7EA3; --l-car:#7A6450;
   --warn-bg:#FFF1CC; --warn-line:#E3BE5C;
   --f-display:"Noto Serif SC","Songti SC","STSong",serif;
@@ -26,7 +26,7 @@
   :root:not([data-theme="light"]){
     --bg:#0E1519; --surface:#162027; --ink:#E2E9EC; --muted:#93A4AD; --line:#2A3941; --soft:#1C2930;
     --land:#18232A; --sea:#0C1D25; --coast:#2D4C5A; --sea-ink:#7BB0C3; --grid:rgba(226,233,236,.06); --halo:rgba(24,35,42,.9);
-    --syd:#74ABEE; --hob:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
+    --syd:#74ABEE; --hob:#74ABEE; --h12:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
     --walk:#D3DDE2; --l-train:#F28C4E; --l-metro:#37B9B4; --l-tram:#6BCB77; --l-lrt:#F2667A; --l-bus:#64A2EC; --l-ferry:#4CC6E6; --l-car:#C9B49C;
     --warn-bg:#3A3016; --warn-line:#7A6426;
   }
@@ -34,7 +34,7 @@
 :root[data-theme="dark"]{
   --bg:#0E1519; --surface:#162027; --ink:#E2E9EC; --muted:#93A4AD; --line:#2A3941; --soft:#1C2930;
   --land:#18232A; --sea:#0C1D25; --coast:#2D4C5A; --sea-ink:#7BB0C3; --grid:rgba(226,233,236,.06); --halo:rgba(24,35,42,.9);
-  --syd:#74ABEE; --hob:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
+  --syd:#74ABEE; --hob:#74ABEE; --h12:#74ABEE; --tri:#37B9B4; --fal:#F08A5D; --lst:#B793F0; --sty:#66C896; --air:#B9C6CD; color-scheme:dark;
   --walk:#D3DDE2; --l-train:#F28C4E; --l-metro:#37B9B4; --l-tram:#6BCB77; --l-lrt:#F2667A; --l-bus:#64A2EC; --l-ferry:#4CC6E6; --l-car:#C9B49C;
   --warn-bg:#3A3016; --warn-line:#7A6426;
 }
@@ -338,6 +338,18 @@ h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .stays b{display:block;font-size:14px}
 .stays .n{font-family:var(--f-mono);font-size:22px;font-weight:600;line-height:1.2}
 .stays span{font-size:12.5px;color:var(--muted)}
+.stt{display:inline-block;font:600 11px/17px var(--f-body);padding:0 6px;border-radius:5px;margin-left:6px;vertical-align:1px;white-space:nowrap;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--ink)}
+.stt.tbd{border-color:var(--line);background:var(--soft);color:var(--muted)}
+.stt.later{border-color:var(--l-bus);background:transparent;color:var(--l-bus)}
+.hotel .hn .stt{margin:0;align-self:center}
+.blist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.blist li{display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.blist .bn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font:700 12px/22px var(--f-body);text-align:center;margin-top:1px}
+.blist .bn.l{background:transparent;color:var(--muted);border:1.5px solid var(--line);line-height:19px}
+.blist .bt b{font-weight:700}
+.blist .bt span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
+.blist .bt span.stt{display:inline-block;margin-top:0}
+.blist .bp{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .stays .bkd{display:block;margin-top:4px;color:var(--ink);font-weight:500}
 .fine{font-size:12.5px;color:var(--muted);max-width:64ch;margin:18px 0 0}
 
@@ -356,7 +368,7 @@ h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
 <div class="wrap masthead">
   <h1 id="ttl">塔州自驾行程地图</h1>
   <details class="ver" id="ver" hidden></details>
-  <div class="route" id="route"><b>1.13 飞霍巴特</b><i>→</i><b>亚瑟港</b><i>→</i><b>玛利亚岛</b><i>→</i><b>酒杯湾</b><i>→</i><b>火焰湾</b><i>→</i><b>薰衣草园</b><i>→</i><b>朗塞斯顿</b><i>→</i><b>摇篮山</b><i>→</i><b>Stanley</b><i>→</i><b>1.19 朗塞斯顿飞回</b></div>
+  <div class="route" id="route"><b>1.12 飞霍巴特</b><i>→</i><b>取车接机</b><i>→</i><b>亚瑟港</b><i>→</i><b>玛利亚岛</b><i>→</i><b>酒杯湾</b><i>→</i><b>火焰湾</b><i>→</i><b>薰衣草园</b><i>→</i><b>朗塞斯顿</b><i>→</i><b>摇篮山</b><i>→</i><b>Stanley</b><i>→</i><b>1.19 朗塞斯顿飞回</b></div>
 </div>
 
 <div class="railbar">
@@ -400,11 +412,12 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 /* @data-begin（tools/fetch-routes.mjs 会读取这段，到 @data-end 为止） */
 /* ---------- 住处所在地（每晚一处） ----------
    base：住处位置；sun：算日出日落用的点；anchor：酒店卡片上「距 … km」的参照点。
-   Triabunna、Falmouth、朗塞斯顿三处订的是整租房（Booking / Airbnb），订单确认后才有门牌号，位置先按镇上估，拿到地址再改 base。 */
+   h12（1/12 我一个人）是 solo：不算进「3 人自驾」的晚数。朗塞斯顿 Hygge 是整租房，订单确认后才有门牌号，位置先按市区估；Beaumaris 的 The Surfside 地图上没有，按 Tasman Hwy 上的位置估；拿到准确位置再改 base。 */
 var CITY = {
-  hob:{name:'霍巴特', en:'Hobart', baseQ:'Discovery Parks Mornington Hobart, 346 Cambridge Rd, Mornington TAS 7018', tz:11, sun:[-42.8821,147.3272], base:[-42.8556,147.3973], anchor:{n:'霍巴特市中心', ll:[-42.8821,147.3272]}, cin:'2027-01-13', cout:'2027-01-15', nights:2, stayNote:'1/13 晚上才到，晚到怎么拿钥匙提前跟营地确认。'},
-  tri:{name:'Triabunna', en:'Triabunna', baseQ:'Triabunna TAS 7190', tz:11, sun:[-42.5085,147.9140], base:[-42.5079,147.9128], anchor:{n:'玛利亚岛渡轮码头', ll:[-42.50983,147.91536]}, cin:'2027-01-15', cout:'2027-01-16', nights:1},
-  fal:{name:'Falmouth', en:'Falmouth', baseQ:'Falmouth TAS 7215', tz:11, sun:[-41.5063,148.2717], base:[-41.5063,148.2717], anchor:{n:'火焰湾 Binalong Bay', ll:[-41.2520,148.3059]}, cin:'2027-01-16', cout:'2027-01-17', nights:1},
+  h12:{name:'Lutana 或 Kingston Beach', en:'Hobart', solo:true, baseQ:'Lutana TAS 7009', tz:11, sun:[-42.8821,147.3272], base:[-42.83885,147.31040], anchor:{n:'霍巴特市中心', ll:[-42.8821,147.3272]}, cin:'2027-01-12', cout:'2027-01-13', nights:1, stayNote:'只有我一个人住这晚，两家民宿二选一，还没定。'},
+  hob:{name:'霍巴特', en:'Hobart', baseQ:'Discovery Parks Mornington Hobart, 346 Cambridge Rd, Mornington TAS 7018', tz:11, sun:[-42.8821,147.3272], base:[-42.8556,147.3973], anchor:{n:'霍巴特市中心', ll:[-42.8821,147.3272]}, cin:'2027-01-13', cout:'2027-01-15', nights:2, stayNote:'我 1/13 下午取完车先入住，晚上再接母子俩回来。'},
+  tri:{name:'Triabunna', en:'Triabunna', baseQ:'Tandara Motor Inn, 17 Tasman Hwy, Triabunna TAS 7190', tz:11, sun:[-42.5085,147.9140], base:[-42.50109,147.91151], anchor:{n:'玛利亚岛渡轮码头', ll:[-42.50983,147.91536]}, cin:'2027-01-15', cout:'2027-01-16', nights:1},
+  fal:{name:'Beaumaris', en:'Beaumaris', baseQ:'The Surfside Beaumaris, 269 Tasman Hwy, Beaumaris TAS 7215', tz:11, sun:[-41.4383,148.2716], base:[-41.43826,148.27163], anchor:{n:'火焰湾 Binalong Bay', ll:[-41.2520,148.3059]}, cin:'2027-01-16', cout:'2027-01-17', nights:1},
   lst:{name:'朗塞斯顿', en:'Launceston', baseQ:'Launceston TAS 7250', tz:11, sun:[-41.4341,147.1374], base:[-41.4380,147.1385], anchor:{n:'Cataract Gorge 峡谷', ll:[-41.44608,147.12343]}, cin:'2027-01-17', cout:'2027-01-18', nights:1},
   sty:{name:'Crayfish Creek', en:'Crayfish Creek', baseQ:'Crayfish Creek Van & Cabin Park, 20049 Bass Hwy, Crayfish Creek TAS 7321', tz:11, sun:[-40.7606,145.2950], base:[-40.85806,145.39889], anchor:{n:'Stanley 镇上', ll:[-40.7634,145.2964]}, cin:'2027-01-18', cout:'2027-01-19', nights:1}
 };
@@ -417,22 +430,26 @@ var REGION = {
   ov:{note:'棕色是自驾路线，虚线是航线。数字是住处，空心圆点是大景点，点了看那一天。'}
 };
 
-/* ---------- 住处（都已订好，整租两居室：她和儿子一间，我一间） ---------- */
+/* ---------- 住处：都选好了（st 是预订状态，明天一起订）；分房睡，母子一间、我一间，每人有自己的床位 ---------- */
 var HOTELS = {
+  h12:[
+    {n:'Lutana 民宿', s:'Lutana', area:'Lutana · 霍巴特北边（位置是估的）', ll:[-42.83885,147.31040], tags:['1/12 一晚','A$73','我一个人','二选一'], note:'霍巴特北边、德文特河西岸的住宅区。第二天坐公交或打车进城。', q:'Lutana TAS 7009'},
+    {n:'Kingston Beach 民宿', s:'Kingston Beach', area:'Kingston Beach · 霍巴特南边（位置是估的）', ll:[-42.98066,147.32425], tags:['1/12 一晚','A$85','我一个人','二选一'], note:'霍巴特南边的海滩小镇，早上可以在海边走走。第二天坐公交或打车进城。', q:'Kingston Beach TAS 7050'}
+  ],
   hob:[
-    {n:'Discovery Parks – Mornington Hobart', s:'Discovery Parks', booked:true, area:'346 Cambridge Rd, Mornington', ll:CITY.hob.base, tags:['住 1/13–14 两晚','约 A$426','两居室'], note:'在霍巴特东岸，离机场约 15 分钟、市中心约 10 分钟。免费停车；入住 14:00 起，退房 10:00。', q:'Discovery Parks Mornington Hobart', link:{u:'https://www.booking.com/hotel/au/discovery-holiday-parks-mornington-hobart.zh-cn.html?checkin=2027-01-13&checkout=2027-01-15&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
+    {n:'Discovery Parks – Mornington Hobart', s:'Discovery Parks', booked:true, st:'待订', area:'346 Cambridge Rd, Mornington', ll:CITY.hob.base, tags:['住 1/13–14 两晚','A$329 Agoda 不可退','A$426 Booking 免费取消','两卧小屋'], note:'两卧小屋：主卧一张大双人床，母子睡；次卧是双层床，我睡下铺。Agoda（A$329，不可退）还是 Booking（A$426，免费取消）还没定，费用按 A$329 算。在霍巴特东岸，离机场约 15 分钟、市中心约 10 分钟。免费停车；入住 14:00 起，退房 10:00。', q:'Discovery Parks Mornington Hobart', link:{u:'https://www.booking.com/hotel/au/discovery-holiday-parks-mornington-hobart.zh-cn.html?checkin=2027-01-13&checkout=2027-01-15&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
   ],
   tri:[
-    {n:'Triabunna indigenous for meeting place of native hens', s:'Triabunna 整租', booked:true, area:'Triabunna 镇上（地址以订单为准）', ll:CITY.tri.base, tags:['住 1/15 一晚','约 A$324','两居室','位置是估的'], note:'Booking.com 上搜这个名字。Triabunna 是去玛利亚岛的渡轮码头所在的小镇，镇上有 IGA 超市（8:00–18:00）和加油站。', q:'Triabunna TAS 7190', link:{u:'https://www.booking.com/searchresults.zh-cn.html?ss='+encodeURIComponent('Triabunna indigenous for meeting place of native hens')+'&checkin=2027-01-15&checkout=2027-01-16&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 搜索'}}
+    {n:'Tandara Motor Inn', s:'Tandara Motor Inn', booked:true, st:'待订', area:'17 Tasman Hwy, Triabunna', ll:CITY.tri.base, tags:['住 1/15 一晚','A$262','两间房','免费取消'], note:'订两间独立的房：母子那间一张双人床加一张单人床，我那间一张大床。Triabunna 是去玛利亚岛的渡轮码头所在的小镇，镇上有 IGA 超市（8:00–18:00）和加油站。', q:'Tandara Motor Inn Triabunna', link:{u:'https://www.booking.com/searchresults.zh-cn.html?ss='+encodeURIComponent('Tandara Motor Inn Triabunna')+'&checkin=2027-01-15&checkout=2027-01-16&group_adults=2&group_children=1&age=15&no_rooms=2', l:'Booking 搜索'}}
   ],
   fal:[
-    {n:'The Island', s:'The Island', booked:true, area:'Falmouth（地址以订单为准）', ll:CITY.fal.base, tags:['住 1/16 一晚','约 A$373','两居室','位置是估的'], note:'Airbnb。Falmouth 在火焰湾南边约 40 分钟车程的海边小村，没有商店，晚饭和第二天早饭提前在 Bicheno 或 St Helens 买好。', q:'Falmouth TAS 7215', link:{u:'https://www.airbnb.com.au/rooms/1185076493693992040?adults=3&check_in=2027-01-16&check_out=2027-01-17', l:'Airbnb 页面'}}
+    {n:'The Surfside Beaumaris', s:'The Surfside', booked:true, st:'待订', area:'269 Tasman Hwy, Beaumaris（位置是估的）', ll:CITY.fal.base, tags:['住 1/16 一晚','A$260','两间房','不可退，可改期'], note:'订两间独立的房：母子住双床间（两张单人床），我住大床间。在 St Helens 南边的海边，同一处有 The Surfside 餐厅和酒吧，晚饭可以在这儿吃；St Helens 镇上也有超市。', q:'The Surfside Beaumaris 269 Tasman Highway', link:{u:'https://www.booking.com/searchresults.zh-cn.html?ss='+encodeURIComponent('The Surfside Beaumaris')+'&checkin=2027-01-16&checkout=2027-01-17&group_adults=2&group_children=1&age=15&no_rooms=2', l:'Booking 搜索'}}
   ],
   lst:[
-    {n:'Hygge Art Haus Experience Tasmania', s:'Hygge Art Haus', booked:true, area:'朗塞斯顿（地址以订单为准）', ll:CITY.lst.base, tags:['住 1/17 一晚','约 A$209','两居室','位置是估的'], note:'Airbnb。朗塞斯顿是塔州第二大城市，晚饭选择多；市区 Wellington St 有 Woolworths 和 Coles。', q:'Launceston TAS 7250', link:{u:'https://www.airbnb.com.au/rooms/1554550788158518436?adults=3&check_in=2027-01-17&check_out=2027-01-18', l:'Airbnb 页面'}}
+    {n:'Hygge Art Haus Experience Tasmania', s:'Hygge Art Haus', booked:true, st:'待订', area:'朗塞斯顿（位置是估的，地址以订单为准）', ll:CITY.lst.base, tags:['住 1/17 一晚','A$209','整租'], note:'Airbnb 整租：母子睡次卧（两张 King Single），我睡主卧（King 大床）。朗塞斯顿是塔州第二大城市，晚饭选择多；市区 Wellington St 有 Woolworths 和 Coles。', q:'Launceston TAS 7250', link:{u:'https://www.airbnb.com.au/rooms/1554550788158518436?adults=3&check_in=2027-01-17&check_out=2027-01-18', l:'Airbnb 页面'}}
   ],
   sty:[
-    {n:'Crayfish Creek Van & Cabin Park', s:'Crayfish Creek', booked:true, area:'20049 Bass Hwy, Crayfish Creek', ll:CITY.sty.base, tags:['住 1/18 一晚','约 A$204','小木屋'], note:'在 Bass Hwy 边上，开到 Stanley 约 25 分钟。附近没有商店，晚饭在路上（Wynyard / Smithton）买好。', q:'Crayfish Creek Van and Cabin Park', link:{u:'https://www.booking.com/hotel/au/crayfish-creek-van-amp-cabin-park.zh-cn.html?checkin=2027-01-18&checkout=2027-01-19&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
+    {n:'Crayfish Creek Van & Cabin Park', s:'Crayfish Creek', booked:true, st:'待订', area:'20049 Bass Hwy, Crayfish Creek', ll:CITY.sty.base, tags:['住 1/18 一晚','A$204','三卧小屋'], note:'三卧小屋，一人一间。在 Bass Hwy 边上，开到 Stanley 约 25 分钟。附近没有商店，晚饭在路上（Wynyard / Smithton）买好。', q:'Crayfish Creek Van and Cabin Park', link:{u:'https://www.booking.com/hotel/au/crayfish-creek-van-amp-cabin-park.zh-cn.html?checkin=2027-01-18&checkout=2027-01-19&group_adults=2&group_children=1&age=15&no_rooms=1', l:'Booking 页面'}}
   ]
 };
 
@@ -445,6 +462,9 @@ var STN = {
   gardens:[-41.16339,148.28270], fuelStH:[-41.32358,148.24980], columba:[-41.32086,147.92118],
   basinCar:[-41.44608,147.12343], alexBridge:[-41.44698,147.11825], cataractMid:[-41.44317,147.12162], kingsBridge:[-41.44025,147.12707],
   lavender:[-41.13010,147.34146], honeymoon:[-42.13663,148.29938], bichenoBh:[-41.88017,148.30761],
+  lutana:[-42.83885,147.31040], kingston:[-42.98066,147.32425],
+  salamanca:[-42.88657,147.33155], arthurCircus:[-42.88900,147.33513], condock:[-42.88262,147.33314],
+  hbaApex:[-42.83352,147.46726], lstApex:[-41.5485,147.2082], mel:[-37.66676,144.82885],
   b14:[-41.38742,146.38034], a10:[-41.24979,145.60502],   // 自驾途经点：让路线走 B14 / A10，不抄 C 级小路
   sheffield:[-41.38313,146.32527], fuelShef:[-41.38242,146.32484], cradleVC:[-41.58346,145.93691], cradleBus:[-41.58400,145.93598], doveBus:[-41.65006,145.96152], glacier:[-41.65356,145.96361], boatshed:[-41.65366,145.95954],
   nutBase:[-40.76190,145.29834], pinmatik:[-40.76265,145.30614], fishLk:[-40.76622,145.30433], highfieldLk:[-40.76297,145.29903], churchSt:[-40.76336,145.29644],
@@ -489,16 +509,32 @@ var TX = {
    start / end：出发和结束的地方（true = 当天住处）；stops 依次去的地方，mode 是到这一站怎么走，tx 是多段的走法。
    kind：fuel 加油、stay 住处、air 机场（不占景点序号）；opt：可选，不算进当天的路线和步行距离。 */
 var DAYS = [
- {id:'d0113', date:'2027-01-13', wd:'周三', city:'hob', night:'hob', chip:'到霍巴特', tag:'抵达 · 霍巴特', title:'晚上飞到霍巴特，取车住 Mornington',
-  lede:'从黄金海岸 / 布里斯班飞霍巴特，晚上到。在机场取车，开约 15 分钟到 Mornington 的 Discovery Parks 住两晚；路上可以顺便去 Rosny Park 的超市买第二天的早饭和路上吃的。',
-  before:[{who:'3 人', code:'待补', dep:'黄金海岸 / 布里斯班', arr:'霍巴特 HBA · 晚上到', note:'航班号和时间还没写，定了告诉我，我把取车、入住的时间对上。'}],
-  start:{n:'霍巴特机场 · 取车', en:'Hobart Airport · Car Rental', ll:STN.hbaRental, t:'晚上', note:'租车柜台在到达厅，车在航站楼外的 Car Rental Pickup and Return 停车场取。不少公司 22:00 前后就关门、不提供下班后取车：订车时填上航班号，航班晚点他们会等。', q:'Hobart Airport car rental', img:'Hobart Airport'},
-  stops:[
-    {n:'（可选）Rosny Park 超市', en:'Woolworths · Eastlands, Rosny Park', ll:STN.rosnyShop, opt:true, mode:'car', t:'开到 22:00', note:'Eastlands 购物中心里的 Woolworths 和 Coles 都开到 22:00，买早饭、水和明天路上吃的。从住处开过去约 5 分钟。', q:'Woolworths Rosny Park 26 Bligh St'}
+ {id:'d0112', date:'2027-01-12', wd:'周二', city:'hob', night:'h12', chip:'我先到霍巴特', tag:'我一个人 · 霍巴特', title:'我一个人晚上先飞到霍巴特，住一晚民宿',
+  lede:'我先一个人飞到霍巴特，晚上到。这晚不取车，从机场打车去民宿住一晚：Lutana（A$73）和 Kingston Beach（A$85）二选一，还没定。',
+  before:[{who:'我', code:'待订', dep:'黄金海岸 / 布里斯班', arr:'霍巴特 HBA · 晚上到', note:'航班还没订（明天第 5 步订机票）。'}],
+  start:{n:'霍巴特机场 · 到达', en:'Hobart Airport', ll:STN.hba, t:'晚上', note:'出到达口打车或叫 Uber 去民宿。也可以坐 SkyBus 机场大巴进城（单程 A$22，约 30 分钟），再转车过去。', q:'Hobart Airport', img:'Hobart Airport'},
+  optLabel:'住哪里还没定：',
+  options:[
+    {label:'Lutana · A$73', stops:[{n:'入住 · Lutana 民宿', en:'Lutana（位置是估的）', ll:STN.lutana, mode:'taxi', t:'A$73', note:'霍巴特北边的住宅区，第二天进城近一些。位置按 Lutana 区中心画的，订好后按地址改。', q:'Lutana TAS 7009'}], gm:{mode:'driving', list:['start',0]}},
+    {label:'Kingston Beach · A$85', stops:[{n:'入住 · Kingston Beach 民宿', en:'Kingston Beach（位置是估的）', ll:STN.kingston, mode:'taxi', t:'A$85', note:'霍巴特南边的海滩小镇，早上能在海边走走，第二天进城远一点。位置按 Kingston Beach 中心画的，订好后按地址改。', q:'Kingston Beach TAS 7050'}], gm:{mode:'driving', list:['start',0]}}
   ],
-  end:{n:'入住 · Discovery Parks', mode:'car', t:'约 15 分钟'},
-  gm:{mode:'driving', list:['start','end']},
-  tips:['中国驾照要带英文翻译件（或国际驾照），和护照一起给租车公司看；只有我一个人开车，取车时只登记我。','塔州 1 月是夏令时，比黄金海岸 / 布里斯班快 1 小时，落地把手机时间核对一下。','靠左行驶。天黑后路上袋鼠、袋熊、负鼠很多，第一晚只开到住处，别赶夜路。','租车 6 天约 A$1,008（含 0 免赔），霍巴特取、朗塞斯顿还；3 个人按人头平分。']},
+  tips:['这晚只有我一个人，车 1/13 下午才取。','塔州 1 月是夏令时，比黄金海岸 / 布里斯班快 1 小时，落地把手机时间核对一下。']},
+
+ {id:'d0113', date:'2027-01-13', wd:'周三', city:'hob', night:'hob', chip:'取车 · 接机', tag:'霍巴特', title:'我白天逛霍巴特，下午取车，晚上接母子俩',
+  lede:'上午我从民宿进城，在 Salamanca、Battery Point 和海边码头逛逛，吃个午饭。下午坐 SkyBus 去机场，叫 Apex 的免费接驳车到 Cambridge 的门店取车，开到 Mornington 先入住、买好吃的。晚上回机场接母子俩。',
+  stops:[
+    {n:'Salamanca', en:'Salamanca Place', ll:STN.salamanca, t:'上午', note:'民宿退房后坐公交或打车进城。一排 19 世纪的砂岩老仓库，现在是咖啡馆、画廊和小店（周六的大集市这天没有）。行李不多就背着逛。', q:'Salamanca Place Hobart', img:['Salamanca Place','Hobart']},
+    {n:'Battery Point · Arthur Circus', en:'Battery Point', ll:STN.arthurCircus, mode:'walk', note:'从 Salamanca 后面的 Kelly’s Steps 爬上去就是 Battery Point：老街、殖民时期的小房子，Arthur Circus 是一圈围着小草地的老屋。', q:'Arthur Circus Battery Point', img:['Battery Point, Tasmania','Hobart']},
+    {n:'海边码头 · 午饭', en:'Constitution Dock', ll:STN.condock, mode:'walk', note:'沿海边走到 Constitution Dock 和 Elizabeth St Pier 一带，看渔船和游艇，午饭在码头边吃炸鱼薯条。', q:'Constitution Dock Hobart', img:['Constitution Dock','Hobart']},
+    {n:'霍巴特机场', en:'Hobart Airport · SkyBus', ll:STN.hba, t:'约 13:30', tx:[{mode:'bus', ml:'机场大巴', line:'SkyBus', dir:'去机场', on:'市区', off:'霍巴特机场', a:STN.condock, b:STN.hba, time:'约 30 分钟', note:'Hobart Express 机场大巴，单程 A$22，网上、App 或上车刷卡买；市区上车点和班次看官网。也可以直接打车 / Uber 到 Apex 门店。'}], note:'到了机场打电话（订单上的号码）叫 Apex 的免费接驳车，在航站楼外的接驳车等候区等。', q:'Hobart Airport'},
+    {n:'Apex 取车', en:'Apex Car Rentals · 66 Kennedy Dr, Cambridge', ll:STN.hbaApex, t:'约 14:15', tx:[{mode:'bus', ml:'接驳车', line:'Apex', dir:'去门店', on:'霍巴特机场', off:'Apex 门店', a:STN.hba, b:STN.hbaApex, time:'几分钟', note:'免费，打电话叫车。'}], note:'门店在机场外的 Cambridge（Unit C3/66 Kennedy Drive）。Toyota Corolla 级自动挡，柜台买 0 免赔保险，无限里程，朗塞斯顿还车不加钱；押金大概率 A$0，取车时问清楚。开走前绕车拍一圈照片。取完车就用车牌在网上买国家公园车辆通票（A$98.35）。', q:'Apex Car Rentals Hobart 66 Kennedy Drive Cambridge'},
+    {n:'入住 · Discovery Parks', en:'Mornington', ll:CITY.hob.base, t:'约 14:45', mode:'car', note:'先入住、放行李（14:00 起可以入住）。', q:'Discovery Parks Mornington Hobart'},
+    {n:'（可选）Rosny Park 超市', en:'Woolworths · Eastlands, Rosny Park', ll:STN.rosnyShop, opt:true, mode:'car', t:'开到 22:00', note:'Eastlands 购物中心里的 Woolworths 和 Coles 都开到 22:00，买早饭、水和明天路上吃的。从住处开过去约 5 分钟。', q:'Woolworths Rosny Park 26 Bligh St'},
+    {n:'霍巴特机场 · 接机', en:'Hobart Airport · 到达', ll:STN.hba, t:'晚上', mode:'car', note:'母子俩晚上到（航班还没订，订好把时间写上）。车停航站楼前的短时停车场，到达口接人。', q:'Hobart Airport'}
+  ],
+  end:{n:'回住处', mode:'car', t:'约 15 分钟'},
+  gm:{mode:'driving', list:[4,5,7,'end']},
+  tips:['中国驾照要带英文翻译件（或国际驾照），和护照一起给租车公司看；只有我一个人开车，只登记我。','Apex 门店不在机场里，取车、还车都要在门店营业时间内，具体几点订车时跟门店确认好。','国家公园车辆通票（A$98.35）取车后凭车牌在 Parks & Wildlife 官网买，后面玛利亚岛、菲欣纳、摇篮山都要用。','靠左行驶。天黑后路上袋鼠、袋熊、负鼠很多，接完机直接回住处。']},
 
  {id:'d0114', date:'2027-01-14', wd:'周四', city:'hob', night:'hob', chip:'巡游 · 惠灵顿山日落', tag:'塔斯曼半岛 · 霍巴特', title:'上午塔斯曼岛巡游、亚瑟港，傍晚里奇蒙，惠灵顿山顶看日落',
   lede:'一早开到塔斯曼半岛，9:15 签到，10:00–13:00 坐船看塔斯曼岛的海崖和海豹。下午逛亚瑟港历史遗址，傍晚到里奇蒙看老石桥、吃晚饭，最后开上 kunanyi / 惠灵顿山顶看 20:50 的日落和霍巴特夜景，回到住处约 22:00。',
@@ -511,24 +547,24 @@ var DAYS = [
   ],
   end:{mode:'car', t:'约 22:00'},
   gm:{mode:'driving', list:['start',0,1,2,3,'end']},
-  tips:['塔斯曼岛巡游提前在官网订上午 10:00 那班（全年都有，圣诞节除外），9:15 签到，别迟到：从住处开过去约 1 小时 15 分钟，7:45 出发留了 15 分钟余量。','Pinnacle Road 没有关门时间，只在天气不好（冰雪、大风、山火）时临时封路。下午出发上山前看一眼 City of Hobart 的 Pinnacle Road 路况页和山顶摄像头：封路或者山顶被云裹住，就改去住处附近的 Rosny Hill 观景台看日落。','下山是天黑后的山路，弯多，路上常有袋鼠、负鼠，慢慢开。','明天 06:45 就要出发去玛利亚岛：今晚回到住处约 22:00，行李提前收好，早点睡。','半岛的路弯多，今天一路山路加海边公路。路过 Sorell 有 Coles、Woolworths 和加油站。']},
+  tips:['塔斯曼岛巡游必须提前在官网订（明天第 2 步）：上午 10:00 那班（全年都有，圣诞节除外），9:15 签到，别迟到：从住处开过去约 1 小时 15 分钟，7:45 出发留了 15 分钟余量。','Pinnacle Road 没有关门时间，只在天气不好（冰雪、大风、山火）时临时封路。下午出发上山前看一眼 City of Hobart 的 Pinnacle Road 路况页和山顶摄像头：封路或者山顶被云裹住，就改去住处附近的 Rosny Hill 观景台看日落。','下山是天黑后的山路，弯多，路上常有袋鼠、负鼠，慢慢开。','明天 06:45 就要出发去玛利亚岛：今晚回到住处约 22:00，行李提前收好，早点睡。','半岛的路弯多，今天一路山路加海边公路。路过 Sorell 有 Coles、Woolworths 和加油站。']},
 
  {id:'d0115', date:'2027-01-15', wd:'周五', city:'tri', night:'tri', chip:'玛利亚岛', tag:'玛利亚岛 · Triabunna', title:'玛利亚岛一日游',
   lede:'一早退房开到 Triabunna，坐 8:30 的渡轮上玛利亚岛。岛上没有车也没有商店：看 Darlington 的流放犯旧址、化石崖和彩绘崖，路上到处是不怕人的袋熊。16:15 坐船回来，在 Triabunna 加满油后入住。',
   start:{n:'Discovery Parks 出发', en:'Mornington · 退房', ll:CITY.hob.base, t:'06:45', note:'退房，行李全部放车上（停在 Triabunna 码头时别把贵重物品留在显眼处）。'},
   stops:[
-    {n:'Triabunna 码头', en:'Maria Island Ferry · Gateway', ll:STN.triFerry, t:'08:00 前到', mode:'car', note:'到码头旁边的 Maria Island Gateway 办登船，开船前 30–45 分钟到。码头和附近街上免费停车（注意码头边的许可车位）。还没买公园通票的在这里买。', q:'Maria Island Ferry Triabunna', img:'Triabunna'},
+    {n:'Triabunna 码头', en:'Maria Island Ferry · Gateway', ll:STN.triFerry, t:'08:00 前到', mode:'car', note:'到码头旁边的 Maria Island Gateway 办登船，开船前 30–45 分钟到。码头和附近街上免费停车（注意码头边的许可车位）。国家公园车辆通票 1/13 取车后已经在网上买好，上船前要出示。', q:'Maria Island Ferry Triabunna', img:'Triabunna'},
     {n:'Darlington 旧址', en:'Darlington Probation Station', ll:STN.commissariat, t:'约 09:00', tx:TX.toMaria, note:'下船就是 Darlington：1825 年起的流放犯营地，看 Commissariat Store、监狱和老房子。草地上的袋熊不怕人，别喂。游客信息和厕所在这里；岛上没有商店，水和午饭自己带。', q:'Darlington Maria Island', img:['File:Darlington, Maria Island.jpg','Maria Island']},
     {n:'化石崖', en:'Fossil Cliffs', ll:STN.fossil, mode:'walk', t:'约 10:15', note:'沿 Fossil Cliffs 环线上到崖顶，岩壁里全是 2.9 亿年前的贝壳化石，海景开阔。环线回程经过石灰窑。', q:'Fossil Cliffs Maria Island', img:['File:Fossil Cliffs Maria Island.jpg','Maria Island']},
     {n:'彩绘崖', en:'Painted Cliffs', ll:STN.painted, mode:'walk', via:[STN.kilns], t:'约 12:30', note:'Hopground Beach 南头的砂岩崖，被氧化铁染成一圈圈花纹。要退潮才能走到崖下，前一天查好潮汐；上午就退潮的话先来这里，再去化石崖。', q:'Painted Cliffs Maria Island', img:['File:Painted Cliffs.jpg','Maria Island']},
     {n:'加油 · Triabunna', en:'BP Triabunna · 21 Tasman Hwy', ll:STN.fuelTri, kind:'fuel', t:'约 16:55', tx:TX.fromMaria, note:'船约 16:45 回到 Triabunna，开 2 分钟到 BP 把油加满：明天要开 300 多公里。', q:'BP Triabunna 21 Tasman Hwy'}
   ],
-  end:{n:'入住 · Triabunna', mode:'car', t:'约 17:05'},
+  end:{n:'入住 · Tandara Motor Inn', mode:'car', t:'约 17:05'},
   gm:{mode:'driving', list:['start',0]},
-  tips:['渡轮往返成人 A$59、儿童 A$36.50，提前在 Encounter Maria 官网订 8:30 去、16:15 回；夏季旺季 8:30 那班常常提前订满。','上船前要出示国家公园通票：买一张车辆版 Holiday Pass（约 A$95.50，一辆车最多 8 人，2 个月有效），菲欣纳、摇篮山都能用；买的时候确认车辆版能覆盖同车 3 人上玛利亚岛。','岛上走路约 10 km，全是土路和沙滩；嫌远可以在渡轮上租自行车。','带够水、午饭、防晒和外套。最后一班船 16:15，彩绘崖最晚 15:15 往回走。','晚饭：Triabunna 的 Spring Bay IGA 开到 18:00。']},
+  tips:['渡轮往返成人 A$59、儿童 A$36.50，必须提前在 Encounter Maria 官网订 8:30 去、16:15 回（明天第 1 步）；夏季旺季 8:30 那班常常提前订满。','上船前要出示国家公园通票：车辆版 Holiday Pass A$98.35，1/13 取车后凭车牌在网上买，菲欣纳、摇篮山也都用这张；买的时候确认车辆版能覆盖同车 3 人上玛利亚岛。','岛上走路约 10 km，全是土路和沙滩；嫌远可以在渡轮上租自行车。','带够水、午饭、防晒和外套。最后一班船 16:15，彩绘崖最晚 15:15 往回走。','晚饭：Triabunna 的 Spring Bay IGA 开到 18:00。']},
 
  {id:'d0116', date:'2027-01-16', wd:'周六', city:'fal', night:'fal', chip:'酒杯湾 · 火焰湾', tag:'东海岸 · 菲欣纳国家公园', title:'酒杯湾、Hazards Beach 环线，蜜月湾、比舍诺，傍晚火焰湾',
-  lede:'沿东海岸往北开到菲欣纳国家公园：爬上酒杯湾观景台，下到酒杯湾海滩，横穿地峡到 Hazards Beach，再沿海岸走回停车场，一圈约 11 km、4–5 小时。出公园前在蜜月湾泡泡脚，往北路过比舍诺看喷水洞、买好晚饭，傍晚到火焰湾的 Binalong Bay，天黑前开回 Falmouth 住。',
+  lede:'沿东海岸往北开到菲欣纳国家公园：爬上酒杯湾观景台，下到酒杯湾海滩，横穿地峡到 Hazards Beach，再沿海岸走回停车场，一圈约 11 km、4–5 小时。出公园前在蜜月湾泡泡脚，往北路过比舍诺看喷水洞、买好晚饭，傍晚到火焰湾的 Binalong Bay，天黑前开到 Beaumaris 住。',
   start:{n:'Triabunna 出发', en:'退房', ll:CITY.tri.base, t:'08:00'},
   stops:[
     {n:'酒杯湾停车场', en:'Wineglass Bay Carpark', ll:STN.wgCar, t:'约 09:40', mode:'car', note:'国家公园里，公园通票放在挡风玻璃下。厕所在停车场，步道从这里开始；周末人多，早到好停车。', q:'Wineglass Bay Carpark', img:['The Hazards (Tasmania)','search:The Hazards Coles Bay','Freycinet National Park']},
@@ -536,21 +572,21 @@ var DAYS = [
     {n:'酒杯湾海滩', en:'Wineglass Bay Beach', ll:STN.wgBeach, mode:'walk', note:'从观景台往下约 1,000 级台阶到海滩，午饭在这里吃（自己带）。回程不用再爬这段。', q:'Wineglass Bay Beach', img:['File:Wineglass Bay view from the Beach.jpg','Wineglass Bay']},
     {n:'Hazards Beach', en:'Hazards Beach', ll:STN.hazards, mode:'walk', note:'走 Isthmus Track 横穿地峡约 30 分钟，到另一边的 Hazards Beach，沙滩长、人少。', q:'Hazards Beach Freycinet', img:'Freycinet National Park'},
     {n:'蜜月湾', en:'Honeymoon Bay', ll:STN.honeymoon, t:'约 14:20', tx:TX.hazardsToHoney, note:'回停车场后往外开 2 分钟，就在 Freycinet Drive 边上：一个小小的浅水湾，水清得发绿，岸边是粉红色的花岗岩，正对 The Hazards 三座山。停车场走到水边几分钟，走完环线在这儿泡泡脚，待 20 分钟左右。', q:'Honeymoon Bay Freycinet', img:['File:Sea kayaking from Coles Bay.jpg','Coles Bay, Tasmania']},
-    {n:'比舍诺喷水洞', en:'Bicheno Blowhole', ll:STN.bichenoBh, t:'约 15:15', mode:'car', note:'车停喷水洞旁边的停车场，走 2 分钟。海浪从礁石缝里喷起好几米高，涨潮、浪大的时候最壮观；站远一点，别靠近湿的岩石。旁边的 Lookout Rock 能看小镇和海湾。镇上的 IGA 开到 17:30，买好今晚和明早吃的（Falmouth 没有商店）。待 45 分钟左右。', q:'Bicheno Blowhole', img:['File:Tasmania bicheno town view.jpg','Bicheno, Tasmania']},
-    {n:'火焰湾 · Binalong Bay', en:'Bay of Fires · Binalong Bay', ll:STN.binalong, t:'约 17:20', mode:'car', note:'火焰湾南头：白沙、蓝绿色的海，海边大石头上长满橙红色的地衣。沿海边往北走走，或开 2 分钟去旁边的 Skeleton Bay。傍晚的光最好看，看完天黑前开回 Falmouth（约 40 分钟）。', q:'Binalong Bay Tasmania', img:['Bay of Fires','Binalong Bay, Tasmania']}
+    {n:'比舍诺喷水洞', en:'Bicheno Blowhole', ll:STN.bichenoBh, t:'约 15:15', mode:'car', note:'车停喷水洞旁边的停车场，走 2 分钟。海浪从礁石缝里喷起好几米高，涨潮、浪大的时候最壮观；站远一点，别靠近湿的岩石。旁边的 Lookout Rock 能看小镇和海湾。镇上的 IGA 开到 17:30，可以买明天的早饭。待 45 分钟左右。', q:'Bicheno Blowhole', img:['File:Tasmania bicheno town view.jpg','Bicheno, Tasmania']},
+    {n:'火焰湾 · Binalong Bay', en:'Bay of Fires · Binalong Bay', ll:STN.binalong, t:'约 17:20', mode:'car', note:'火焰湾南头：白沙、蓝绿色的海，海边大石头上长满橙红色的地衣。沿海边往北走走，或开 2 分钟去旁边的 Skeleton Bay。傍晚的光最好看，看完天黑前开到 Beaumaris 的住处（约 25 分钟）。', q:'Binalong Bay Tasmania', img:['Bay of Fires','Binalong Bay, Tasmania']}
   ],
-  end:{n:'入住 · The Island', mode:'car', t:'约 19:30'},
+  end:{n:'入住 · The Surfside', mode:'car', t:'约 19:15'},
   gm:{mode:'driving', list:['start',0,4,5,6,'end']},
-  tips:['今天是全程最累的一天：环线约 11 km、4–5 小时，加上两段长途开车。不想走全程就只上观景台，原路回停车场。','步道上没有水和商店，每人带 2 L 水、午饭、防晒和帽子；Coles Bay 镇上有小店和加油站。','Falmouth 没有商店：路过比舍诺时在 IGA（开到 17:30）买好晚饭和明天早饭。','天黑后路上动物多，尽量在日落前到 Falmouth。']},
+  tips:['今天是全程最累的一天：环线约 11 km、4–5 小时，加上两段长途开车。不想走全程就只上观景台，原路回停车场。','步道上没有水和商店，每人带 2 L 水、午饭、防晒和帽子；Coles Bay 镇上有小店和加油站。','晚饭可以在住处的 The Surfside 餐厅吃；明天的早饭路过比舍诺时在 IGA（开到 17:30）买，St Helens 镇上也有超市。','天黑后路上动物多，尽量在日落前到 Beaumaris。']},
 
  {id:'d0117', date:'2027-01-17', wd:'周日', city:'lst', night:'lst', chip:'火焰湾 → 薰衣草园', tag:'东北海岸 · 薰衣草园 · 朗塞斯顿', title:'火焰湾北段 The Gardens，中午薰衣草园，下午朗塞斯顿 Cataract Gorge',
   lede:'早上开到火焰湾北头的 The Gardens 看橙色岩石和小海湾，在 St Helens 加满油后翻 Weldborough 山口往西，经 Scottsdale 顺路到 Bridestowe 薰衣草园，1 月正是花期，午饭在园里吃。下午到朗塞斯顿，在 Cataract Gorge 峡谷走一圈：First Basin、Alexandra 吊桥、沿峡谷步道到 Kings Bridge，晚上住市区。',
-  start:{n:'Falmouth 出发', en:'退房', ll:CITY.fal.base, t:'08:00'},
+  start:{n:'Beaumaris 出发', en:'退房', ll:CITY.fal.base, t:'08:30'},
   stops:[
-    {n:'火焰湾 · The Gardens', en:'Bay of Fires · The Gardens', ll:STN.gardens, t:'约 09:00', mode:'car', note:'火焰湾北头，路的尽头有停车场：橙红色地衣的大石头和一个个小海湾，人比 Binalong Bay 少。10:00 往回开。', q:'The Gardens Bay of Fires', img:['File:Bay of Fires Conservation Area.jpg','Bay of Fires']},
+    {n:'火焰湾 · The Gardens', en:'Bay of Fires · The Gardens', ll:STN.gardens, t:'约 09:05', mode:'car', note:'火焰湾北头，路的尽头有停车场：橙红色地衣的大石头和一个个小海湾，人比 Binalong Bay 少。10:00 往回开。', q:'The Gardens Bay of Fires', img:['File:Bay of Fires Conservation Area.jpg','Bay of Fires']},
     {n:'加油 · St Helens', en:'BP St Helens · Circassian St', ll:STN.fuelStH, kind:'fuel', t:'约 10:25', mode:'car', note:'5:30–23:00。往朗塞斯顿一路翻山，加油站少，这里加满；镇上的 Bay of Fires IGA 可以买点零食。', q:'BP St Helens Tasmania'},
     {n:'（可选）St Columba 瀑布', en:'St Columba Falls', ll:STN.columba, opt:true, mode:'car', note:'在 Pyengana 拐进去约 10 km，停车后走 10 分钟到约 90 m 高的瀑布，多花大约 1 小时。', q:'St Columba Falls', img:'St Columba Falls'},
-    {n:'Bridestowe 薰衣草园', en:'Bridestowe Lavender Estate', ll:STN.lavender, t:'约 12:30', mode:'car', note:'296 Gillespies Rd, Nabowla，9:00–17:00。12 月到 1 月是花期，一整片紫色的花田；1 月中下旬可能已经开始收割一部分，2 月就收完了。花期要门票：16 岁以上 A$20（儿子 15 岁免费），可以先在官网买。午饭就在园里的咖啡馆吃，有薰衣草冰淇淋；商店卖薰衣草熊 Bobbie。中午前后人比较多。13:45 出发。', q:'Bridestowe Lavender Estate', img:['File:Lavender field at Bridestowe Lavender Estate.jpg','Bridestowe Lavender Estate']},
+    {n:'Bridestowe 薰衣草园', en:'Bridestowe Lavender Estate', ll:STN.lavender, t:'约 12:30', mode:'car', note:'296 Gillespies Rd, Nabowla，9:00–17:00。12 月到 1 月是花期，一整片紫色的花田；1 月中下旬可能已经开始收割一部分，2 月就收完了。花期要门票：成人 A$21.09（儿子 15 岁免费），明天跟其他门票一起在官网买（第 6 步）。午饭就在园里的咖啡馆吃，有薰衣草冰淇淋；商店卖薰衣草熊 Bobbie。中午前后人比较多。13:45 出发。', q:'Bridestowe Lavender Estate', img:['File:Lavender field at Bridestowe Lavender Estate.jpg','Bridestowe Lavender Estate']},
     {n:'Cataract Gorge · First Basin', en:'Cataract Gorge · Basin Car Park', ll:STN.basinCar, t:'约 14:45', mode:'car', note:'车停 Basin 停车场（收费）。First Basin 有免费的露天泳池、草地和咖啡馆。', q:'Cataract Gorge Basin Car Park', img:'Cataract Gorge'},
     {n:'Alexandra 吊桥', en:'Alexandra Suspension Bridge', ll:STN.alexBridge, mode:'walk', note:'过吊桥到北岸。想坐缆车也在这附近（Gorge Scenic Chairlift，夏天 9:00–17:30），横跨 First Basin。', q:'Alexandra Suspension Bridge Launceston', img:['File:Alexandra Suspension bridge - launceston tasmania.jpg','Cataract Gorge']},
     {n:'Kings Bridge', en:'Kings Bridge · 峡谷口', ll:STN.kingsBridge, mode:'walk', via:[STN.cataractMid], note:'沿 Cataract Walk 贴着峡谷走到峡谷口的 Kings Bridge，约 30 分钟，平缓。', q:'Kings Bridge Launceston', img:['File:Lascar Kings Bridge (Launceston) (4551899923).jpg','Cataract Gorge']}
@@ -560,7 +596,7 @@ var DAYS = [
   tips:['路线：St Helens 往西走 A3 翻 Weldborough 山口，弯多、上下坡多，慢慢开；在 Scottsdale 转 B81 到薰衣草园，再走 B81 经 Lilydale、A8 进朗塞斯顿。进园的 Gillespies Rd 约 3 km，地图上有一段标的是没铺装的路，慢点开。','想去 St Columba 瀑布就在 Pyengana 拐进去，正好在路上，整天往后推约 1 小时。','峡谷一圈约 4 km、1.5–2 小时；累了从 Kings Bridge 原路走回去也行。','明天上摇篮山，晚上在市区买好午饭和零食。']},
 
  {id:'d0118', date:'2027-01-18', wd:'周一', city:'sty', night:'sty', chip:'摇篮山 → Stanley', tag:'西北 · 摇篮山', title:'摇篮山鸽子湖绕湖一圈，住 Stanley 附近',
-  lede:'早上从朗塞斯顿往西，在 Sheffield 加满油后上摇篮山。在游客中心换摆渡车到鸽子湖，绕湖走一圈约 6 km（2–3 小时），看摇篮山倒影。下午开到北海岸，住 Stanley 附近的 Crayfish Creek；到得早，晚上可以去 Stanley 看小企鹅。',
+  lede:'早上从朗塞斯顿往西，在 Sheffield 加满油后上摇篮山。在游客中心换摆渡车到鸽子湖，绕湖走一圈约 6 km（2–3 小时），看摇篮山倒影。下午开到北海岸，住 Stanley 附近的 Crayfish Creek，早点休息。',
   start:{n:'朗塞斯顿出发', en:'退房', ll:CITY.lst.base, t:'08:00'},
   stops:[
     {n:'加油 · Sheffield', en:'Ampol · 54 Main St', ll:STN.fuelShef, kind:'fuel', t:'约 09:15', mode:'car', via:[STN.b14], note:'上山前加满：从这里到 Crayfish Creek、明天再到朗塞斯顿机场，一路还要开约 450 km。', q:'Ampol Sheffield 54 Main Street'},
@@ -570,32 +606,35 @@ var DAYS = [
   ],
   end:{n:'入住 · Crayfish Creek', tx:TX.cradleOut, t:'约 16:30'},
   gm:{mode:'driving', list:['start',0,1,'end']},
-  tips:['路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','想看小企鹅：晚上开 25 分钟到 Stanley 的 Godfreys Beach 观景台，天黑后企鹅上岸（11 月到次年 3 月最容易看到）。夜里开车动物多，要去就开慢点。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
+  tips:['路线：Bass Hwy 往西，经 Railton 走 B13 / B14 到 Sheffield（不抄 C156 小路）；下山走 C132 接 A10 Murchison Hwy 往北，再经 B26 到 Bass Hwy（A2）往西。全程柏油路。A10 过 Hellyer Gorge 那段弯多，慢点开。','摇篮山的路窄、弯多，进山最后一段常有袋熊和袋鼠，慢点开。','山上天气变得快，夏天也可能下雨降温，带雨衣和外套。','摆渡车不用预约，在游客中心现场买。不想绕湖就只走冰川岩和船屋，各 10–15 分钟。','Crayfish Creek 附近没有商店，晚饭在路上的 Wynyard 买好。']},
 
- {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'从朗塞斯顿飞回黄金海岸 / 布里斯班。', chip:'Stanley → 飞回', tag:'Stanley → 朗塞斯顿机场', title:'Stanley 的 The Nut 和小镇，下午朗塞斯顿机场还车飞回',
-  lede:'早上开 25 分钟到 Stanley，走上 The Nut（也可以坐缆车）绕山顶一圈，看两边的海和小镇；下山后逛 Church St、吃午饭。中午出发开约 2 小时 45 分钟到朗塞斯顿机场，加满油还车，飞回。',
-  start:{n:'Crayfish Creek 出发', en:'退房', ll:CITY.sty.base, t:'08:00', booked:true},
+ {id:'d0119', date:'2027-01-19', wd:'周二', city:'sty', night:null, nightTag:'飞回', nightNote:'母子从朗塞斯顿飞墨尔本，我飞回黄金海岸。', chip:'The Nut → 还车飞回', tag:'Stanley → 朗塞斯顿机场', title:'一早走 The Nut，中午前开回朗塞斯顿还车，飞回',
+  lede:'13:00 前要在朗塞斯顿机场还车，所以早点出发：开 25 分钟到 Stanley，走上 The Nut 绕山顶一圈，看两边的海和小镇，下山在 Church St 走走。09:30 出发，开约 2 小时 50 分钟到机场旁边加满油，到 Apex 还车，坐接驳车去航站楼。母子坐 17:25 的捷星飞墨尔本，我飞回黄金海岸。',
+  start:{n:'Crayfish Creek 出发', en:'退房', ll:CITY.sty.base, t:'07:30', booked:true},
   stops:[
-    {n:'The Nut 缆车站', en:'The Nut Chairlift · 山脚', ll:STN.nutBase, t:'约 08:30', mode:'car', note:'车停山脚。缆车一般 9:30 前后开（看季节）；不想等就走旁边的 Nut Access Track 上去，很陡，约 15–20 分钟。', q:'The Nut Chairlift Stanley', img:'The Nut (Tasmania)'},
+    {n:'The Nut 缆车站', en:'The Nut Chairlift · 山脚', ll:STN.nutBase, t:'约 07:50', mode:'car', note:'车停山脚。缆车一般 9:30 前后才开，今天赶时间，走旁边的 Nut Access Track 上去，很陡，约 15–20 分钟。', q:'The Nut Chairlift Stanley', img:'The Nut (Tasmania)'},
     {n:'Rocky Cape 观景点', en:'Pinmatik / Rocky Cape Lookout', ll:STN.pinmatik, mode:'walk', note:'山顶是一片平台，沿 The Nut Summit Circuit（约 2 km）绕一圈，先往东看海岸线。', q:'The Nut State Reserve Stanley', img:['search:The Nut Stanley Tasmania summit','The Nut (Tasmania)']},
     {n:'渔港观景点', en:"Fisherman's Wharf Lookout", ll:STN.fishLk, mode:'walk', note:'往南看 Stanley 渔港和小镇的屋顶。', q:'The Nut Stanley', img:['File:Port stanley tasmania.jpg','Stanley, Tasmania']},
-    {n:'Highfield 观景点', en:'Highfield Lookout', ll:STN.highfieldLk, mode:'walk', t:'约 09:45', note:'山顶西北边，看 Godfreys Beach 和远处的 Highfield 庄园。看完下山（坐缆车下也行）。', q:'The Nut Stanley', img:['File:Highfield House, Stanley (6279727441).jpg','Stanley, Tasmania']},
-    {n:'Stanley 小镇', en:'Church St', ll:STN.churchSt, mode:'walk', t:'约 10:15', note:'Church St 一条街的老房子、咖啡馆和小店，Godfreys Beach 就在镇北边。午饭在镇上吃，11:45 回到车上。', q:'Church Street Stanley Tasmania', img:'Stanley, Tasmania'},
-    {n:'加油 · 机场旁', en:'United · 1 Translink Ave', ll:STN.fuelLst, kind:'fuel', t:'约 14:40', mode:'car', note:'从 Stanley 开过来约 2 小时 45 分钟，大部分是 Bass Hwy，路况好。还车前在这里加满，离还车点约 2 分钟。', q:'United Translink Avenue Western Junction'}
+    {n:'Highfield 观景点', en:'Highfield Lookout', ll:STN.highfieldLk, mode:'walk', t:'约 08:50', note:'山顶西北边，看 Godfreys Beach 和远处的 Highfield 庄园。看完下山。', q:'The Nut Stanley', img:['File:Highfield House, Stanley (6279727441).jpg','Stanley, Tasmania']},
+    {n:'Stanley 小镇', en:'Church St', ll:STN.churchSt, mode:'walk', t:'约 09:05', note:'Church St 一条街的老房子、咖啡馆和小店，买杯咖啡和路上吃的。09:30 回到车上出发。', q:'Church Street Stanley Tasmania', img:'Stanley, Tasmania'},
+    {n:'加油 · 机场旁', en:'United · 1 Translink Ave', ll:STN.fuelLst, kind:'fuel', t:'约 12:20', mode:'car', note:'从 Stanley 开过来约 2 小时 50 分钟，大部分是 Bass Hwy，路况好。还车前在这里加满，离 Apex 几分钟。', q:'United Translink Avenue Western Junction'},
+    {n:'Apex 还车', en:'Apex Car Rentals · Evandale Rd, Western Junction', ll:STN.lstApex, t:'约 12:35 · 13:00 前', mode:'car', note:'门店在机场外的 Evandale Rd 上（位置是估的，地址以订单为准）。还车前把车里垃圾清掉，绕车拍一圈照片，再让店员用接驳车送到航站楼。', q:'Apex Car Rentals Launceston Airport'}
   ],
-  end:{n:'朗塞斯顿机场 · 还车', en:'Launceston Airport · Rental Car Returns', ll:STN.lstReturn, mode:'car', t:'约 15:00', q:'Launceston Airport', img:'Launceston Airport'},
-  after:[{who:'3 人', code:'待补', dep:'朗塞斯顿 LST', arr:'黄金海岸 / 布里斯班', note:'航班还没写。按 15:00 前还车算，适合 16:30 以后起飞的航班；早的话在 Stanley 少待一会。'}],
-  gm:{mode:'driving', list:['start',0,4,5,'end']},
-  tips:['还车点在航站楼前（Rental Car Returns，24 小时）。还车前把油加满、车里垃圾清掉，拍几张车身照片。','违章罚款（超速、停车）会寄给租车公司再转过来，3 个人平摊。塔州测速摄像头不少，按限速开。']}
+  end:{n:'朗塞斯顿机场', en:'Launceston Airport', ll:STN.lst, t:'约 12:50', tx:[{mode:'bus', ml:'接驳车', line:'Apex', dir:'去航站楼', on:'Apex 门店', off:'航站楼', a:STN.lstApex, b:STN.lst, time:'几分钟', note:'免费，还完车店员送过去。'}], q:'Launceston Airport', img:'Launceston Airport'},
+  after:[{who:'母子', code:'捷星 17:25', dep:'朗塞斯顿 LST', arr:'墨尔本 MEL', note:'还没订（明天第 5 步）。还车后要在机场等 4 个多小时，午饭在机场吃。'},{who:'我', code:'待订', dep:'朗塞斯顿 LST', arr:'黄金海岸 OOL', note:'航班还没订（明天第 5 步）。'}],
+  gm:{mode:'driving', list:['start',0,5,6]},
+  tips:['今天的关键是 13:00 前还车：Stanley 09:30 一定要出发，路上留了约 25 分钟余量。来不及就少走一段山顶环线。','违章罚款（超速、停车）会寄给租车公司再转过来，3 个人平摊。塔州测速摄像头不少，按限速开。']}
 ];
 
 /* ---------- 总览：交通、费用 ---------- */
 var FLIGHTS = [
-  {d:'1/13', code:'待补', r:'黄金海岸 / 布里斯班 → 霍巴特 HBA', who:'3 人', sub:'晚上到，航班号和时间待补', p:''},
-  {d:'1/13', code:'租车', r:'霍巴特机场取 → 朗塞斯顿机场还', who:'我开车', sub:'6 天，0 免赔，异地还车', p:'约 A$1,008'},
-  {d:'1/15', code:'渡轮', r:'Triabunna 08:30 → 玛利亚岛，16:15 回', who:'3 人', sub:'Encounter Maria，往返成人 A$59 / 儿童 A$36.50', p:''},
-  {d:'1/18', code:'摆渡车', r:'摇篮山游客中心 ⇄ Dove Lake', who:'3 人', sub:'成人 A$15.50，儿童免费', p:''},
-  {d:'1/19', code:'待补', r:'朗塞斯顿 LST → 黄金海岸 / 布里斯班', who:'3 人', sub:'下午，航班号和时间待补', p:''}
+  {d:'1/12', code:'飞机', r:'黄金海岸 / 布里斯班 → 霍巴特 HBA', who:'我', sub:'晚上到', p:'', st:'待订'},
+  {d:'1/13', code:'Apex', r:'霍巴特取 → 1/19 朗塞斯顿机场还', who:'我开车', sub:'1/13 下午在 Cambridge 门店取（机场有免费接驳）、1/19 13:00 前还；Toyota Corolla 级自动挡，柜台 0 免赔保险，无限里程，异地还车免费，押金大概率 A$0', p:'A$1,112', st:'待订'},
+  {d:'1/13', code:'飞机', r:'→ 霍巴特 HBA', who:'母子', sub:'晚上到，我开车去接', p:'', st:'待订'},
+  {d:'1/15', code:'渡轮', r:'Triabunna 08:30 → 玛利亚岛，16:15 回', who:'3 人', sub:'Encounter Maria，成人 A$59、儿童 A$36.50，必须提前订', p:'A$154.50', st:'待订'},
+  {d:'1/18', code:'摆渡车', r:'摇篮山游客中心 ⇄ Dove Lake', who:'3 人', sub:'成人 A$15.50，儿童免费', p:'A$31', st:'现场买'},
+  {d:'1/19', code:'捷星', r:'朗塞斯顿 LST 17:25 → 墨尔本 MEL', who:'母子', sub:'', p:'', st:'待订'},
+  {d:'1/19', code:'飞机', r:'朗塞斯顿 LST → 黄金海岸 OOL', who:'我', sub:'', p:'', st:'待订'}
 ];
 // 地图上的住处：o 是第几处
 var OV_CITIES = [
@@ -614,30 +653,56 @@ var OV_SIGHTS = [
 ];
 // 航线：从昆士兰飞进来、飞回去（地图只框塔州，标签放在塔州这头）
 var OV_FLIGHTS = [
-  {a:STN.ool, b:STN.hba, lb:'1/13 飞霍巴特', end:'b'},
-  {a:STN.lst, b:STN.bne, lb:'1/19 飞回', end:'a'}
+  {a:STN.ool, b:STN.hba, lb:'1/12 我飞来', end:'b'},
+  {a:STN.lst, b:STN.ool, lb:'1/19 我飞回', end:'a'},
+  {a:STN.lst, b:STN.mel, lb:'1/19 母子飞墨尔本', end:'a'}
 ];
 // 费用：me 是我，her 是她和儿子（单位 A$；null 是没算进去的）
 var COSTS = {
   rows:[
-    {t:'租车 6 天（0 免赔）', all:1008, how:'3 人按人头平分', me:336, her:672},
-    {t:'油费（估）', all:150, how:'3 人按人头平分', me:50, her:100},
-    {t:'国家公园通票', all:99, how:'3 人按人头平分', me:33, her:66, sub:'车辆版 Holiday Pass'},
-    {t:'住宿 6 晚', all:1536, how:'两个大人平分', me:768, her:768},
-    {t:'塔斯曼岛巡游', how:'各自出', me:190, her:305, sub:'儿童 A$115'},
-    {t:'玛利亚岛渡轮', how:'各自出', me:59, her:95.5, sub:'儿童 A$36.50'},
-    {t:'亚瑟港门票', how:'各自出', me:55, her:82.5, sub:'儿童 A$27.50'},
-    {t:'摇篮山摆渡车', how:'各自出', me:15.5, her:15.5, sub:'儿童免费'},
-    {t:'薰衣草园门票', how:'各自出', me:20, her:20, sub:'16 岁以上 A$20，儿子免费'},
-    {t:'机票', how:'各自出', me:370, her:null, sub:'她们两张自己算'}
+    {t:'租车 · Apex 6 天', all:1112, how:'3 人平分', me:370.67, her:741.33, sub:'约 A$185/天，0 免赔、无限里程、异地还车免费', st:'待订'},
+    {t:'油费（估）', all:240, how:'3 人平分', me:80, her:160, sub:'每人 A$80'},
+    {t:'国家公园车辆通票', all:98.35, how:'3 人平分', me:32.78, her:65.57, sub:'取车后凭车牌网上买', st:'取车后买'},
+    {t:'住宿 6 晚', all:1264, how:'两个大人平分', me:632, her:632, sub:'Mornington 按 Agoda A$329 算', st:'待订'},
+    {t:'1/12 民宿（我一个人）', how:'我自己出', me:73, her:null, sub:'Lutana A$73 / Kingston Beach A$85', st:'未定'},
+    {t:'塔斯曼岛巡游', how:'各自出', me:190, her:305, sub:'儿童 A$115', st:'待订'},
+    {t:'玛利亚岛渡轮', how:'各自出', me:59, her:95.5, sub:'儿童 A$36.50', st:'待订'},
+    {t:'亚瑟港门票', how:'各自出', me:55, her:82.5, sub:'儿童 A$27.50', st:'待订'},
+    {t:'薰衣草园门票', how:'各自出', me:21.09, her:21.09, sub:'15 岁免费', st:'待订'},
+    {t:'摇篮山摆渡车', how:'各自出', me:15.5, her:15.5, sub:'儿童免费', st:'现场买'},
+    {t:'机票', how:'各自出', me:null, her:null, sub:'我 2 段、母子各 2 段', st:'待订'}
   ],
-  total:{me:'约 A$1,897', her:'约 A$3,000 出头'},
-  note:'都不含吃饭。她和儿子那一栏不含机票约 A$2,125，加上两张机票是她算的约 A$3,000 出头。',
-  rules:['租车、油费、公园通票：3 个人按人头平分。','住宿：两个大人平分（整租两居室，她和儿子一间、我一间）。','机票、门票、吃饭：各自出。','违章罚款：3 个人平摊。','只有我一个人开车，租车买了 0 免赔保险。']
+  total:{me:'约 A$1,944', her:'约 A$2,119'},
+  note:'都不含吃饭。母子那栏约 A$2,119 不含她们的机票（上面各项加起来约 A$2,118）。我那栏约 A$1,944 是你算的总数，含 1/12 民宿和我的两段机票；上面列出来的（1/12 按 A$73）加起来约 A$1,529。油费按 A$240 估，每人 A$80。',
+  rules:['租车、油费、国家公园通票：3 个人平分。','住宿：两个大人平分（分房睡，母子一间、我一间，每人有自己的床位）。','门票、机票、吃饭：各自出。','违章罚款：3 个人平摊。','母子那份先把钱给我，我统一订，多退少补。','只有我一个人开车，租车买了柜台 0 免赔保险。']
+};
+
+/* ---------- 明天一起订：按顺序；st 是状态 ---------- */
+var BOOK = {
+  intro:'方案和价格都已确认，还没付钱。明天三个人一起按下面的顺序订；母子那份先把钱给我，我统一订，多退少补。',
+  steps:[
+    {t:'玛利亚岛渡轮', d:'1/15', what:'Encounter Maria · 08:30 去、16:15 回 · 3 人，必须提前订，夏天常订满', sub:'成人 A$59 × 2、儿童 A$36.50', p:'A$154.50', st:'待订'},
+    {t:'塔斯曼岛巡游', d:'1/14', what:'Tasman Island Cruises · 10:00（9:15 签到）· 3 人，必须提前订', sub:'成人 A$190 × 2、儿童 A$115', p:'A$495', st:'待订'},
+    {t:'租车 · Apex', d:'1/13–1/19', what:'1/13 下午霍巴特取、1/19 13:00 朗塞斯顿机场还 · Toyota Corolla 级自动挡', sub:'柜台 0 免赔保险、无限里程、异地还车免费；约 A$185/天；押金大概率 A$0', p:'A$1,112', st:'待订'},
+    {t:'住宿 5 处 6 晚', d:'1/13–1/19', what:'Mornington 两晚 → Triabunna Tandara → Beaumaris The Surfside → 朗塞斯顿 Hygge → Crayfish Creek', sub:'Mornington 订 Agoda A$329（不可退）还是 Booking A$426（免费取消）还没定，合计按 A$329 算；另外 1/12 我一个人的民宿（Lutana A$73 / Kingston Beach A$85）也还没定', p:'A$1,264', st:'待订'},
+    {t:'机票', d:'1/12 · 1/13 · 1/19', what:'我：1/12 飞霍巴特、1/19 朗塞斯顿飞黄金海岸；母子：1/13 晚上到霍巴特、1/19 朗塞斯顿 17:25 捷星飞墨尔本', sub:'各自出', p:'', st:'待订'},
+    {t:'其他门票', d:'1/14 · 1/17', what:'亚瑟港历史遗址、Bridestowe 薰衣草园', sub:'亚瑟港成人 A$55 × 2、儿童 A$27.50；薰衣草园成人 A$21.09 × 2、15 岁免费', p:'A$179.68', st:'待订'}
+  ],
+  later:[
+    {t:'国家公园车辆通票', d:'1/13', what:'取车后凭车牌在网上买；玛利亚岛、菲欣纳、摇篮山都要用', p:'A$98.35', st:'取车后买'},
+    {t:'摇篮山摆渡车', d:'1/18', what:'游客中心现场买', sub:'成人 A$15.50 × 2，儿童免费', p:'A$31', st:'现场买'},
+    {t:'租车押金', d:'1/13', what:'Apex 柜台', p:'大概率 A$0', st:'取车时确认'}
+  ]
 };
 
 /* ---------- 版本记录：最新的写在最前。旧版本是 v/<号>/index.html 里冻结的整页副本（tools/snapshot.mjs 生成） ---------- */
 var VERSIONS = [
+  {v:5, date:'2026-12-30', title:'定版：我 1/12 先到，Apex 租车，住宿和价格全部更新', notes:[
+    '新加 1/12：我一个人晚上先到霍巴特，住一晚民宿（Lutana A$73 或 Kingston Beach A$85，未定）。',
+    '1/13 我白天逛霍巴特，下午坐 SkyBus 到机场、坐接驳车去 Apex 取车，晚上接母子俩。',
+    '租车改成 Apex：A$1,112，1/19 13:00 前在朗塞斯顿机场还；1/19 改成一早走 The Nut、09:30 从 Stanley 出发。母子 17:25 捷星飞墨尔本，我飞回黄金海岸。',
+    '住宿定版（分房睡）：Mornington 两卧小屋、Triabunna Tandara Motor Inn、Beaumaris The Surfside（1/16 从 Falmouth 改到这里）、朗塞斯顿 Hygge、Crayfish Creek 三卧小屋，6 晚 A$1,264，每人 A$632。',
+    '门票和费用按最新价格；新加「明天一起订」清单，标出待订、未定、到时候买；去掉看小企鹅。']},
   {v:4, date:'2026-12-30', title:'薰衣草园挪到 1/17 顺路去', notes:[
     '1/17 从 St Helens 改走 A3 翻 Weldborough 山口、经 Scottsdale 回朗塞斯顿，约 12:30 顺路到薰衣草园，午饭在园里吃；Cataract Gorge 挪到下午。',
     '1/18 不再绕去薰衣草园：早上直接往西，Sheffield 加油后上摇篮山，约 16:30 到 Crayfish Creek。']},
@@ -657,6 +722,10 @@ var VERSIONS = [
 ];
 
 /* ---------- 每段路怎么走（列表、地图和 tools/fetch-routes.mjs 共用） ---------- */
+// 选定的住处显示的字：st（如「待订」）没写就是「已订」
+function bkWord(h){ return h.st || '已订'; }
+// 状态小标签：待订（黄）、未定（灰）、现场买 / 取车后买（蓝）
+function stChip(t){ return t ? '<span class="stt'+(/未定/.test(t)?' tbd':/待订/.test(t)?'':' later')+'">'+esc(t)+'</span>' : ''; }
 function bookedHotel(city){ var hs=HOTELS[city]||[]; for(var i=0;i<hs.length;i++){ if(hs[i].booked && !hs[i].areaOnly) return hs[i]; } return null; }
 // 住处：订了酒店就用酒店的位置，否则用城市的默认落脚点
 function home(city){ var c=CITY[city], b=bookedHotel(city); return b ? {en:b.n, ll:b.ll, q:b.q, booked:true} : {en:'Hotel', ll:c.base, q:c.baseQ}; }
@@ -694,35 +763,42 @@ function segKey(g){ function r(p){ return p[0].toFixed(4)+','+p[1].toFixed(4); }
 
 /* ---------- 路线形状：tools/fetch-routes.mjs 从 OpenStreetMap 取来后写在这里，不要手改 ---------- */
 /* @geo-begin */var GEO = {
+"bus|Apex|-41.5485,147.2082|-41.5434,147.2116|0":"b}q|Fgrna[q@sAiI|IoCkGgNkT",
+"bus|Apex|-42.8366,147.5074|-42.8335,147.4673|0":"tomdGo`ic[~HxLjC}DlMpRfALRb@aFrJU~@u@d@yDdFcUd]w@fC_B`A{CtEk@vB_An@c@n@a@zAIxBF`Kd@hA@f@ITsAJcAj@yArB}@fIgBzGg@zFp@V|EfEx@~An@jFFfGr@bHe@rY[`Bm@|A_DhE_@bBGpBnAtNpCA?lA|AA?mAZ??c@",
+"bus|SkyBus|-42.8826,147.3331|-42.8366,147.5074|0":"jovdGc_gb[gA}AsAvB`DjE}BjDqLmPaDgBcA?iEzAmCZ_FCaIq@wHX{K@wBm@}DcEqAs@uNaAeAg@i@}@WaBmFqtAu@kE{@aCsAeCsEiGi@qA]sBJoDdCiKVkBBoB[{HiAcQ_A}FmDoP{B{WkAqEuBsDaRgPsBqCy@cBkAsD_AaHGcoAHgl@p@gUvBk\\X{OUcRs@{H_BwFuBwD{CwCyCyAgEq@oVu@gGe@cIiBsHcDkEyDyCuE}BkGyAcHs@kFq@aIsCmgA{@aNcA_IgAgGgMij@yBiOeAwLm@wRBmuA]uPw@iNq@yGoAiH{EuTiA_D_@Ww@EUm@Ty@jBWz@g@\\u@RiB?yLRuA~@kBVqA|A_AzCuEp@}BdBkAp[ue@Gm@cOoTJm@bBiC_IyL",
 "bus|摆渡车|-41.5840,145.9360|-41.6501,145.9615|0":"~zx|F{bvyZyEm@gH_FQ{@eAs@]`AdEtDpBfEt@HZnABhAZv@rBbDdBbAxBHnHmBxQgBjFDhDlAxCtCh@jAfAhFrAfExBbEnAlA|An@rB`@jACnBqA~@mF`@iAlA_BbDwAdFb@xDIvDt@fDiAzCGzATpD[tIyChK}GdEkHH_A[_EHk@RMzBNjAQz@c@`DaElAo@jFEtHk@nGuAbCiA~He@l@UbEiEnAcE|CaErD_CpDB~D]dGcDdCe@tBPbBk@nAsBrCsCb@cA~@{@nARvAtA`BDRI\\eAp@w@zLbAjCaA|@DdAe@~A^dA]^q@fAc@x@cAp@_CfBq@n@CtFsCvCkBbAkAfBaG`@sKP{@fDeFhBgGfA_BtAcF`AsAnD_AfGUpBgClAy@jCgAdDg@tB_BnKoErCDbEfAz@?",
 "bus|摆渡车|-41.6501,145.9615|-41.5840,145.9360|0":"zwe}Fob{yZ{@?cEgAsCEoKnEuB~AeDf@kCfAmAx@qBfCgGToD~@aArAuAbFgA~AiBfGgDdFQz@a@rKgB`GcAjAwCjBuFrCo@BgBp@q@~By@bAgAb@_@p@eA\\_B_@eAd@}@EkC`A{LcAq@v@]dASHaBEwAuAoAS_Az@c@bAsCrCoArBcBj@uBQeCd@eGbD_E\\qDCsD~B}C`EoAbEcEhEm@T_Id@cChAoGtAuHj@kFDmAn@aD`E{@b@kAP{BOSLIj@Z~DI~@eEjHiK|GuIxCqDZ{AU{CFgDhAwDu@yDHeFc@cDvAmA~Aa@hA_AlFoBpAkABsBa@}Ao@oAmAyBcEsAgEgAiFi@kAyCuCiDmAkFEyQfBoHlByBIeBcAsBcD[w@CiA[oAn@yBxEl@",
 "car||-40.7634,145.2964|-41.5369,147.1956|0":["~qxwFweyuZiDlA{Ca@@`DyFhFUrBd@tTpEjZl@rAh[jZ|YhH~NiAtLpAfTnFnWtJrLnKxRrGxn@dj@j`@nV~OnFjn@|Yt@?hAk[pBsMpEmLzHeJnNqHdPcGbu@mNlJ{CzNwJnH{IfNeTja@moAdIsQf@eH[sj@pAyH~EwDhPaAxEeBvB_CzKoSdBoFCoHqGc\\}AiN}GsTk@uDj@uG~Qui@xDwUuJaqABkFpCsYcBcQRwj@sDq[NqFfB}SvAyH|D{KnKkTrBeHD_k@rJwf@LgGiAsQvEi\\~ZqbAfL_QnMs^zJ_d@pDoXlDsNrD_JbDoErDg@dK~@vBc@`EsDlEeJjAqE`@oQxDkOf@cUlE}NzFy[p]go@|FwEpVoJbWaHpDsBvBgC|Vmg@bKcY|_@uZlPm\\toA{yA|\\yRjJuApRkHjDOvOfCdHxCtFHvC}@xKgItK{B~RcKhCeFr@gEBgT~@yJbN_S|DaZbBmCzJuIdDeIt@sJeCeZd@sIt@cDbDsF~McInEsFzEsQ`EaK`AcHu@{j@wB}PoEaRs@oGLiI`DySf@kJYcHaDuVg@m\\|@}\\{@gHmMcXuEmSC{NfCyYFcMmAeOyIyb@kNcPqYoc@uFeOwFqIaAgEmCkZhA}T{B_[dAaObHiSt@iFOgF}Hc`@[aFhE_r@pA_EbGsKlJsNhQ{KjGwF|RmIpIgPlCmC`E{@xRA`Cc@zBaBhb@aq@hAwD|CwWvAyEzBsC|[sQ`HkCjKmAfK^rBiAlHdApSw@~NsClJgDlPkJ~NcN~MeS~HoRdGgV|BePnA{QTeWkA_a@_C{W{Kms@{@mP@{T]yD~@yBlCoPvDuOdXgk@hGaSlC}N|AgOvAib@|CgNhFwIxNgKbEoEhBwD`I{WtIqLfHyOdG_KlWq\\dCoRnAuD|JaHvAcCxDiP~Em]zKeWhB{Zj@iCbTsZnAoDdEop@}@cs@rG{]t@{LYuH}DeIa@}Dh@oIEeKp@eIoAaUfBgOh@{c@tIw[|B_G`B}MtHqNJiHo@sIl@yRTsB|EgNjCoa@r@}D`CyDtC{ApTp@rDgAvD}CvOaSnFeNvMwNvRkYfTap@^oOpC}_@Xkl@c@oE{DePq@om@{B}Jq@cMkGgQMoGjAcGrSci@l@uG[wNhBuIrFmJxG{DjCsCrYio@fCk[v@c^bCeQlAcStImWfCkEnKaGbNkMtQ{K`FkEx@oCfB_@~EuGbKkSzJq\\zF}Nd[ih@hK{JhImEfLwCrPeBlFoC`HwIbH}S`LmRlC_Kd@cH}@uV^_MhNuw@xF}MnOwOlEgL|@cKs@uXNoF`AsLhBcIbTug@fRiq@jWgi@tE_QjIsd@bEiJdQ{R~KqS|DmEfHkD`RyCpGcEvEuHjBgHxAsPIyb@\\yPzBgSdDmNjF{M~G}Kv[o\\dF_HfIyOhFkPnEwY`Dmr@zBoNpLuc@dAoMA_LoCqTuG}OuGyHcYyTkIgOqCaKoH_k@_@kYhB_WpE}S|Ka\\vCwPnC{r@nDktAyDsg@qAyGaEaIoOgMyI}LsF{P_BiPh@aK~@mElLyZzDyO|Gyp@n@_S?e^_Cir@PkM`AkGlCsHnF_HtF}CfNaDxEY``@pAdLSbRuGzSsL~B{B~A}D|BwQhA_E~[o^bGyLdB}Hx@oJQmVXuHfIsg@pAqRFoPo@cWoFgg@ToUnImc@zL_oAhByGdJgT|AkHbDs`AtA{JjC}H~DuFlFaEvd@iZ`OgMxQiKxSgOfj@ak@pNeExEkCxKoKdAeCfCaAxQsQfWog@`JmTtLy`@v^gaBhIcW|MmVhQqRvvAo}@pvAehAhMsNjHsKnb@iz@bNmPvXmU~Sy]bYe[zI}CnPXhKw@pTgGpFHhOdDbIy@tIiGl[k]d[iOjNaDrXn@`_@cAzWfD|GPfYaBbMJ~LjDvO`Bls@dS`J~@l|@iBbkAmLbYwIraAsj@vO_LvE}FlaAieBdF_FfF{Bxb@}JvWeAfMcF~GeAha@c@fd@dBjFoAjNuJzFw@vU~EhTu@rFpB`JnHlEnApZKhLyD~DoCzCaHl@wFr@o^j@wF`YabA~D_LxReUnEcIfCwIvEw[vBoGfFuInMeNtJgNtDiJ~FmSpGiOzb@cl@vCcI`CqKrDqHlCeDjScNjHuH|IcNrFyMfDmMvBwM~SetBbBgf@xBiaBlM_wAdLs}@n@_LWoOoAqKcDwLiTwj@}AkJe@kJLsKt@eHdVuhAfBmRh@yZAavAo@we@mAmX}JchAuB{k@nBauF{@qOgJqt@w@_U\\cQ~DcZ`HaUrGgLbZaa@dFgKrD_Ld{@wwErHag@bFgQrTae@dGiWtj@mlDvWaiEh@eOW_XwQuaDgGae@aJs[s|@{vBaJmQmi@uqA_IiP{l@qiAo|@uwAkH_IiGwDmf@yM{DaDuCsEqCyJqAmRqAiI}Ng`@kFkTsBgOgEog@uC}QyG}UaIqPeRqXeK}KqFaE}OmF{WeAaIqDcEqEwCqGyAeH}@_KoBs@kAvBz@hCnD\\pGQlGgBzJgHnMqRdE_ErFgCvPcDhEaCfFaHrHmS~IoRvSu[nVyZpp@kn@fIkErHeBb}@{AzJmBjI_DbGuDhXqWdH}CpKsBtAaAlAeCJgDpKe_@rRiTx@sBp@HX|B~@S",172],
 "car||-40.8581,145.3989|-40.7619,145.2983|0":["zakxFafmvZcAfKiIv`@E~j@sBdHoKjT}DzKwAxHwBfYrDx]Svj@bBbQqCrYCjFtJ`qAyDvU_Rti@k@tGj@tD|GrT|AhNpGb\\BnHeBnF{KnSwB~ByEdBiP`A_FvDoAhGXbl@aAlJkHjOka@loAgNdToHzIiJxGkIvDwz@nPePbGoNpH{HdJqElLqBrM{Ap\\oo@c[_PoFk`@oVyn@ej@yRsGsLoKoWuJgToFuLqA_OhA}YiHi[kZm@sAqEkZqGCe@kYbCOPk@[iSbCGtAhBlEdAbB}As@_@OqB",19],
 "car||-41.1301,147.3415|-41.4461,147.1234|0":["bf`zFcshb[o@rApAvEn@R`@oCgDiFqFb@oA~@xBpBtHvLzIlHrGxB~AUpKoHbG}BtIb@xB_@vAyApAwHx@aAlKr@bGjF~JPtGtA~QgElBNxA|@u@rFxDtUhGxOvO`QfJxCxCpCrLza@rCnSvHfVrCbb@]fL_Gfe@gB`[PpD~D|IlL|k@lDbJ^lKf@xBpFzJ|NjO`@pCIpIt@~CdBhBpEtAvAzBfB`XaBtK_I|RmEpCuUjJcBpBQ~FnEja@CbDs@vCeMlNgErJ_BxHeBpT?pE`AbC~KxGzC|DfAnEn@dKlCfP|E~IfG`DxNtD`Gm@lKz@zKfIdRtTbMhKzP`DrDHlGy@tH~AvNz@tEtBhHSbGr@xZrSbKeD~AB|E~CdFlI|B`B`Bb@fP?vMtJ`HrCvJlB|H|IbFjDfOdJ~O`HvAu@jIoNbAXtArJbAt@vCqBzIwJzHW`VoIvL_OxBaEhFmEvgAcOpABbYxKdCXb]sM~DQxMx@hE~AtHzGtMpI~EzA|MyCrCyB`G{HvRqMpDiBzJwBjIRhPvGnm@~HzF`Cf_@xVxFnIjIfR~IlJhGfCdZtEhHvDjhAzzAlDxB`OvDpCfBjHdI`EtHtHfJfLfJ|XpFbC~BxE~QHzCeBfO|Gh]~ArXUjFqF~U[vDrAh`@iAzIHrJf@pCjCtErd@f_@nCr@|BKlq@eRjGx@lIvFrEPzH{CrMsA`OoIbED|BjB~GdMzXvPbFzF`IdN~^fw@~K_KhCg@`b@lGpm@pNvEfDtE`JxBhVhAfEbC|ClDpAbDMxEsCj]ec@|PiOvHsM|@uEx^uEzb@f@vx@eS~OqAhP^xD}AhWyVfF{AhLx]dDM{EtGcAdIjF~JdPvOcEpF}B`KL{D",58],
 "car||-41.1634,148.2827|-41.3236,148.2498|0":["bvfzFwm`h[rG|AnGOtA}ChEo@|AeBlAXrAhGo@lGtFvAVhFrAd@tKiB~BzExa@`h@~BnM?dHj@jAtAf@~As@pKuQtn@zFfa@}@`f@oHtXsLh[w@vB_AfJiNxT{VfB_ApCn@jEdF|C`BjQl@fL_FhSNtLxDhFrE`A{@tBmFxDmS|SaQzByClC{IxAmBjObJjHpCrHrBfMt@bLfHpM|B~IwDnZaFbW_RnKyEzP{A|BeArStJdFnJlFzEjE`RnE`JvBbB`I`CjJnIdS}@pJlFfMlCxIdHpKUjf@|CbJwBz_@{@xF`ClKtJzHnDvHp@hMc@~J|Ypd@fo@|@v@dIjA~CtFnEvERhEqC|`@zIzAPmA",22],
-"car||-41.2520,148.3059|-41.5063,148.2717|0":["f`xzFc_eh[tAhDHbE`CtOvEzFXnKjDxB|CdFjBbIpFbOhCnA`IsAnQVxCbBpFjAzD|F`S`JdFnJlFzEjE`RnE`JvBbB`I`ChI~HhDT|NcApJlFfMlCxIdHpKUjf@|CbJwBz_@{@xF`ClKtJzHnDvHp@hMc@~J|Ypd@fo@|@v@dIjA~CtFnEvERhEoCha@pTdDlNvIjAU|JkK^iHg@gIvB{Ft@{ItAm@fFClAiC`AaGbEwF|VyB~AmCtAwGrOuL~Gi@pIjCpJnArCo@rHeGfEc@vHfDrO~DlGFfNgBbVuLjFs@jI\\`C_AfCyD~@_JlGaVjBeCnIqEvNmYzAu@jQsBxPRnBsAz@uC`Fye@vD}HbCuCnDeB|CQna@pMrPkGtOMrRbBvIhDvOpRbFxD|x@xYhNpCrLpHn_@pCbPNfwAlZ`]zKth@lW|b@nPxQ@~PqDbHt@zBrAdHzJlBbRn@xA~JpCr[dA|LxDjGbGxDvKvLpLxNvIdX}@jPgGdP}@lB{AxCmJtDsAjGx@lXzK|NjBng@dOnKfI|GvAxDhCvDrEnNbHbPb@tTqDzNWf@gK_Ggh@o]aq@{DwD{IsEoEmGoCoMEkGl@cGeGiA{R{@iN_Cr@kMiKyA",39],
+"car||-41.2520,148.3059|-41.4383,148.2716|0":["f`xzFc_eh[tAhDHbE`CtOvEzFXnKjDxB|CdFjBbIpFbOhCnA`IsAnQVxCbBpFjAzD|F`S`JdFnJlFzEjE`RnE`JvBbB`I`ChI~HhDT|NcApJlFfMlCxIdHpKUjf@|CbJwBz_@{@xF`ClKtJzHnDvHp@hMc@~J|Ypd@fo@|@v@dIjA~CtFnEvERhEoCha@pTdDlNvIjAU|JkK^iHg@gIvB{Ft@{ItAm@fFClAiC`AaGbEwF|VyB~AmCtAwGrOuL~Gi@pIjCpJnArCo@rHeGfEc@vHfDrO~DlGFfNgBbVuLjFs@jI\\`C_AfCyD~@_JlGaVjBeCnIqEvNmYzAu@jQsBxPRnBsAz@uC`Fye@xFsKpFeDfG@d^|LrPkGtOMrRbBvIhDvOpRbFxD|x@xYhNpCrLpHn_@pCbPNfqAjX",25],
 "car||-41.3236,148.2498|-41.1301,147.3415|0":["r_f{Fe`zg[QlA_KeAqUnHcIfhA{ThHqTtWmBlHOhDrCbJHzGsJhd@aGzE_IpPmHtAkBhAwR`d@}A|YgXt}@eKpiAcOt^wOvk@gM`T_DpRDxS_@xFwApG{GnOeAjEmB|a@sCjSy@fMj@bObHlc@b@hPc@fNqA|CgGjG{H`HoJlFeTvU_F`LY|RbAxN{Fnn@pBrXeBlNw@|A_MvKcH|OwN`NqDr@oDbC{DLgDnAyBtCcBtGeJtIiDhCcHd@{Av@gIfQTlNrKbP~BhHEbCyBpG?hDfFj@z@|@NtA}Cr[`BjHFvKhCrFcArFh@xEqAzB{FbBgAtAg@hEzChGPzBcCrE_AhHpF`O?`DyBlFc@hD|EfXlCpGvD|DdApErEnHDlA_BxANlEpC~Dl@hFpErBv@rIlFvH`KZ|BfDA`E_C|A[`AfC~DBjFpBhJvGnQbF`HbH~Ntd@pZxE`BnIAjAt@nArC~@ri@UlIcBhPqLxh@cAjQf@di@i@|FwGdW~@~LOvCu@`EwD~I{@bAsDfAaHXmDdAsIjQiDz@wDeCs@uAeAcX{CeBoDyFgCcKmBg@{HpAm@jAg@vE|AdEDxBqGvHUhDsCtG[rEeAPcCuAsC^eCoBqCa@oALgAhAkArBFrDwCnFGzCbAnEsAfDj@fDWpCaBtCgAj@cHcMuDc@cA^m@rBUxIrB`G}@pEKvHg@b@eCkAiBVeOrVmDfDkHLsHoAeGRkEcBuJ_@gA\\mCtHyN|@{BmA}CQoAyBmDiAeBqCgOqIwFaIqIkCiJN{AfA}FhM}DfDeCl@qC{B?z@|AfDGdLc@zA{BBsBhJoBxB`BvJ?|B}D|JaAB{DaCoBr@oCu@SzFmA`FeBb_@}ApByCl@wC|HVvFm@pAmBv@`@xBw@tELfDoDpGiClUgEjPeC~DmO`N_EdIiOhLgHrIiRbNkDlEmShPmAnCwCtNcFhCoFNgI{CmNeMyShAcA~Bq@pFgBnCoD|BkMrDoEOeHiCmDd@mKtEmBpI}DlCkDtAmFL}BjA_EcAkAfCsAjIcD`EoHwF}MeG{@zAIrCk@`AwEzC_DuA{Ct@iFmBaBN{A~A}@qA{@mKkCcCkEyHgCEsBjBqApEs@j@oFF{BxA_E`ZcH`G{CnAuBvEiE}@{BZqH`MUxSfBvFKzCiCpGgFpImMvKoh@|LcRjLqO~EoMzPsKrEeCUkLcG{SmEgDM}HdCyLwIiFa@kDzAqBdDaDlN}DvFgBbFsAxLQdQ{@bGaL|XmCvOkL`^S`IbAxKjOzb@|X~VxElLbItJ|@`E\\rJdBzFdChCdJjFhM`YxMrPbV|K|GdI`DvB`^lElQtOpKvC~FrF`Hf@zCa@dDiAdEiDxFlBvGJvG~JxIzFfFlF\\nE}E`JcW~IeWlXkCvPkAtRdBzPrEvNI`EgBjJH~DhA`CtAx@hFQlCh@|JfIrJmBxDd@~HrHlB|DzDvU|EjM|BhXbChFlDbAd`@pDdLxChIxDvItKbBzG~C~xAbBdHTpHzCfLKtNuE`NCjDp@tDhIdKfLlEfDfDnA`En@`Kv@bDxKtVtXns@bCpDjJjHfQxGtCrBlYl[bLhWnXxs@zIxNpPlg@vDxN~AlChIzH\\|Bk@vBiC~CUxNeCxJuJnM}GvLcFlA{DzDuEk@iAXgD~GwD`BcErDyI\\oE`L}DfE_I{CeGf@uBxAuDzHqBr@iYmFqIg@yCp@mAhA_EvKaBvBmc@h_@kDnFmAtDcA`Fc@jHTdIfAhIxAnFzNjSpGdY|CxWCbM_C`OOzFzJx|@fCtL~BtFlCpDhExBdGjF|CzExD`StKhc@vRjdBj^dpBz@rHEvFmAdIgDpHgzCtzEgBlA}GY{BlAmyAz_Bdd@vy@nNzSnA~IeAhJaF`L}HzKkFnKyI`Y_Q|`@eAxGMfGjCh^vC|C~Gs@~Z|ApGiBpHhLjVnZrDjIv@dGG|CkFdHiCxIXzGbDtMMxKwA|N@xJ]tB{H`ImMvVkGdFkBpG}AdCuBdBkHhCkBzBsElKwBrH}@fHzEh\\|Kxb@zD|IDhSpD~GvJbIz@|AP`IjBlQbI|PtJzc@f@~EsAzMO`LrElM|EfU@dLn@dIhH`k@FdGk@dJgIz`@[tSy@tK_C|KwGxd@ArG|BjMPdE}BxF}LxBuHrHgLdFoN^mC|@y@jAsBkAsAAcQjEqHyA_KQcGkFmKs@y@`AqAvHwAxAyB^uIc@cG|BoMdI{C]sG{DaFmEuHwLyBqBnA_AhEg@f@Bp@`B@g@",107],
 "car||-41.3236,148.2498|-41.3209,147.9212|0":["r_f{Fe`zg[QlA_KeAqUnHcIfhA{ThHqTtWmBlHOhDrCbJHzGsJhd@aGzE_IpPmHtAkBhAwR`d@}A|YgXt}@eKpiAcOt^wOvk@gM`T_DpRDxS_@xFwApG{GnOeAjEmB|a@sCjSy@fMj@bObHlc@b@hPc@fNqA|CgGjG{H`HoJlFeTvU_F`LY|RbAxN{Fnn@pBrXeBlNw@|A_MvKcH|OwN`NqDr@oDbCcHl@yDdEmAjFqArBqKfJaMjCiHpNc@dDh@~LdK`O~BhHEbCyBpG?hDfFj@fA|AYzH_ClS`BjHFvKhCrFcArFh@xEqAzB{FbBgAtAg@hEzChGPzBcCrE_AhH`FdMXpBIjByC`J^xFlErSxB`FvD|DdApErEnHDlA_BxANlEpC~Dl@hFpErBv@rIfCnC~@lCjDt@zF?~AhBl@bBEvBgDbEfC~DBjFpBhJvGnQbF`HbH~N|^~VpKrE`HKxChBhGeBrGiJpAkDhEuBvBv@fD`EdCt@fBbCxJfj@|E`SbLxP`C~YnEvHbMnFtE`QxHxTbCvU~DfIlDvd@eBh`@v@rLChKeBnMRbPmGfJsBjIhAnGxArC`@bLt@v@fAEbAyB`Eq@xKnCJtCn@~AlDvApChFjDpBnElHj@~BpDvAv@fEbFpEfCvKj@r@~A@Fd@}C|B}AbIoGz@q@|@CtArFbHzD~A`CvKjF?zFrHnBhOi@pDX`DnMvFlDrD~FFlCgAfDrEbD~AbId@iBfDvCtCp@zCeMlN",41],
 "car||-41.3824,146.3248|-41.5835,145.9369|0":["boq{Fgab|ZWp@g@a@lOmi@zfA`cAhBBfGmDlAInKhI`FpHdCfKvIrRlu@ls@xz@bv@~AhAjYzF|MvGrJrKxBpHg@rMp@|IpIbe@hCrR^ps@~Aru@TfDnArDhR|]xKjP|L|_@~^zu@zHrCpBlBho@|v@dG`M`KhFxDv@xHk@|Dd@r]dZvHp^`ArQjN`_@jHv\\pClEPhNjCnEc@rOaBlKgCzA}AxCn@rFvDtO?rM|AxICfSr@hDqAvMDjFbFlXUfGh@dRk@jC_PxYqAnGgH~Rb@tE_BnGKlCX|CxAjEIvAyB`FBnEi@pA{HIwCfAeFfROzGzBzFlClApE}CkA|C[rEaATiDeBcE[iD}C_DGaAm@[ZtEjBzC`GrDtAxGzGzDhBn@dBCfHlJfCk@rH~@~GGvFb@dAr@FlBwDAwFjAaDvBw@nFA`@j@Wt@iDdA_BvCaA|R^hB|ChDzBlOrClf@DxHd@f@f@a@l@oDj@qJ^[J`@UdDl@lHOdHqAtLcD|MA`EoAdLpB~\\hFtGoDvH{KtLaAhCo@hGdElAp@jFh@f@|I}ApAP|EdEf@zEjAdDhHfCtAUbEqE~D{A~AeDrBmAxBxAXdHdC|GtBaAvIy@nCn@vA|DxBlAxAAdDqC`FbA`BbBpItDKfA}Cd@mAbBEhIR`B~@jAjdAz^hxBvWxHlFlDn@pB`B~BtFhAvJhB`HpDlIfE}AjFnAzDE|HvErVhC~Wm@rOnIxE`@|GxFpA@fHcDnHgAnClAlJzLp@fEm@bEwHjG{BbGO~Hp@~IsBdO_EpHd@rLuGrJqAnMcEvL[~Eh@~O}AnJoA`Y_Grj@qAzT?|Ow@jEmInWLtO|BhYi@jDiDdI_BzPrEjj@jBzp@o@pGqDdJs@bE[rZZbFlN``@bRjW|GpGlXhi@nKzc@jB~Nr\\E`ElAfBlB`T``@tf@z[tGVvMeFtES~DfBtR~OdCfCxAfDt@Hf@iA?aAk@YVoBhCN",44],
 "car||-41.4380,147.1385|-41.3824,146.3248|1":["nj|{Fs~`a[s@gC~C}BdItQvDqDlWuG|Lk@rGxBhCEt_@cUfFcBhpAg@hHg@fCeErAg@bBrA`AhLnBhHtBfE~DnErHbDbVr@bNpDnLfIjSrVdMtSzGdPbCxIvDzTvE|i@xBzOhFbTrNl_@vAtInAhRnCxJrCjEtElDxa@hKpM~HbFdG~k@p_AdfAvsBli@tqAfKvSb~@pzB`It[pE~^lP`tC|@nTAlRsWdpEwCvUei@pcDeEdPsT`e@cFfQsH`g@e{@vwEsD~KeFfKe\\ff@_FzJeHrW_C|S_@xSf@jOvJpw@x@zOkB|tFvBfl@rLtwAXnS?jqBi@xZgBlReVthAu@dHMrKd@jJ|AjJhTvj@bDvLnApKVnOo@~KeLr}@mM~vAeC~gBsCxn@mPb~AqGr]wHdS}IbNkHtHkSbNmCdDsDpHaCpKwCbI{b@bl@qGhO_GlSuDhJuJfNuNtO_F~I{BjIuD`XuDlLkE~GcN~NwEbJu[phAs@rI_@|]aAbGkC`FiCtBgN|DThHjElIXdBQtHiBxCmNpL_EbI}E|m@qDbTgGrj@iAdD}CjAwd@aF}^wIcMh@_WjWu\\fGaJAuZtDuHnBwGKeQbDiIjEuFdJiMrAaBlAsDa@_F{BePbNcEtFmEfOaJzNmQ`l@yUhZs@lEGh]eCnGwTxPmKxP}CrBqd@|Jwc@_FuBC_ChA_CtBi`@rk@mFdCsNl^ub@fWkFjO_NtJ_L`Yo@bD_@z]mIpc@lBdQ?lCw@~Eu@jB{JdL_DdGcG|GmVpl@cXfOmF|FsIb^uKlW`HrGjVfb@vQpMtHfMjQxHlRlNhFdBxWjDvDvFpCjBbCzEhBrNhB`DfMzCdEFfMrFd@~ARzHYlSh@fEjA~ExM`XvWpLlJiArDdAzLr\\vKrKfAvBPbBe@bImFbh@aElQU`PeEdn@gAfIbApKcFnK}AzFQ|KmDlXr@xJnFlTV`EwFlWmOli@f@`@Vq@",72],
+"car||-41.4383,148.2716|-41.1634,148.2827|0":["bl|{Fwh~g[gqAkXcPOo_@qCsLqHiNqC}x@yYcFyDwOqRwIiDsRcBuOLsPjGe^}LgGAqFdDyFrKaFxe@{@tCoBrAyPSkQrB{At@wNlYoIpEkBdCmG`V_A~IgCxDaC~@kI]kFr@cVtLgNfBmGGsO_EwHgDgEb@sHdGsCn@qJoAqIkC_Hh@sOtLuAvG_BlC}VxBcEvFaA`GmAhCgFBuAl@u@zIwBzFf@fI_@hH}JjKkATmNwIqTeDnCia@SiEoEwE_DuFeIkA}@w@qd@go@_K}YiMb@wHq@{HoDmKuJyFaC{_@z@cJvBkf@}CqKTyIeHgMmCqJmFeS|@kJoIaIaCwBcBoEaJkEaRmF{EeFoJsSuJ}BdA{PzAoKxEcW~QoZ`F_JvDqM}BcLgHgMu@sHsBkHqCkOcJyAlBmCzI{BxC}S`QyDlSuBlFaAz@iFsEuLyDiSOgL~EkQm@}CaBkEeFqCo@gB~@yTzVgJhNwB~@i[v@uXrLaf@nHga@|@un@{FqKtQ_Br@uAg@k@kA?eH_CoMya@ah@_C{EuKhBsAe@WiFuFwAn@mGsAiGmAY}AdBiEn@uA|CoGNsG}A",35],
 "car||-41.4461,147.1234|-41.4380,147.1385|0":["~|}{Fm`~`[n@{B\\Nx@_CjDkEePwOkF_KbAeIzEuGkD\\cHwTkEtCeLo]cKpHr@fC",6],
-"car||-41.5063,148.2717|-41.1634,148.2827|0":["jui|Fei~g[hKxAs@jMhN~BzRz@dGhAm@bGDjGnCnMnElGzIrEzDvDn]`q@~Ffh@Y`MqMi@mVxDcPc@oNcHwDsEyDiC}GwAoKgIog@eO}NkBmX{KkGy@uDrAyClJmBzAeP|@kPfGeX|@yNwIwLqLyDwKkGcG}LyDs[eA_KqCo@yAmBcReH{J{BsAcHu@_QpDyQA}b@oPuh@mWa]{KgwAmZcPOo]{BsNgIiNqC}x@yYcFyD_QmSyIyCiQwAoPP}EjC{HzBe^}LgEOmDbAeEdEiElJoEhd@{@tCoBrAyPSkQrB{At@wNlYoIpEkBdCmG`V_A~IgCxDaC~@kI]kFr@cVtLgNfBmGGsO_EwHgDgEb@sHdGsCn@qJoAqIkC_Hh@sOtLuAvG_BlC}VxBcEvFaA`GmAhCgFBuAl@u@zIwBzFf@fI_@hHsL`LcOwIqTeDnCia@SiEoEwE_DuFeIkA}@w@qd@go@_K}YiMb@wHq@{HoDmKuJyFaC{_@z@cJvBkf@}CqKTyIeHgMmCqJmFeS|@kJoIaIaCwBcBoEaJkEaRmF{EeFoJsSuJ}BdA{PzAoKxEcW~QoZ`F_JvDqM}BcLgHgMu@sHsBkHqCkOcJyAlBmCzI{BxC}S`QyDlSuBlFaAz@iFsEuLyDiSOgL~EkQm@}CaBkEeFqCo@gB~@yTzVgJhNwB~@i[v@uXrLaf@nHga@|@un@{FqKtQ_Br@uAg@k@kA?eH_CoMya@ah@_C{EuKhBsAe@WiFuFwAn@mGsAiGmAY}AdBiEn@uA|CoGNsG}A",49],
-"car||-41.5369,147.1956|-41.5445,147.2063|0":["tto|Fgcla[[xAd@j@Oj@qAcDcAq@Au@hIcHdv@wy@eCyFaJrHb@lAZU",4],
+"car||-41.5369,147.1956|-41.5485,147.2082|0":["tto|Fgcla[[xAd@j@Oj@qAcDcAq@Au@hIcHn`AudAp@rA",2],
 "car||-41.5835,145.9369|-40.8581,145.3989|1":["rwx|FuhvyZiCOSq@mHmE_AlC}OqM_EgBuERwMdFuGWuf@{[aTa`@gBmBaEmAs\\DdGdj@PjGk@`NwExYw@jJbBfq@_Bb[Cxm@wDxZpDf`@pMxc@vBpCdKpEnBnD@vFgCxMjCfi@S~F}@vC{BpCoQbKyWhD_FfCkCxCuBrFmHf`@oC`FyEnDkZ`EaUSkRbCqCbAsB`Ew@jN}@pDeIpLWrDXtCvKlPpBxR|AvGhIfMlDt\\i@je@bI~fAdApG~CvJ~Pd_@nBxMrEzt@zO~|@p@~Q{@lhA`AfPtN`f@tAfSzAtIfHhO`DjKHnGiArHmC~GgBjJZdOvQx}Al@jKAxJu@jKgIbk@aA~OPhOxN|kBi@jKiFtX@xJ~DlUzBdEfR~JzSbVbA`E~BpSulCdqBaLvOiIrGuLnAyHuA_R{Gw~@oB}mApEmPjBoD`D_BzCuEvRyDfIok@bl@k`@p^evBdqA}eCdu@qIlHkYba@kL`Jen@zQyGOQjDXfCnDnCqO`g@qH~J}G`FeHdDaBNyq@iK{L}@_Q^eHv@q[jHk[nQcc@tp@aTh_@yAzE_@rMoExDqRc@_NfDeE|CeE|@en@UuIwG{DqI}GsEiL^cKiFiNg@aEy@}I{IeOmFkDoGaC}AkBaDwDaByc@~ZcCvC}KjU{@f@{@QaEiGqAk@sVkC_o@_DwGsAoNnAuEk@gSjGcDH_Q{CgHwDmP@qI_C{BcB{Ka[eEuCkf@qLcMiJaHr@gIuEoMaBwGzAiU|RoQ~GwCtF{@hKp@pEApCcBbFgAnAsF|BiNzAqDuFcCgB}AiDmEo@}B{F}FoA]m@hByCzD[lDcCgA}IgCwFEoB|@{A|@gGnBuBtIqQM_AqBDgFtC}ArCo@@a@}@jAiIGqE~Bi@Zm@hAiXU}Af@}AaBcFxAgFwEG{EyBgCoEsBsJ^iAzDm@?eAqBwAsFiAiC{Dg@}BiDgDg@qC{CMsEqDsHiHu@qDmAZmF~N~IhNr@hExCbETxGcDtKRnBYvFqBlI?`K}@NgC{C_Cb@eFsC{BDxG|P`CfCc@fAsEz@wCiF{EwCaCfGq@b@eBEwBkDuBw@cE~Dq@GaA{Qv@mMgBuGmDkHiBz@{@nJiCfBsEq@oEaGcQ{BoF}BiWiE}Bd@}IrGmEr@}HrDuEc@wIiDuQt@mCs@oCqEsE}A}CeGyEsEwC{FsGgEk\\_FuB|BiATkHyCgVfBmEyAsAcA_LaRmKgF}FmE}QkXyF{EiCc@wAoDQsDcCoFuKuEwG_HgM{W\\gGiAiEA}BmAmDwCmD}@iDyD{DcAiIeNqOwJkJiFgDeGSoCmBcBaBm@iDcCgBqP}A_JaGsI{JwBaHiEaBcD`@_IcR{CyEsEiD}LeEuv@e~@oDsGeCaJcCeEaCgHcDmCkKuAuJFsJaJ_DmHmEkGkA}GkGiFeEiKiFyAem@g`AcQ}_@wZs`@qTmMmMkKaa@oCoDkAaOiN_GeD{BuCoDwJ}EqDqKuCiHAgEeCwFiH{YgOgFaCa^_JsLxEkSqAwKjFcWfE_BG{NoIgVwFqFQuE_EcIo@cT}HkGePsDsEwPiFiQgAyAu@eIwGcV_XaU_DkMnCkW_A{GaEsPiP}GbAoE`DaQeH_ExEwDz@w@x@uEvIaBpFuF~@_LmBkIoHyHJqGeC_I[mCsAmCUcJyF_UkD{LcHwJqB{FyFuFkAmIdDwFt@iJxCeIs@yIcCiQ_MsBi@eLtA}NtG}QGsAxGRvWtAdOdHvb@tChWtArTj@h^u@nWqDfZeGfV_InRiJxNwIvJcMtJgN`HuQ|EoMrAuPIoBlAyIqAeMn@kKhD}[rQ{BrCwAxE}CvWiAvDib@`q@{B`BaCb@yR@aEz@mClCqIfP}RlIkGvFiQzKqRf[aB|FyD`p@Z`FpIjd@[vFcHtR{AbL?jKrBvTkAdRLhE`CxV`AfEvFpI|DbLdElHlXha@`K|KxIxb@`AxJNzJoCp^IzN~EhUjJzQtCjKu@``@f@l\\`DtVXbHg@jJaDxSMhIfJjh@j@vH\\d^m@lMuExL{ErQoErF_NbIcDrFu@bDe@rIdCdZu@rJeDdI{JtIcBlC}D`ZcN~R_AxJDnQ}@~GsDjGuQ|IuKzByKfIwC|@uFIeHyCwOgCkDNqRjHkJtA}\\xRuoAzyAmPl\\}_@tZcKbY}Vlg@wBfCqDrBcW`HqVnJ}FvEq]fo@{Fx[mE|Ng@bUyDjOa@nQkApEmEdJaErDwBb@eK_AsDf@cDnEsD~ImDrNqDnX{J~c@oMr^gL~P_[pbAwEh\\tArS",134],
 "car||-41.8802,148.3076|-41.2520,148.3059|0":["`vr~Fsieh[y@AuBvZiUkDsDpBqDtUiFtG}BtKyJjPcBhIi@bHNlExBjFRdCoD~\\qC~AmM_B}KJcE~@eFtC{BrCgNd\\qGfH_CfEeJ`_@k@tKuAbEkFzA}RzQgGhQkLnO_OhHmT~DaFSeKyD_KzAmGo@mImGoF}JkN{MiReLcSeB}D@aOrBg{@c@{Ce@cM~@oOg@yE|@uBzCwAp@{XzAgEe@{GyDyMwA{VtC_MKuIrHwOlV}Bp@qMkAoC}A{CqD{X_e@qDwNgKuNoCoB{IkEs_A}Oss@aXgHpAe\\pWiG~@ib@cKo[vGwWoDia@pEkf@{HsTpAk`AoAoQqFit@mb@gAVeDnGwCdAoOyFgQ}CaBj@{H~HsG~D}VvF}JC{JqFcP}YqEeDiG{AyMbEoJYuDqAyS{NkUeHgEwDkGgKyDyDyq@i[{PyMwFmGmXce@iEaEaGkBoSaAmSmHqReEoFqE_QcXyGeFaGoAyFLu[hHoRf@qPnEkE_@aJqDqEi@oSrCkSu@wa@bQiRd@oFnBaElE{L`UgXj]s`@~^aErAeD@{LoEwCYcLbAgFlCoCfDsFjOmMtv@kGxKiHzEkb@nJgMPkLaEaY_WaEcBqEWeG|AcQvKeFtByVz@gMfCiLhGwZ~BqUnNmEzGaSdj@eAzITlJ|AjHjB|DrDvDlHlDzDvDl\\nn@lBnJxD|b@_@lIqMi@oXzDgLUcF_BiJmFmEkF_DiB_Fq@mL{Iog@eO}NkB{VcKwGkAeEr@oDfKmBzAeP|@kPfGeX|@yNwIwLqLyDwKkGcG}LyDs[eA_KqCo@yAmBcReH{J{BsAcHu@_QpDyQA}b@oPuh@mWa]{KgwAmZcPOo_@qCsLqHiNqC}x@yYcFyDwOqRwIiDsRcBuOLsPjGoa@qM}CPoDdBcCtCwD|HaFxe@{@tCoBrAyPSkQrB{At@wNlYcLnHeHhW_A~IeDpEcBf@kI]kFr@cVtLgNfBmGGsO_EwHgDgEb@sHdGsCn@qJoAqIkC_Hh@sOtLuAvG_BlC}VxBcEvFaA`GmAhCgFBuAl@u@zIwBzFf@fI_@hH}JjKcBPuMsIqTeDnCia@SiEoEwE_DuFeIkA}@w@qd@go@_K}YiMb@wHq@{HoDmKuJyFaC{_@z@cJvBkf@}CqKTyIeHgMmCqJmF}NbAiDUiI_IaIaCwBcBoEaJkEaRmF{EeFoJaSaJ{D}FqFkAyCcBoQWaIrAiCoAqFcOkBcI}CeFkDyBYoKwE{FaCuOIcEuAiD",76],
 "car||-42.1366,148.2994|-41.8802,148.3076|0":["~xd`G{uch[`@_@i@}AHyA|BE{@mGwBkCuF_CmVb@qD|@gSxMcE`EeCXkAjB{HjDqErDy@pAIdEv@zAfC~@dAzAfCfMuOpV[`IiAhFgWjSsH|DuE`NiGjJuMjHkBdCeDnJwApBgK|D}D|EoAhFQ`E|BrZbBnEbGfF|AxNMrDgDdS\\lClDbKMnDeA|BmS|GcLkBcHlCaDTsKuDqCZqBvByC~KkDxGiPjP}GzAyKaBaEvA{IpIsFlPsJfI{p@`I{I~BmGxGyJ`VsGtEmo@lOcF`@cFOkcAyP}l@hA}GzAiK|LoD~BeE`AoG_@es@}Ou^qXsr@yLsIaC{EeF}b@icAwEgIaHoDmZoEoJQwI`@wEfBaD|CwH|LqY`TqSxRsEtA_YrB{C~AmHhJyB|AiNjBqBbAgCpD{DfNoElDsBNuD_AeQ}OiIwFwEwAeX[iZjHwTwLiIkBsLKaHfA{D~CuCrFmMrj@aBnSjBnX{OwIs`@k\\ePkJuJuHcCqFaB}RcDyJe[yb@oVqSkE{LwAqB_j@y[ws@oMuUYeDyAwEuFiC_H_F{[e]iaAyDkl@DcLoDuIoAik@b@gMdBqPg@cH}@aBwGgCwd@wXtBwZx@@",38],
 "car||-42.1454,148.2894|-42.1366,148.2994|0":["xof`Gcxah[_AcBh@`FkCkCY}CkBeG}DgDeCaI]mL~C{K}@cDuBXqE}DmFpHmCZyG_HsAuCI\\eBi@WjBh@|Aa@^",6],
-"car||-42.5014,147.9143|-42.5079,147.9128|0":["|`lbGqoxe[~@LrArR~@lEdDbF`FzBtNkA|DNtAgI}@_OYD",2],
-"car||-42.5079,147.9128|-42.1454,148.2894|0":["jimbG_fxe[XE|@~NuAfI}DOeMrAqD{@eCkBcDuGoCw\\kKy_@sP}QoPwTaHyF}CqSoD}HcDqByM}D}JhA_ZtH}ZtPao@~g@}EzA_Ov@qDw@gNsGav@ua@mFyAcG^qN~DeKf@eSjEiJLmK}BsXqKkn@yIqa@wL_YwB_IF}QfDyStB{DUqOgF_YjG_OIaRpByQAoH}DgViF}n@yWyoAyM}f@mDmHpA{WfTkZbYiL`SiF`Ei[w@cVcGwM_J}FsFaHkCyCkC}Ny\\gJ}LoFgPgCgBoIeCkLaLuG{IgFgNiN}NmDwFsNsPsh@cMoJoF_I_OeJgVkGmE_AiBsDwXuA}RoD_MkLyOaL}WyHsGiOuH}QqZoImIyBwA_TyGeMsGuKoOiHiGqEsB}w@rDwKxD_T|@_Dq@{b@wRsOuDw_@kS{W}IaGmDwPZqCwBsL_R{MaF{HsSwKaDqHsN_LqGcH_PcDqEyDyAmGLuk@kKqB_BqHwMwD_UwDyHwE}CmYgMcPoFgKoHkLaWiHgK{FgMsKkZcB{IaB}DeE_EwF{J_K{LiCq@cKU{NoJ{N|AsIKiHyG}PaEaIyJiCqHmGkFuMZsJtD}[fG{_@rEmXxJwRZkXvBgRiDyV{Kab@}BeN_FwGEi^y_@oJfW}KpUgF|WyCxJwDrGiMvLiGtWcAdBeBz@qRUkLkBsNW{BeBmQiZcDkDiRsB{z@wWuD@qIzDcI[{BsA_IqJuNcDaHvAaIhH{XnBiPbGgHtHoUv@kc@rQu^bWwIdQuE`EyEl@iKcB_SnEoToHkRt@g|@_Fq]c@gFkDgG_LetAieAcKR_VbH{HuAaEyDqMsSoBiL~AaXjBuk@`CgS?kFeCuIiN_RuGyOFiFrDoJXqI|A{MSwPgHqPIcMwCoMn@aEQkD}CqDsHsPx@gJOqBsD_DuBuLuCmGsDwAeEaFoEcWaAsC}AcBgGyBkAiBeCeKiFaEyJic@sHwDeQyVEeIwF}DwNkAgFsDuGyBmAIkIvBeBK}CaA_HmFoAqC{@sKqFoIuDwOwA}AsGcBwHcFgBoD{BgK}C{GW_DbAeLiA}d@fBy[OwEoZkq@cOox@wLs\\iR}p@mCaNs@gNy@oFqCgGkEkDkBoXrAuQbMmj@xBsF`HwF~N}@lNdCvTvLhZkHdXZvEvAhIvFdQ|OtD~@rBOnEmDzDgNfCqDpBcAhNkBxB}AlHiJzC_B~XsBrEuApSyRpYaTvH}L`D}CvEgBdOi@n`@hF`HnDvEfI|b@hcAzEdFrI`Crr@xLt^pXvx@bQzD]bF{BnJmLvFiCjm@}AjJt@d{@fOfMQps@yQjEaFxIsT`HoG~{@_MbJaJpCgKtBcE~G{FfFwA`HxApEI|CiA`FoEpJ{KtCgGdCqJpBwBpC[rKtD`DUbHmCbLjBlS}GdA}BLoDmDcK]mCpDuTSqIeAkHcGgFcBoE{B{Xd@qIx@qClCwDnJiDbC}B|C{InCgEtMkHhGkJlDyL`NmI`ScPhAiFZaItOqVgCgMeA{AuCmAs@eCb@mDbFsErI}DjAkBdCYbEaEfSyM~PiBvJL~GrDdAzBnAvHrHvIbDQlFqHpE|DtBY|@bD_DzK\\lLdC`I|DfD|BzGhCPjBdFkAaB",98],
+"car||-42.5011,147.9115|-42.1454,148.2894|0":["x~kbG}}we[fBSf@rFbBYoCw\\kKy_@sP}QoPwTaHyF}CqSoD}HcDqByM}D}JhA_ZtH}ZtPao@~g@}EzA_Ov@qDw@gNsGav@ua@mFyAcG^qN~DeKf@eSjEiJLmK}BsXqKkn@yIqa@wL_YwB_IF}QfDyStB{DUqOgF_YjG_OIaRpByQAoH}DgViF}n@yWyoAyM}f@mDmHpA{WfTkZbYiL`SiF`Ei[w@cVcGwM_J}FsFaHkCyCkC}Ny\\gJ}LoFgPgCgBoIeCkLaLuG{IgFgNiN}NmDwFsNsPsh@cMoJoF_I_OeJgVkGmE_AiBsDwXuA}RoD_MkLyOaL}WyHsGiOuH}QqZoImIyBwA_TyGeMsGuKoOiHiGqEsB}w@rDwKxD_T|@_Dq@{b@wRsOuDw_@kS{W}IaGmDwPZqCwBsL_R{MaF{HsSwKaDqHsN_LqGcH_PcDqEyDyAmGLuk@kKqB_BqHwMwD_UwDyHwE}CmYgMcPoFgKoHkLaWiHgK{FgMsKkZcB{IaB}DeE_EwF{J_K{LiCq@cKU{NoJ{N|AsIKiHyG}PaEaIyJiCqHmGkFuMZsJtD}[fG{_@rEmXxJwRZkXvBgRiDyV{Kab@}BeN_FwGEi^y_@oJfW}KpUgF|WyCxJwDrGiMvLiGtWcAdBeBz@qRUkLkBsNW{BeBmQiZcDkDiRsB{z@wWuD@qIzDcI[{BsA_IqJuNcDaHvAaIhH{XnBiPbGgHtHoUv@kc@rQu^bWwIdQuE`EyEl@iKcB_SnEoToHkRt@g|@_Fq]c@gFkDgG_LetAieAcKR_VbH{HuAaEyDqMsSoBiL~AaXjBuk@`CgS?kFeCuIiN_RuGyOFiFrDoJXqI|A{MSwPgHqPIcMwCoMn@aEQkD}CqDsHsPx@gJOqBsD_DuBuLuCmGsDwAeEaFoEcWaAsC}AcBgGyBkAiBeCeKiFaEyJic@sHwDeQyVEeIwF}DwNkAgFsDuGyBmAIkIvBeBK}CaA_HmFoAqC{@sKqFoIuDwOwA}AsGcBwHcFgBoD{BgK}C{GW_DbAeLiA}d@fBy[OwEoZkq@cOox@wLs\\iR}p@mCaNs@gNy@oFqCgGkEkDkBoXrAuQbMmj@xBsF`HwF~N}@lNdCvTvLhZkHdXZvEvAhIvFdQ|OtD~@rBOnEmDzDgNfCqDpBcAhNkBxB}AlHiJzC_B~XsBrEuApSyRpYaTvH}L`D}CvEgBdOi@n`@hF`HnDvEfI|b@hcAzEdFrI`Crr@xLt^pXvx@bQzD]bF{BnJmLvFiCjm@}AjJt@d{@fOfMQps@yQjEaFxIsT`HoG~{@_MbJaJpCgKtBcE~G{FfFwA`HxApEI|CiA`FoEpJ{KtCgGdCqJpBwBpC[rKtD`DUbHmCbLjBlS}GdA}BLoDmDcK]mCpDuTSqIeAkHcGgFcBoE{B{Xd@qIx@qClCwDnJiDbC}B|C{InCgEtMkHhGkJlDyL`NmI`ScPhAiFZaItOqVgCgMeA{AuCmAs@eCb@mDbFsErI}DjAkBdCYbEaEfSyM~PiBvJL~GrDdAzBnAvHrHvIbDQlFqHpE|DtBY|@bD_DzK\\lLdC`I|DfD|BzGhCPjBdFkAaB",98],
+"car||-42.5014,147.9143|-42.5011,147.9115|0":["|`lbGqoxe[~@LnBjVcBXg@sFgBR",1],
 "car||-42.5098,147.9154|-42.5014,147.9143|0":["lumbG_vxe[WXnBzBMz@}AYcA_Bym@bJ]_F_AM",3],
 "car||-42.7338,147.4400|-42.8954,147.2384|0":["nmycG{z{b[E`AhAtC`DpApIhQlOhw@rHzUhInM~DzDpDvAxJtAfQnJrK~ArO_@rc@~AtEp@rMvEfFMlPiEdOoAhE|@rFtDhD`@zLcGhKwB|MJb_@bDnGEfNoBnReJl]aJvViM|WwBlTeHxPsRhT_`@zR_UzRgZpMuXpF_ZxCoGvGyDjNm@jD}@nVeOlEmEjBGhImCfA}Aj@LdAhJeClGI~BvMxl@lCjQ|@tMzCjjAtAbM`CfKhBlExDhF~LdHtKbCh\\fAfGxArHnHdDnK~@rYYvPgD|p@Az_C`AlGjClGpTjS`C~DrA~ErBbWvFpXrBjZCpEiB~LB`FbAtEhF|KhA~FlGrvAjBnBvOnA|ExEbC|@xUc@xNb@lPyCfDb@`gAvzAjEhKpBbJpJ|HxWxMh@pCCfH}H~p@dDpIzGtIf@bDKtGxDvGi@xK\\rCxNpPn@bB^~RzBpLZdJbAnH[`J`FzRpBbDpDz@lH`KfOnOzMjI~BzGx@~IhAk@|EsUzAmBtEh@bKvF`CvBt@tBNxD{@lEfAxG_AtHkBnCv@lBoF_CzB}CFaAaAcF_AmAaAKyBnCyBlI}EZ_D|FoFzCmBbFuDMmB`A_B`Co@pEz@zFpAfV_DvFq@~FgSpBfNhErG_@tD}AtAsFxCcFvAmMv@@vGlF~B\\Jr@mAbC{KhMsBpHuOrKiLfA}WuB_MbGqPeD}OYaOcCcGd@gOxH}BvDi@|CmAdNQvPmBhLClFmDbUeBxDc@dSuBxHsDvEcEN_@dAR~@bDhCjPP|F{A~DuO|G}IQoBaCqBa@yA]iHR_EfSul@fAoBpAo@?uB",54],
-"car||-42.8373,147.5038|-42.8556,147.3973|0":["tsmdG}ihc[zAqADeAhF}HlMpRzAp@wFrLwCvCiTx[iDfH_B`A{CtEk@vBcB~Ae@vB@~Mh@bB[`GjE`X`Ddf@Dt`BpAt[bDpUbMji@lCjQ|@tMzCjjAtAbMvCzL~BzErDlE~NjHfKdBxZ~@~ErAtGbG~C|HnAvLNlVkD|q@UzTf@fQvBjH~@oAHcBo@cM}@]",12],
-"car||-42.8373,147.5038|-42.8653,147.3689|0":["tsmdG}ihc[zAqADeAhF}HlMpRnARJh@wFfLoFjGcUd]w@fC_B`A{CtEk@vBcB~Ak@jDFjLh@bB]dFlE|X`Ddf@Dt`Bz@fW~CbW|Mfl@lCjQ|@tMjCpeAlAxNjBtJ~BxGlDlFfElDzG|CnJzBfc@`C|GpE~DlHjBrK^fTYvPaDzk@IxOn@nR`B~FjBsBfA\\\\|FrIb[NdUvEvKjDpMlBhDnIhH|ClEpFtN`KdKoJlDpAzJo@dFv@T",15],
+"car||-42.8335,147.4673|-42.8556,147.3973|0":["n|ldGkeac[BpB}B@?mAqC@j@tIi@`AiCn@CtA`Hvb@pEpQzAD|HeCxAgBn@f@x@~I}BpFOlCvMxl@lCjQ|@tMzCjjAtAbM`CfKhBlExDhF~LdHtKbCh\\fAfGxAtGbG~C|HnAvLNlVkD|q@UzTf@fQvBjH~@oAHcBo@cM}@]",8],
+"car||-42.8366,147.5074|-42.8556,147.3973|0":["tomdGo`ic[~HxLjC}DlMpRzAp@wFrLwCvCiTx[iDfH_B`A{CtEk@vBcB~Ae@vB@~Mh@bB[`GjE`X`Ddf@Dt`BpAt[bDpUbMji@lCjQ|@tMzCjjAtAbMvCzL~BzErDlE~NjHfKdBxZ~@~ErAtGbG~C|HnAvLNlVkD|q@UzTf@fQvBjH~@oAHcBo@cM}@]",11],
 "car||-42.8556,147.3973|-42.5098,147.9154|0":["nfqdGcpsb[|@\\x@~LjApABvAeQvFg@gDJ_BdEcEb@eBj@sd@bD{l@LeS_@{LiCuMwD_GsFiD_e@mCkQoFqEmD_DkEeCeGqB}IeBmPsCmgA{@aNkCgQgMij@sD_Zy@yUBmuAk@iUgEgb@gIs^gHoSoJeRk[m^gLqQ{Puj@wByB{QuEwMiP_w@a|AoAeGeByYuAiG_bAelBeEki@_C}DyUo@wAx@qCmAsZ_FmCxYmY`g@cCpCgb@xWmd@tTyTvMkUhDu[u@}GjByRfPe[zSkQdHc{@xb@oIxG{GhKiDtCqc@zQuVlMeb@fb@mHxFaDrA}R[cEcBwCqCoBeEmAmF_Bw`@gAmJ}EuLwDyDgDgB}kBgb@iIr@{LxIiGfC{EJuEsC_A?iCfH{JbC_KaMgAAuAxAaBXwLi@qDqAeOaVuEkEmRsKiFuAuP_@yEaCmBwB{ByE}DcPwE_`@KuLcC{SkKiRqAcEsCw\\uVa_B}A_F{IuOcByEaAoHkAmW{AyEqEgFaBeE{BmNkBkZgNob@cByZqCyQa@sOTiLw@sNoA}Il@gDfGaEnE}IJqF{DaQgB{BcJoEsKkBoBiAuLgRaDoCmEi@}QdDyBs@iFmE{EeH}AkPmJ}Ye@gJjAuJsB{DiH{CyPbBgLlIeKfB{Au@iBiGl@yRuDyNIyGz@_CfFgFzCcFrE}D~GiY{@uUnBcMm@oGgAcCaDiC{N_F_BaCa@kE|B_MZaPv@gHOwCoBqHCaDvGi\\^qTq@eUyEgP_AiKjBwn@`Dai@mBuR?mDp@cFzJo\\vE}U|Ame@}@{CuIkLqIqUesAoeFw@wFDmEv@iEvFyMvAkVw@iFgFiImIwd@_CkIkCiEkJiHsJwCwF{GmAkDqDaTgIcScKk_@qLsN_e@q[uIo@sFeCeFkFaGuAkLeGo^qEoG{BwOyOgC{D[aDfAiF`KwPtDoNhFye@NcK}AoLyEmD_@cCnKcQjAuF_A}KmE_JoC{Kg@mT~@wPa@ki@s@YyL|AaHuD}D}FkKsTaNoc@eJaLaJkGuDeB_Ia@iD{CcDsFgE}LoFi]_B_E_BwA{Dm@iu@bDgViFmXy@a_Auu@gSgHrAuJ}Cid@vEm@bBtAtBnEVY",66],
+"car||-42.8556,147.3973|-42.8366,147.5074|0":["nfqdGcpsb[|@\\x@~LjApABvAeQvFg@gDJ_BdEcEb@eBj@sd@bD{l@BcYsA}OeDgIgGqFmFqA_^uA_KuBwLqGyGkK_DeMeBmPsCmgAsA{QsBmMiLag@mD}UwAyXAwyAy@qYmAgNcEoTyCiLgCyB|EgDRcPjBsG|A_AlEsIdBkAp[ue@kO}UnBwD_IyL",11],
+"car||-42.8556,147.3973|-42.8653,147.3689|0":["nfqdGcpsb[|@\\z@fMnAtA\\|FrIb[NdUvEvKjDpMlBhDnIhH|ClEpFtN`KdKoJlDpAzJo@dFv@T",4],
 "car||-42.8556,147.3973|-43.1400,147.8511|0":["nfqdGcpsb[|@\\x@~LjApABvAeQvFg@gDJ_BdEcEb@eBj@sd@bD{l@LeS_@{LiCuMwD_GsFiD_e@mCkQoFqEmD_DkEeCeGqB}IeBmPsCmgA{@aNkCgQgMij@_Ea]m@wRBmuAuA_`@qEs]uHe[eG{PoJeRk[m^oKiPsQ}k@wByB{QuEwMiP_w@a|AoAeGeByYuAiGu`AkiBoAcFkC}a@{@gFoBgD_BkG{Wcg@iQgWqCwAoDkS?uJnAqRv@}XvB}TqBqj@JmI`AgGpI}RtFoIfIqDb`@}JtFwCvEqEfVa[`BuFjC_UlDiNba@o_AnEcQzHwHjBgEtAcK~@}Ok@cc@`@mNtNg\\|CyJ|BgUTuJr@yCxCeHlGaJrBgGnDeRO_Q~@oGxCmFdJwEtJsPf@qDE}VuCq_@lFwh@k@kRdDmWlDcbAKiLkD{d@ZoItB_Q?eGuDq]RoFfDuOZ{G{@kG_A{BqDeDoF{B}C_EyK{_@wDqUoEaOw@eHaAk`@sJo]WkJZqS{B_ZcCkQdAe_@nAgDtHuKfFqLjBmKPqPf@aGvJ}\\~AsPpAoEnB{AtYsKvGuHpBaAnLVrOuBvAZ|HlGrFv@pI{DtMuCfD_DzBoHzCoFpBmAxK{AhDgC`GmL\\}Jz@eCtGuGlIuDjNuQdESzFjD~B@fJcHzGq@`bAnHpF{@`L_GdDk@hTpAlJfElN|VtOxUnSxPxLpY~OjYxEgHpCkJxYga@bDyL~BgFlSqQ`LmIhP}IdH{AjPe@hE{AjUeDdEwArE}ElDaJfGiUlC{DfGcE`HqHjRq`@rF_OtJm]fOq\\xAaHvA{P`IwNfBkBhM}FfJ{IpReFbGuH~DgCrK_DxRkK|DmHvDqMxPed@pBoBdH_CvC_EtKi[pC}QrGsN|EsH|LiLtA_CrAiFt@wM`BaG~LyPjJsJjNuEpRgJjPsLnPcIjEgDpCgFnB{K|GsLzB}IjGkNvA}QnAyDfDgDpNuBtIMlBfBxBnFtB~@tAQbJoGhIw@np@AxJX`HhAdTfH`K}AxFR|DpD|@xBDfBeAr[zB|KM|J|B`SL~LxEzNbAtHw@nVtApGdIxN|@vD]zTpEfSs@rTl@jF`FpP|@zGAlHg@bEaCbHgFvHm@bDPlFpAfDnAjAbGtCpUfH~NnBxEpElIxQpCfB`I?|\\iGxc@vAfWnB~`@k@tbC|OjOkEtEmExh@yXrLeIjOiBnJwE|QdMlBtE`FjG|DXxD~GtInEjP~BrG~IjNlMhBlAjHtAvItPtBfBxMnFlOnUxBxAzHzAbUCzl@|A|Ju@|IwE|Yj@MmA",73],
 "car||-42.8954,147.2384|-42.8556,147.3973|0":["n_ydGwnta[?tBqAn@gAnBgStl@S~D\\hH`@xA`CpBPnB}G|I_EtO}FzAkPQcDiCS_A^eAbEOrDwEtByHb@eSdByDlDcUBmFlBiLPwPlAeNh@}C|BwDfOyHbGe@`ObC|OXpPdD~LcG|WtBhLgAtOsKrBqHzKiMlAcCKs@_C]wGmFw@AwAlMyCbFuArFuD|AsG^gNiEfSqBp@_G~CwFqAgV{@{Fn@qE~AaClBaAtDLlBcFnF{C~C}F|E[xBmIxBoC`AJ~@lA`AbFG`A{B|CnF~Bw@mBjBoC~@uHgAyGz@mEOyDu@uBaCwBcKwFuEi@{AlB}ErUiAj@y@_J_C{G{MkIgOoOmHaKqD{@qBcDaF{RZaJcAoH[eJ{BqL_@_So@cByNqP]sCh@yKyDwGJuGg@cD{GuIeDqI|H_q@BgHi@qCwIkDuVqPqAwAkBuHyC`AoAeEcjAm_BqDuAsJzBaPu@sUZwBm@oGwFuNaAoBeBeGswAqBmIgHoKgAeEJoD|CuNWkLiAcQmFmX{B{WkAqEuBsDuUyTkBqEgAwFYmFBkv@w@uZ]yAcAc@_A`@_@rA\\nBjAb@xJsE^gCo@kM}@]",37],
 "car||-43.1400,147.8511|-43.1458,147.8505|0":["|whfGcdle[LlAxEvBdA_AtEXnAaA~BsHhEaCdBNbDpDAhCo@`AT|@",3],
 "car||-43.1458,147.8505|-42.7338,147.4400|0":["h|ifGo`le[U}@aCt@sB{E_EgAoCzHiB`@aD]{@|@yEwBoXo@kKzE}Jt@{l@}AcUB{H{AyByAmOoUyMoFuBgBwIuPkHuAiBmAkNmMsG_JkP_CuIoEyD_H}DYaFkGmBuE}QeMoJvEkOhBsLdIyh@xXuElEkOjEubC}O_a@j@gWoByc@wA}\\hGaI?qCgBmIyQyEqE_OoBqUgHcGuCoAkAqAgDQmFl@cDfFwH`CcHf@cE@mH}@{GaFqPm@kFr@sTqEgS\\{T}@wDeIyNuAqGv@oVcAuHyE{NM_M}BaSL}J{B}KdAs[EgB}@yB}DqDyFSaK|AeTgHaHiAyJYop@@iIv@cJnGuAPuB_AyBoFmBgBuILqNtBgDfDoAxDwA|QkGjN{B|I}GrLoBzKqCfFkEfDoPbIkPrLqRfJkNtEkJrJ_MxPaB`Gu@vMsAhFuA~B}LhL}ErHsGrNqC|QuKh[wC~DeH~BqBnByPdd@wDpM}DlHyRjKsK~C_EfCcGtHqRdFgJzIiM|FgBjBaIvNwAzPyA`HgOp\\uJl]sF~NkRp`@aHpHgGbEmCzDgGhUmD`JsE|EeEvAkUdDiEzAkPd@eHzAiP|IaLlImSpQ_CfFcDxLyYfa@qCjJyEfH_PkYyLqYoSyPuOyUmN}VmJgEiTqAeDj@aL~FqFz@abAoH{Gp@gJbH_CA{FkDuC@qBdAiL`PmItDuGtG{@dC]|JaGlLiDfCyKzAqBlA{CnF{BnHgD~CuMtCqIzDsFw@}HmGwA[sOtBoLWqB`AwGtHa\\dMiBfEkBdRwJ|\\g@`GQpPkBlKgFpLuHtKoAfDeAd_@bCjQzB~Y[pSVjJrJn]`Aj`@v@dHnE`OvDpUxKz_@|C~DnFzBpDdD~@zBz@jG[zGgDtOSnFtDp]?dGuB~P[nIjDzd@JhLmDbbAeDlWj@jRiCbY_BlJpCvc@JvQ[xGgKpReJvEyClF_AnGN~PoDdRsBfGmG`JyCdHs@xCUtJ}BfU}CxJuNf\\a@lNj@bc@_A|OuAbKkBfE{HvHoEbQca@n_AmDhNkC~TaBtFgV`[wEpEuFvCc`@|JgIpDuFnImJlUq@dOpBpj@wB|TsCbs@zApNlAdDfBjB]z@iCn@{@jCfB`Rb@|@sBbWHlBe@|AoDhd@s\\tk@yc@bYsp@~\\m@~b@iDnPuIb_BVlOSfFkDpPga@`u@gGhUcEfXeElOkIhJ{EvIoC~OaClF_ExC}M|E}TlD}IpFgFbGiHhYcHvKgBxNg@rQgDbPtEru@`Bla@vE|p@u@dV",73],
+"taxi||-42.8366,147.5074|-42.8389,147.3104|0":["tomdGo`ic[~HxLjC}DlMpRfALRb@aFrJU~@wCvCiTx[qB~Cw@fC_B`A{CtEk@vBcB~Ae@vB@~Mh@bB]fC@xBjE`X`BrR~@pRPrSK`lAR|K|@vNfAzJzAtIbMji@lCjQ|@tMzCjjAtAbMvCzL~BzErDlEfFbDvGfCfKdBxZ~@~ErAbD|BnCpDxAfDjAfFj@xHRxOYvPaC|_@e@~OQhwBNpG`AlGjClGhB|BfQlO`C~DrA~ErBbWvEvTn@zEhBjZS~CyAfJG~Ep@hEpFnLxAbH`FjoAr@jE_@bBqDbC{@jBOhB@lMe@tCu@dBcBlBkMbIgAfAmGxN_DbFiAjCeDtLk@tEqAb[`@jAv@FLm@Mg@gM{CaDCwBv@gDjDeRtUcJnJ{HzGqNtJs@uAUoBFcCh@{B_Ec@eNd@}HeAXyB^]",20],
+"taxi||-42.8366,147.5074|-42.9807,147.3243|0":["tomdGo`ic[~HxLjC}DlMpRfALRb@aFrJU~@wCvCiTx[qB~Cw@fC_B`A{CtEk@vBcB~Ae@vB@~Mh@bB]fC@xBjE`X`BrR~@pRPrSK`lAR|K|@vNfAzJzAtIbMji@lCjQ|@tMzCjjAtAbMvCzL~BzErDlEfFbDvGfCfKdBxZ~@~ErAbD|BnCpDxAfDjAfFj@xHRxOYvPaC|_@e@~OQhwBNpG`AlGjClGhB|BfQlO`C~DrA~ErBbWvEvTn@zEhBjZS~CyAfJG~Ep@hEpFnLxAbH`FjoA`@pEh@lA`B|@|Mx@xAv@fDpDbC|@xUc@xNb@fDUdKcCbCLfBlArs@lbAhPpUxB|EbArAjHTnE`A|SbMdCt@lCGvDgAvCyAdGiErAQfBR~A~@xAzBxAbErGpVbAhBjA~@jInAjFlFbDbAjDi@hM{G|Dg@vDXbGtC|WvRfF~C|D|AdGz@bIMhGyAtCqAvDsCtL}NdKwJhEmC~DaB|IgBzEQ~EJbUxEjJrArNbAxID`M]~hA{JzFQvG^zFv@`WdLxCBxDyAtAMlD{B|DkFjHmF|@kAzDgNhB{DtEmHvHwTiCcDdAkB",31],
 "walk||-40.7619,145.2983|-40.7627,145.3061|0":"zhxwFsqyuZe@~@yAB{@aE^?zB}A_@QY_@oAaAx@mBb@a@VeCEs@Fm@t@aAz@iCbAcJD{@ImAHeBJi@",
 "walk||-40.7627,145.3061|-40.7662,145.3043|0":"pmxwFeb{uZJ?p@n@tBHbAmApCq@t@]dCzB^r@n@jBNnAEVh@bA",
 "walk||-40.7630,145.2990|-40.7634,145.2964|0":"poxwFivyuZOKBYgAwCy@s@gCa@c@]_AbBERnA`AX^^P{B|A_@?z@`EhAGNBp@v@^GPFDXo@lADX`@XnAJj@zBtBy@DPOF",
@@ -741,13 +817,17 @@ function segKey(g){ function r(p){ return p[0].toFixed(4)+','+p[1].toFixed(4); }
 "walk||-42.5739,148.0786|-42.5925,148.0517|1":"pezbG_rxf[rDeC`Bm@`BS`CsBrGtChL`I`BvAdAd@r@`Aa@b@JtAErDJzFf@fEGrBu@bEgAlD_ArD]lHKlJ]j@g@^bDl@fAl@tFpAZNTb@zBzIlFd[Dn@QvCLpAvCvK^jA\\h@`Az@d@NvABvAi@d@c@zB{CxCmCj@Kv@@bDZjBpAfD|@vAN`@d@Hz@dFpHMlAUh@VdD",
 "walk||-42.5780,148.0630|-42.5783,148.0653|0":"d_{bGspuf[MsCYi@Ci@f@iAbByBSa@",
 "walk||-42.5783,148.0653|-42.5739,148.0786|0":"pa{bGa_vf[R`@fB{A`DsB\\k@JmJ\\mH~@sDfAmDt@cEFsBg@gEK{FDsDKuA`@c@s@aAeAe@aBwAiLaIsGuCaCrBaBRaBl@sDdC",
-"walk||-42.5925,148.0517|-42.5780,148.0630|0":"jz}bGgjsf[WeDTi@LmAeFqHI{@a@e@wAOgD}@kBqAcD[w@Ak@JyClC{BzCe@b@wAh@wACe@OaA{@]i@_@kAwCwKMqAPwCEo@mFe[{B{IUc@}Bw@sCi@gAm@cDm@cEnCaCxCg@hABh@Xh@LrC"
+"walk||-42.5925,148.0517|-42.5780,148.0630|0":"jz}bGgjsf[WeDTi@LmAeFqHI{@a@e@wAOgD}@kBqAcD[w@Ak@JyClC{BzCe@b@wAh@wACe@OaA{@]i@_@kAwCwKMqAPwCEo@mFe[{B{IUc@}Bw@sCi@gAm@cDm@cEnCaCxCg@hABh@Xh@LrC",
+"walk||-42.8866,147.3315|-42.8890,147.3351|0":"`hwdGeufb[Ha@ZA@KNcVzIDj@^NCAr@V@?O",
+"walk||-42.8890,147.3351|-42.8826,147.3331|0":"fwwdGqkgb[?NWA@s@OBk@_@kJIQ|CMDAL_@BS|L[v@WBOd@aALcClAe@AoAu@Pu@ES]YO@sB}ADOiBiB{@vAq@}@"
 };/* @geo-end */
 
 /* ---------- 地点照片：tools/fetch-photos.mjs 从维基百科 / Wikimedia Commons 取来后写在这里，不要手改 ---------- */
 /* @photo-begin */var PHOTO = {
+"Battery Point, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Battery_Point%2C_Tasmania.jpg/330px-Battery_Point%2C_Tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Battery Point, Tasmania.jpg","credit":"Cliffano Subagio · CC BY-SA 2.0"},
 "Bay of Fires":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Bay_of_Fires-15.jpg/330px-Bay_of_Fires-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Bay of Fires-15.jpg","credit":"Diego Delso · CC BY-SA 3.0"},
 "Cataract Gorge":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Alexandra_Suspension_bridge_-_launceston_tasmania.jpg/330px-Alexandra_Suspension_bridge_-_launceston_tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Alexandra Suspension bridge - launceston tasmania.jpg","credit":"Peripitus · CC BY-SA 3.0"},
+"Constitution Dock":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Hobart_Wharfchancellor.jpg/330px-Hobart_Wharfchancellor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Hobart Wharfchancellor.jpg","credit":"wlcutler · CC BY 2.0"},
 "Cradle Mountain":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cradle_Mountain_Behind_Dove_Lake.jpg/330px-Cradle_Mountain_Behind_Dove_Lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Cradle Mountain Behind Dove Lake.jpg","credit":"Bjørn Christian Tørrissen · CC BY-SA 3.0"},
 "Dove Lake (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Dove-Lake_from_South-2008.jpg/330px-Dove-Lake_from_South-2008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Dove-Lake from South-2008.jpg","credit":"Bjørn Christian Tørrissen · CC BY-SA 3.0"},
 "File:Alexandra Suspension bridge - launceston tasmania.jpg":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Alexandra_Suspension_bridge_-_launceston_tasmania.jpg/330px-Alexandra_Suspension_bridge_-_launceston_tasmania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Alexandra Suspension bridge - launceston tasmania.jpg","credit":"Peripitus · CC BY-SA 3.0"},
@@ -769,6 +849,7 @@ function segKey(g){ function r(p){ return p[0].toFixed(4)+','+p[1].toFixed(4); }
 "Mount Wellington (Tasmania)":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Mount_Wellington.jpg/330px-Mount_Wellington.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Mount Wellington.jpg","credit":"tubagooba · CC BY 2.0"},
 "Port Arthur, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/PortArthurPenitentiary.jpg/330px-PortArthurPenitentiary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:PortArthurPenitentiary.jpg","credit":"Martybugs at en.wikipedia · CC BY-SA 3.0"},
 "Richmond Bridge, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Richmond_Bridge_Panorama_Restitch.jpg/330px-Richmond_Bridge_Panorama_Restitch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Richmond Bridge Panorama Restitch.jpg","credit":"Noodle snacks · CC BY-SA 3.0"},
+"Salamanca Place":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Hobart_Tasmania_Salamanca_Place.jpg/330px-Hobart_Tasmania_Salamanca_Place.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Hobart Tasmania Salamanca Place.jpg","credit":"Cheng Fei · CC BY-SA 2.0"},
 "St Columba Falls":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/St._Columba_Waterfall.jpg/330px-St._Columba_Waterfall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:St. Columba Waterfall.jpg","credit":"Dan arndt · CC BY-SA 4.0"},
 "Stanley, Tasmania":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/StanleyAndNut.jpg/330px-StanleyAndNut.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:StanleyAndNut.jpg","credit":"Taspictures · CC0"},
 "Tasman Island":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Tasman_Island_From_Cape_Pillar.jpg/330px-Tasman_Island_From_Cape_Pillar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","file":"File:Tasman Island From Cape Pillar.jpg","credit":"Luke Mitchell Cooper · CC BY-SA 4.0"},
@@ -1031,13 +1112,13 @@ function addBadge(g, pts, dim){
   if(scene.marks.some(function(m){ return m.badge===txt && Math.abs(m.ll[0]-ll[0])<0.002 && Math.abs(m.ll[1]-ll[1])<0.002; })) return;
   var w=Math.round(12+txt.length*7.2);
   var mk=LF.marker(ll, {icon:LF.divIcon({className:'lnbm'+(dim?' opt':''), html:'<span class="ln '+g.mode+'">'+esc(txt)+'</span>', iconSize:[w,20]}), zIndexOffset:280, riseOnHover:true});
-  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', txt+' '+TXMODE[g.mode]); });
+  mk.on('add', function(){ var el=mk.getElement(); if(el) el.setAttribute('aria-label', txt+' '+(g.ml||TXMODE[g.mode])); });
   mk.addTo(scene.group);
   var m={mk:mk, ll:ll, r:w/2, badge:txt}; scene.marks.push(m);
   onActivate(mk, function(){ openPop(segPop(g), ll, 10); markSel(m); S.sel={type:'t'}; });
 }
 function segPop(g){
-  return {n:(g.line?g.line+' ':'')+TXMODE[g.mode]+(g.dir?' · '+g.dir:''), en:(g.on||g.off)?(g.on||'')+' → '+(g.off||''):'',
+  return {n:(g.line?g.line+' ':'')+(g.ml||TXMODE[g.mode])+(g.dir?' · '+g.dir:''), en:(g.on||g.off)?(g.on||'')+' → '+(g.off||''):'',
     note:[g.time, g.freq, g.note].filter(Boolean).join('；'), links:'<a class="lk" href="'+gmGo(g.A, g.B, g.mode)+'" target="_blank" rel="noopener">实时查询</a>'};
 }
 // 标签是挂在锚点上的零尺寸 marker，位置由 placeLabels 避让后再定
@@ -1140,12 +1221,12 @@ function buildScene(){
       (HOTELS[city]||[]).forEach(function(h,hi){
         var bk = isBooked(h);
         var mk = bk
-          ? addMarker(h.ll, 'mk htl booked '+city, '<span class="ring"></span><span class="box">'+BED_SVG+'</span><span class="ck">✓</span>', 28, '已订 · '+h.n, 250)
+          ? addMarker(h.ll, 'mk htl booked '+city, '<span class="ring"></span><span class="box">'+BED_SVG+'</span>'+(h.st?'':'<span class="ck">✓</span>'), 28, bkWord(h)+' · '+h.n, 250)
           : addMarker(h.ll, 'mk htl'+(h.areaOnly?' area':''), '<span class="ring"></span><span class="box">'+BED_SVG+'</span>', 20, h.n, 0, sc.hotelGroup);
         sc.marks.push({mk:mk, ll:h.ll, r:bk?16:11, hotel:hi, booked:bk});
         if(bk) sc.fitHome.push(h.ll); else sc.hasHotels=true;
         onActivate(mk, function(){ selectHotel(hi, false); });
-        addLabel(bk ? '已订 · '+(h.s||h.n) : (h.s||h.n), bk?'bk '+city:'h', h.ll, bk?16:11, bk?1.5:5, !bk);
+        addLabel(bk ? bkWord(h)+' · '+(h.s||h.n) : (h.s||h.n), bk?'bk '+city:'h', h.ll, bk?16:11, bk?1.5:5, !bk);
       });
     }
     // 每天都开到当晚的住处，住处一起框进来
@@ -1273,7 +1354,7 @@ function selectHotel(hi, fromList){
   var bk=isBooked(h);
   if(!S.hotels && !bk){ S.hotels=true; store('hotels',true); applyHotelVis(); }
   var m=findMark(function(m){ return m.hotel===hi; });
-  function show(){ openPop({n:h.n, en:(bk?'已订 · ':'')+h.area, note:h.note, links:hotelLinks(h, CITY[d.city])}, h.ll, bk?16:11); markSel(m); setListOn('hotel-'+hi, fromList); S.sel={type:'h', i:hi, booked:bk}; }
+  function show(){ openPop({n:h.n, en:(bk?bkWord(h)+' · ':'')+h.area, note:h.note, links:hotelLinks(h, CITY[d.city])}, h.ll, bk?16:11); markSel(m); setListOn('hotel-'+hi, fromList); S.sel={type:'h', i:hi, booked:bk}; }
   if(fromList){ focusOn(h.ll, show); if(isNarrow()) revealMap(); } else show();
 }
 function revealMap(){ var r=mapBox.getBoundingClientRect(); if(r.bottom<120 || r.top<0){ mapBox.scrollIntoView({block:'start', behavior: reduce()?'auto':'smooth'}); } }
@@ -1296,6 +1377,8 @@ function plainLeg(leg){
   if(segs.every(function(x){ return x.mode==='walk'; })){ var km=segs.reduce(function(a,x){ return a+segKm(x); }, 0); return '<div class="txw"><span class="ln walk">步行</span><span>'+walkText(km)+'</span></div>'; }
   var kmAll=segs.reduce(function(a,x){ return a+segKm(x); }, 0);
   if(segs.every(function(x){ return x.mode==='car' || x.mode==='walk'; })){ var mAll=segs.reduce(function(a,x){ return a+(x.mode==='car' ? segMin(x) : 0); }, 0); return '<div class="txw"><span class="ln car">自驾</span><span>'+driveText(kmAll, mAll)+'</span></div>'; }
+  // 打车也有开车时间（路线数据里存了分钟）
+  if(segs.every(function(x){ return x.mode==='taxi'; })){ var mT=segs.reduce(function(a,x){ return a+segMin(x); }, 0); return '<div class="txw"><span class="ln taxi">打车</span><span>'+driveText(kmAll, mT)+'</span></div>'; }
   return '<div class="txw"><span class="ln '+g.mode+'">'+esc(MODE[g.mode]||TXMODE[g.mode])+'</span><span>约 '+fmtKm(kmAll)+'</span></div>';
 }
 function txHtml(leg){
@@ -1306,7 +1389,7 @@ function txHtml(leg){
     if(g.mode==='car') return '<div class="txr"><span class="ln car">自驾</span><span class="tn">'+esc([driveText(segKm(g), segMin(g)), g.note].filter(Boolean).join(' · '))+'</span></div>';
     var info=[g.time, g.freq].filter(Boolean).join(' · ');
     return '<div class="txr"><span class="ln '+g.mode+'">'+esc(g.line||TXMODE[g.mode])+'</span>'+
-      '<span class="tk">'+esc(TXMODE[g.mode]+(g.dir?' · '+g.dir:''))+'</span>'+
+      '<span class="tk">'+esc((g.ml||TXMODE[g.mode])+(g.dir?' · '+g.dir:''))+'</span>'+
       (g.on||g.off ? '<span class="tw">'+esc((g.on||'')+' → '+(g.off||''))+'</span>' : '')+
       (info ? '<span class="tm">'+esc(info)+'</span>' : '')+
       (g.note ? '<span class="tn">'+esc(g.note)+'</span>' : '')+'</div>';
@@ -1363,12 +1446,12 @@ function renderDay(d){
   if(nightCity){
     var hs=HOTELS[d.night], onMap = d.night===d.city && !d.region, bkh=bookedHotel(d.night);
     h+='<h3 class="sec">今晚住宿 · '+nightCity.name+'</h3>';
-    h+='<p class="hstay"><b>'+md(nightCity.cin)+'</b> 入住 → <b>'+md(nightCity.cout)+'</b> 退房，共 '+nightCity.nights+' 晚。'+(nightCity.stayNote ? esc(nightCity.stayNote) : '')+(bkh ? '已订 <span class="bkn">'+esc(bkh.n)+'</span>'+(hs.length>1 ? '，其余是候选。' : '。') : '全部是候选，还没有预订。')+(onMap || !firstDayOf(d.night) ?'':' 酒店位置在 '+firstDayOf(d.night)+' 的地图上看。')+'</p>';
+    h+='<p class="hstay"><b>'+md(nightCity.cin)+'</b> 入住 → <b>'+md(nightCity.cout)+'</b> 退房，共 '+nightCity.nights+' 晚。'+(nightCity.stayNote ? esc(nightCity.stayNote) : '')+(bkh ? (bkh.st ? '选定 <span class="bkn">'+esc(bkh.n)+'</span>，'+esc(bkh.st)+'。' : '已订 <span class="bkn">'+esc(bkh.n)+'</span>'+(hs.length>1 ? '，其余是候选。' : '。')) : '下面是候选，还没定。')+(onMap || !firstDayOf(d.night) ?'':' 酒店位置在 '+firstDayOf(d.night)+' 的地图上看。')+'</p>';
     // 已订的排在最前；id / data-h 仍用 HOTELS 里的原序号，和地图标记对应
     var order = hs.map(function(ho,hi){ return {ho:ho, hi:hi}; }).sort(function(a,b){ return isBooked(b.ho) - isBooked(a.ho); });
     h+='<div class="hotels" style="--c:var(--'+d.night+')">'+order.map(function(x){
       var ho=x.ho, hi=x.hi, bk=isBooked(ho), dist = haversine(ho.ll, nightCity.anchor.ll);
-      return '<div class="hotel'+(bk?' booked':'')+'"'+(onMap?' id="hotel-'+hi+'"':'')+' data-h="'+(onMap?hi:'')+'"><div class="hn">'+(bk?'<span class="bk">已订</span>':'')+'<b>'+esc(ho.n)+'</b><span>'+esc(ho.area)+'</span></div>'+
+      return '<div class="hotel'+(bk?' booked':'')+'"'+(onMap?' id="hotel-'+hi+'"':'')+' data-h="'+(onMap?hi:'')+'"><div class="hn">'+(bk?(ho.st?stChip(ho.st):'<span class="bk">已订</span>'):(nightCity.solo?stChip('未定'):''))+'<b>'+esc(ho.n)+'</b><span>'+esc(ho.area)+'</span></div>'+
         '<div class="tags">'+ho.tags.map(function(t){return '<span class="tag'+(/A\$/.test(t)?' d':'')+'">'+esc(t)+'</span>';}).join('')+'<span class="tag d">距 '+esc(nightCity.anchor.n)+' '+dist.toFixed(1)+' km</span></div>'+
         '<p>'+esc(ho.note)+'</p><div class="links">'+hotelLinks(ho, nightCity)+'</div></div>';
     }).join('')+'</div>';
@@ -1384,10 +1467,13 @@ function renderDay(d){
 }
 function firstDayOf(city){ for(var i=0;i<DAYS.length;i++){ var d=DAYS[i]; if(d.city===city && !d.region) return md(d.date); } return ''; }
 function money(v){ return v==null ? '—' : 'A$'+(Math.round(v*100)/100).toLocaleString('en-AU', {minimumFractionDigits: v%1 ? 2 : 0, maximumFractionDigits: 2}); }
+function bookRow(b, n, cls){
+  return '<li><span class="bn'+cls+'">'+esc(n)+'</span><div class="bt"><b>'+esc(b.t)+'</b>'+stChip(b.st)+'<span>'+esc(b.d)+' · '+esc(b.what)+'</span>'+(b.sub?'<span>'+esc(b.sub)+'</span>':'')+'</div><div class="bp">'+esc(b.p||'')+'</div></li>';
+}
 function renderOverview(){
-  var nights=Object.keys(CITY).reduce(function(n,k){ return n+CITY[k].nights; }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
+  var nights=Object.keys(CITY).reduce(function(n,k){ return n+(CITY[k].solo?0:CITY[k].nights); }, 0), first=DAYS[0].date, last=DAYS[DAYS.length-1].date;
   var h='<div class="dayhead" style="--c:var(--hob)"><div class="bigdate">'+nights+'<small>晚 · 3 人自驾</small></div><div class="tagline"><span class="ctag" style="--c:var(--ink)">'+first.replace(/-/g,'.')+' – '+last.slice(5).replace('-','.')+'</span></div><h2>全程总览</h2></div>';
-  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。霍巴特进、朗塞斯顿出，岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾和蜜月湾、比舍诺喷水洞、火焰湾、朗塞斯顿的 Cataract Gorge、Bridestowe 薰衣草园、摇篮山鸽子湖、Stanley 的 The Nut。路线尽量走 A 级公路，除了进薰衣草园的 Gillespies Rd 可能有一小段砂石路，全程都是柏油路；B/C 级路只在进出景点的那几段（惠灵顿山、里奇蒙、菲欣纳、火焰湾、薰衣草园、Sheffield、摇篮山、Stanley）。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
+  h+='<p class="lede">我 + 一位姐姐和她 15 岁的儿子，3 个人。我 1/12 晚上先一个人到霍巴特，1/13 下午取车、晚上接母子俩；1/19 中午在朗塞斯顿还车，母子飞墨尔本，我飞回黄金海岸。岛上全程自驾，我一个人开车。一路的大景点：惠灵顿山、里奇蒙古镇、亚瑟港和塔斯曼岛游船、玛利亚岛、酒杯湾和蜜月湾、比舍诺喷水洞、火焰湾、朗塞斯顿的 Cataract Gorge、Bridestowe 薰衣草园、摇篮山鸽子湖、Stanley 的 The Nut。路线尽量走 A 级公路，除了进薰衣草园的 Gillespies Rd 可能有一小段砂石路，全程都是柏油路；B/C 级路只在进出景点的那几段（惠灵顿山、里奇蒙、菲欣纳、火焰湾、薰衣草园、Sheffield、摇篮山、Stanley）。点下面任意一天、顶部日期，或者地图上的住处和景点，看当天的路线。</p>';
   var dk=0, dm=0; DAYS.forEach(function(d){ var x=driveOf(d); dk+=x.km; dm+=x.min; });
   h+='<div class="daysum"><div class="ds"><span class="lab">全程开车</span><b>'+(Math.round(dk/10)*10).toLocaleString('zh-CN')+'</b><span class="unit">km</span><span class="sub">纯开车约 '+fmtMin(dm)+'</span></div></div>';
   h+='<h3 class="sec">每天安排</h3><ol class="dlist">';
@@ -1397,19 +1483,21 @@ function renderOverview(){
     h+='<li><button class="drow" type="button" data-go="'+d.id+'" style="--c:var(--'+d.city+')"><span class="md">'+md(d.date)+'</span><span class="wd">'+d.wd.slice(1)+'</span><span class="tt"><b><i class="dot-c"></i>'+esc(d.title)+'</b><span>'+sub+'</span></span><span class="nt">'+esc(night)+'</span></button></li>';
   });
   h+='</ol>';
-  h+='<h3 class="sec">交通</h3><div class="tblwrap"><table class="ftable"><tbody>'+FLIGHTS.map(function(f){ return '<tr><td>'+f.d+'</td><td><b>'+esc(f.code)+'</b> <span class="r">'+esc(f.r)+'</span><span class="sub">'+esc(f.who)+(f.sub?' · '+esc(f.sub):'')+'</span></td><td class="r" style="text-align:right;white-space:nowrap">'+esc(f.p)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  h+='<h3 class="sec">明天一起订 · 按顺序</h3><p class="hstay">'+esc(BOOK.intro)+'</p><ol class="blist">'+BOOK.steps.map(function(b,i){ return bookRow(b, String(i+1), ''); }).join('')+'</ol>';
+  h+='<h3 class="sec">到时候再买</h3><ol class="blist">'+BOOK.later.map(function(b){ return bookRow(b, '·', ' l'); }).join('')+'</ol>';
+  h+='<h3 class="sec">交通</h3><div class="tblwrap"><table class="ftable"><tbody>'+FLIGHTS.map(function(f){ return '<tr><td>'+f.d+'</td><td><b>'+esc(f.code)+'</b> <span class="r">'+esc(f.r)+'</span>'+stChip(f.st)+'<span class="sub">'+esc(f.who)+(f.sub?' · '+esc(f.sub):'')+'</span></td><td class="r" style="text-align:right;white-space:nowrap">'+esc(f.p)+'</td></tr>'; }).join('')+'</tbody></table></div>';
   h+='<h3 class="sec">要花多少钱</h3><div class="tblwrap"><table class="ftable cost"><thead><tr><th>项目</th><th class="r">我</th><th class="r">她和儿子</th></tr></thead><tbody>'+COSTS.rows.map(function(r){
-    return '<tr><td><b>'+esc(r.t)+'</b><span class="sub">'+esc([r.all!=null ? '共 '+money(r.all) : '', r.how, r.sub].filter(Boolean).join(' · '))+'</span></td><td class="r">'+money(r.me)+'</td><td class="r">'+money(r.her)+'</td></tr>';
+    return '<tr><td><b>'+esc(r.t)+'</b>'+stChip(r.st)+'<span class="sub">'+esc([r.all!=null ? '共 '+money(r.all) : '', r.how, r.sub].filter(Boolean).join(' · '))+'</span></td><td class="r">'+money(r.me)+'</td><td class="r">'+money(r.her)+'</td></tr>';
   }).join('')+'<tr class="tot"><td><b>合计</b><span class="sub">不含吃饭</span></td><td class="r"><b>'+esc(COSTS.total.me)+'</b></td><td class="r"><b>'+esc(COSTS.total.her)+'</b></td></tr></tbody></table></div>';
   h+='<p class="hstay">'+esc(COSTS.note)+'</p>';
   h+='<h3 class="sec">费用怎么分</h3><ul class="tips">'+COSTS.rules.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
-  h+='<h3 class="sec">住宿 · 都已订好</h3><div class="stays">'+Object.keys(CITY).map(function(k){ var c=CITY[k], b=bookedHotel(k); return '<div style="border-top:3px solid var(--'+k+')"><b>'+c.name+'</b><span class="n">'+c.nights+'</span> <span>晚</span><br><span>'+md(c.cin)+' → '+md(c.cout)+'</span>'+(b?'<span class="bkd">'+esc(b.s||b.n)+' · '+esc(b.tags.filter(function(t){ return /A\$/.test(t); })[0]||'')+'</span>':'')+'</div>'; }).join('')+'</div>';
-  h+='<p class="hstay">6 晚合计约 A$1,536，两个大人平分，每人约 A$768。</p>';
+  h+='<h3 class="sec">住宿 · 都选好了，明天订</h3><div class="stays">'+Object.keys(CITY).map(function(k){ var c=CITY[k], b=bookedHotel(k); return '<div style="border-top:3px solid var(--'+k+')"><b>'+c.name+'</b><span class="n">'+c.nights+'</span> <span>晚</span><br><span>'+md(c.cin)+' → '+md(c.cout)+'</span>'+(b?'<span class="bkd">'+esc(b.s||b.n)+' · '+esc(b.tags.filter(function(t){ return /A\$/.test(t); })[0]||'')+'</span>'+stChip(b.st):'<span class="bkd">'+esc((HOTELS[k]||[]).map(function(x){ return x.s+' '+(x.tags.filter(function(t){ return /A\$/.test(t); })[0]||''); }).join(' / '))+'</span>'+stChip(c.solo?'未定':''))+'</div>'; }).join('')+'</div>';
+  h+='<p class="hstay">三个人的 6 晚合计 A$1,264（Mornington 按 Agoda A$329 算），两个大人平分，每人 A$632。1/12 我一个人那晚另算。</p>';
   h+='<h3 class="sec" id="versions">版本记录</h3><ol class="vlist">'+(SNAP ? '<li><div class="vh"><b>最新版</b><span class="tt">现在的计划</span><a href="'+VROOT+'">去看 →</a></div></li>' : '')+VERSIONS.map(function(x){
     return '<li><div class="vh"><b>v'+x.v+'</b><span class="d">'+x.date+'</span><span class="tt">'+esc(x.title)+'</span>'+(x.v===CURV ? '<span class="cur">正在看</span>' : '<a href="'+verHref(x.v)+'">看这一版 →</a>')+'</div>'+
       (x.notes && x.notes.length ? '<ul>'+x.notes.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('')+'</ul>' : '')+'</li>';
   }).join('')+'</ol>';
-  h+='<p class="fine">底图和路线数据来自 OpenStreetMap，地点照片来自维基百科 / Wikimedia Commons（作者和授权写在地图弹窗的照片下面），景点按真实坐标放置（三处整租房的位置是估的）。开车距离和时间是 OpenStreetMap 路线规划估的，实际导航请点每一站的「地图」或当天的「在 Google 地图打开今天的路线」。价格是计划里的参考价，订之前再到官网核对。</p>';
+  h+='<p class="fine">底图和路线数据来自 OpenStreetMap，地点照片来自维基百科 / Wikimedia Commons（作者和授权写在地图弹窗的照片下面），景点按真实坐标放置（1/12 的两处民宿、Beaumaris 的 The Surfside、朗塞斯顿的 Hygge 和 Apex 朗塞斯顿门店的位置是估的）。开车距离和时间是 OpenStreetMap 路线规划估的，实际导航请点每一站的「地图」或当天的「在 Google 地图打开今天的路线」。价格是计划里的参考价，订之前再到官网核对。</p>';
   panel.innerHTML=h;
   panel.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.getAttribute('data-go')); if(isNarrow()) window.scrollTo({top:0}); }); });
 }
