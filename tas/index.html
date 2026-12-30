@@ -348,6 +348,7 @@ h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .blist .bn.l{background:transparent;color:var(--muted);border:1.5px solid var(--line);line-height:19px}
 .blist .bt b{font-weight:700}
 .blist .bt span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
+.blist .bt span.stt{display:inline-block;margin-top:0}
 .blist .bp{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .stays .bkd{display:block;margin-top:4px;color:var(--ink);font-weight:500}
 .fine{font-size:12.5px;color:var(--muted);max-width:64ch;margin:18px 0 0}
@@ -660,7 +661,7 @@ var OV_FLIGHTS = [
 var COSTS = {
   rows:[
     {t:'租车 · Apex 6 天', all:1112, how:'3 人平分', me:370.67, her:741.33, sub:'约 A$185/天，0 免赔、无限里程、异地还车免费', st:'待订'},
-    {t:'油费（估）', all:240, how:'3 人平分', me:80, her:160, sub:'全程约 1,430 km'},
+    {t:'油费（估）', all:240, how:'3 人平分', me:80, her:160, sub:'每人 A$80'},
     {t:'国家公园车辆通票', all:98.35, how:'3 人平分', me:32.78, her:65.57, sub:'取车后凭车牌网上买', st:'取车后买'},
     {t:'住宿 6 晚', all:1264, how:'两个大人平分', me:632, her:632, sub:'Mornington 按 Agoda A$329 算', st:'待订'},
     {t:'1/12 民宿（我一个人）', how:'我自己出', me:73, her:null, sub:'Lutana A$73 / Kingston Beach A$85', st:'未定'},
@@ -1376,6 +1377,8 @@ function plainLeg(leg){
   if(segs.every(function(x){ return x.mode==='walk'; })){ var km=segs.reduce(function(a,x){ return a+segKm(x); }, 0); return '<div class="txw"><span class="ln walk">步行</span><span>'+walkText(km)+'</span></div>'; }
   var kmAll=segs.reduce(function(a,x){ return a+segKm(x); }, 0);
   if(segs.every(function(x){ return x.mode==='car' || x.mode==='walk'; })){ var mAll=segs.reduce(function(a,x){ return a+(x.mode==='car' ? segMin(x) : 0); }, 0); return '<div class="txw"><span class="ln car">自驾</span><span>'+driveText(kmAll, mAll)+'</span></div>'; }
+  // 打车也有开车时间（路线数据里存了分钟）
+  if(segs.every(function(x){ return x.mode==='taxi'; })){ var mT=segs.reduce(function(a,x){ return a+segMin(x); }, 0); return '<div class="txw"><span class="ln taxi">打车</span><span>'+driveText(kmAll, mT)+'</span></div>'; }
   return '<div class="txw"><span class="ln '+g.mode+'">'+esc(MODE[g.mode]||TXMODE[g.mode])+'</span><span>约 '+fmtKm(kmAll)+'</span></div>';
 }
 function txHtml(leg){
