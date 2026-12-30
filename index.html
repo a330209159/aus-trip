@@ -1141,7 +1141,8 @@ function decodePl(s){
   return pts;
 }
 var plCache = {};
-function geoLine(g){ var k=segKey(g); return GEO[k] ? (plCache[k] || (plCache[k]=decodePl(GEO[k]))) : null; }
+// 自驾段的值可能是 [形状, 开车分钟]，这页只用形状
+function geoLine(g){ var k=segKey(g), v=GEO[k]; return v ? (plCache[k] || (plCache[k]=decodePl(Array.isArray(v) ? v[0] : v))) : null; }
 // 有取到的形状就用，没有就按途经点连直线
 function geoPts(g){ return geoLine(g) || [g.A].concat(g.via||[]).concat([g.B]); }
 /* 步行距离：有实际路线按路线算，没有就按直线 × 1.25 估；步行速度按 4.5 km/h，步数按每公里约 1,350 步 */
