@@ -547,13 +547,13 @@ var DAYS = [
   ],
   end:{mode:'car', t:'约 22:00'},
   gm:{mode:'driving', list:['start',0,1,2,3,'end']},
-  tips:['塔斯曼岛巡游必须提前在官网订（明天第 2 步）：上午 10:00 那班（全年都有，圣诞节除外），9:15 签到，别迟到：从住处开过去约 1 小时 15 分钟，7:45 出发留了 15 分钟余量。','Pinnacle Road 没有关门时间，只在天气不好（冰雪、大风、山火）时临时封路。下午出发上山前看一眼 City of Hobart 的 Pinnacle Road 路况页和山顶摄像头：封路或者山顶被云裹住，就改去住处附近的 Rosny Hill 观景台看日落。','下山是天黑后的山路，弯多，路上常有袋鼠、负鼠，慢慢开。','明天 06:45 就要出发去玛利亚岛：今晚回到住处约 22:00，行李提前收好，早点睡。','半岛的路弯多，今天一路山路加海边公路。路过 Sorell 有 Coles、Woolworths 和加油站。']},
+  tips:['塔斯曼岛巡游必须提前在官网订（明天第 2 步）：上午 10:00 那班（全年都有，圣诞节除外），9:15 签到，别迟到：从住处开过去约 1 小时 15 分钟，7:45 出发留了 15 分钟余量。','Pinnacle Road 没有关门时间，只在天气不好（冰雪、大风、山火）时临时封路。下午出发上山前看一眼 City of Hobart 的 Pinnacle Road 路况页和山顶摄像头：封路或者山顶被云裹住，就改去住处附近的 Rosny Hill 观景台看日落。','下山是天黑后的山路，弯多，路上常有袋鼠、负鼠，慢慢开。','明天 06:30 就要出发去玛利亚岛：今晚回到住处约 22:00，行李提前收好，早点睡。','半岛的路弯多，今天一路山路加海边公路。路过 Sorell 有 Coles、Woolworths 和加油站。']},
 
  {id:'d0115', date:'2027-01-15', wd:'周五', city:'tri', night:'tri', chip:'玛利亚岛', tag:'玛利亚岛 · Triabunna', title:'玛利亚岛一日游',
   lede:'一早退房开到 Triabunna，坐 8:30 的渡轮上玛利亚岛。岛上没有车也没有商店：看 Darlington 的流放犯旧址、化石崖和彩绘崖，路上到处是不怕人的袋熊。16:15 坐船回来，在 Triabunna 加满油后入住。',
-  start:{n:'Discovery Parks 出发', en:'Mornington · 退房', ll:CITY.hob.base, t:'06:45', note:'退房，行李全部放车上（停在 Triabunna 码头时别把贵重物品留在显眼处）。'},
+  start:{n:'Discovery Parks 出发', en:'Mornington · 退房', ll:CITY.hob.base, t:'06:30', note:'退房，行李全部放车上（停在 Triabunna 码头时别把贵重物品留在显眼处）。'},
   stops:[
-    {n:'Triabunna 码头', en:'Maria Island Ferry · Gateway', ll:STN.triFerry, t:'08:00 前到', mode:'car', note:'到码头旁边的 Maria Island Gateway 办登船，开船前 30–45 分钟到。码头和附近街上免费停车（注意码头边的许可车位）。国家公园车辆通票 1/13 取车后已经在网上买好，上船前要出示。', q:'Maria Island Ferry Triabunna', img:'Triabunna'},
+    {n:'Triabunna 码头', en:'Maria Island Ferry · Gateway', ll:STN.triFerry, t:'07:45 前到', mode:'car', note:'到码头旁边的 Maria Island Gateway 签到：7:30 开始，开船前 45 分钟（07:45）前要签完，晚到超过 10 分钟票可能作废。码头和附近街上免费停车（注意码头边的许可车位）。国家公园车辆通票 1/13 取车后已经在网上买好，上船前要出示。', q:'Maria Island Ferry Triabunna', img:'Triabunna'},
     {n:'Darlington 旧址', en:'Darlington Probation Station', ll:STN.commissariat, t:'约 09:00', tx:TX.toMaria, note:'下船就是 Darlington：1825 年起的流放犯营地，看 Commissariat Store、监狱和老房子。草地上的袋熊不怕人，别喂。游客信息和厕所在这里；岛上没有商店，水和午饭自己带。', q:'Darlington Maria Island', img:['File:Darlington, Maria Island.jpg','Maria Island']},
     {n:'化石崖', en:'Fossil Cliffs', ll:STN.fossil, mode:'walk', t:'约 10:15', note:'沿 Fossil Cliffs 环线上到崖顶，岩壁里全是 2.9 亿年前的贝壳化石，海景开阔。环线回程经过石灰窑。', q:'Fossil Cliffs Maria Island', img:['File:Fossil Cliffs Maria Island.jpg','Maria Island']},
     {n:'彩绘崖', en:'Painted Cliffs', ll:STN.painted, mode:'walk', via:[STN.kilns], t:'约 12:30', note:'Hopground Beach 南头的砂岩崖，被氧化铁染成一圈圈花纹。要退潮才能走到崖下，前一天查好潮汐；上午就退潮的话先来这里，再去化石崖。', q:'Painted Cliffs Maria Island', img:['File:Painted Cliffs.jpg','Maria Island']},
@@ -700,6 +700,7 @@ var VERSIONS = [
   {v:5, date:'2026-12-30', title:'定版：我 1/12 先到，Apex 租车，住宿和价格全部更新', notes:[
     '新加 1/12：我一个人晚上先到霍巴特，住一晚民宿（Lutana A$73 或 Kingston Beach A$85，未定）。',
     '1/13 我白天逛霍巴特，下午坐 SkyBus 到机场、坐接驳车去 Apex 取车，晚上接母子俩。',
+    '1/15 改成 06:30 出发、07:45 前到码头签到（渡轮公司要求开船前 45 分钟）。',
     '租车改成 Apex：A$1,112，1/19 13:00 前在朗塞斯顿机场还；1/19 改成一早走 The Nut、09:30 从 Stanley 出发。母子 17:25 捷星飞墨尔本，我飞回黄金海岸。',
     '住宿定版（分房睡）：Mornington 两卧小屋、Triabunna Tandara Motor Inn、Beaumaris The Surfside（1/16 从 Falmouth 改到这里）、朗塞斯顿 Hygge、Crayfish Creek 三卧小屋，6 晚 A$1,264，每人 A$632。',
     '门票和费用按最新价格；新加「明天一起订」清单，标出待订、未定、到时候买；去掉看小企鹅。']},
